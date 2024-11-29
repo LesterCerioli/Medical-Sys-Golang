@@ -2,10 +2,12 @@ package main
 
 import (
 	"medical-sas-api/controllers"
+	_ "medical-sas-api/docs"
 	"medical-sas-api/models"
 	"medical-sas-api/services"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v2/middleware/cors"
 	"github.com/gofiber/swagger"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
@@ -13,7 +15,7 @@ import (
 
 func main() {
 
-	dsn := "host=localhost user=youruser password=yourpassword dbname=yourdbname port=5432 sslmode=disable TimeZone=Asia/Shanghai"
+	dsn := "host=localhost user=postgres dbname=sla sslmode=disable password=1234"
 	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
 	if err != nil {
 		panic("failed to connect to database")
@@ -35,6 +37,12 @@ func main() {
 
 	app := fiber.New()
 
+	app.Use(cors.New(cors.Config{
+		AllowOrigins: "*",                                           // Permitir todas as origens
+		AllowMethods: "GET,POST,PUT,DELETE",                         // Métodos permitidos
+		AllowHeaders: "Origin, Content-Type, Accept, Authorization", // Cabeçalhos permitidos
+	}))
+
 	app.Post("/organizations", organizationController.CreateOrganization)
 	app.Post("/users", userController.CreateUser)
 	app.Post("/patients", patientController.CreatePatient)
@@ -42,9 +50,11 @@ func main() {
 	app.Post("/appointments", appointmentController.CreateAppointment)
 	app.Get("/appointments/:id", appointmentController.GetAppointmentByID)
 
-	app.Post("/upload", fileController.UploadFileHandler)
+	app.Get("/swagger/*", swagger.HandlerDefault) // Rota para o Swagger UI
 
-	app.Get("/swagger/*", swagger.HandlerDefault)
+	app.Get("/swagger/doc.json", swagger.New())
+
+	app.Post("/upload", fileController.UploadFileHandler)
 
 	app.Listen(":3033")
 }

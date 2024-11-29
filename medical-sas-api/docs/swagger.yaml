@@ -1,0 +1,87 @@
+definitions:
+  controllers.CreatePatientRequest:
+    properties:
+      address:
+        type: string
+      contact:
+        type: string
+      cpf:
+        type: string
+      dob:
+        type: string
+      gender:
+        type: string
+      name:
+        type: string
+      organization_id:
+        type: string
+    type: object
+info:
+  contact: {}
+paths:
+  /patients:
+    post:
+      consumes:
+      - application/json
+      description: Cria um novo paciente no sistema
+      parameters:
+      - description: Informações do paciente
+        in: body
+        name: patient
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.CreatePatientRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Detalhes do paciente criado
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Entrada inválida
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Erro interno no servidor
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Criar um novo paciente
+      tags:
+      - Patients
+  /patients/{cpf}:
+    get:
+      consumes:
+      - application/json
+      description: Recupera os detalhes de um paciente usando o CPF
+      parameters:
+      - description: CPF do paciente (sem formatação)
+        in: path
+        name: cpf
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Detalhes do paciente
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Paciente não encontrado
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Erro interno no servidor
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Buscar paciente por CPF
+      tags:
+      - Patients
+swagger: "2.0"
