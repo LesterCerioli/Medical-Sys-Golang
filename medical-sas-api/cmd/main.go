@@ -27,13 +27,13 @@ func main() {
 	userService := &services.UserService{DB: db}
 	appointmentService := &services.AppointmentService{DB: db}
 	patientService := &services.PatientService{DB: db}
-	fileService := &services.LocalFileService{}
+	//fileService := &services.LocalFileService{}
 
 	organizationController := &controllers.OrganizationController{Service: organizationService}
 	userController := &controllers.UserController{Service: userService}
 	patientController := &controllers.PatientController{PatientService: patientService}
 	appointmentController := &controllers.AppointmentController{Service: appointmentService}
-	fileController := controllers.NewFileController(fileService)
+	//fileController := controllers.NewFileController(fileService)
 
 	app := fiber.New()
 
@@ -54,7 +54,7 @@ func main() {
 
 	app.Get("/swagger/doc.json", swagger.New())
 
-	app.Post("/upload", fileController.UploadFileHandler)
+	//app.Post("/upload", fileController.UploadFileHandler)
 
 	app.Listen(":3033")
 }
