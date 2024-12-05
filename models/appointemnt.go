@@ -1,4 +1,4 @@
-package models
+package domain
 
 import (
 	"time"
@@ -6,14 +6,13 @@ import (
 	"github.com/google/uuid"
 )
 
-type Patient struct {
+type Appointment struct {
 	ID             uuid.UUID `json:"id" gorm:"type:uuid;default:uuid_generate_v4();primary_key"`
 	OrganizationID uuid.UUID `json:"organization_id"`
-	Name           string    `json:"name"`
-	DOB            time.Time `json:"dob"`
-	Gender         string    `json:"gender"`
-	Address        string    `json:"address"`
-	Contact        string    `json:"contact"`
+	PatientID      uuid.UUID `json:"patient_id"`
+	UserID         uuid.UUID `json:"user_id"`
+	DateTime       time.Time `json:"date_time"`
+	Notes          string    `json:"notes"`
 	CreatedAt      time.Time `json:"created_at"`
 	UpdatedAt      time.Time `json:"updated_at"`
 }
