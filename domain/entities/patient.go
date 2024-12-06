@@ -1,4 +1,4 @@
-package models
+package entities
 
 import (
 	"errors"
@@ -67,17 +67,17 @@ func ValidaCPF(cpf string) error {
 }
 
 type Patient struct {
-	ID               uuid.UUID        `json:"id" gorm:"type:uuid;default:uuid_generate_v4();primary_key"`
-	OrganizationID   uuid.UUID        `json:"organization_id"`
-	CPF              string           `json:"cpf" gorm:"unique"`
-	Name             string           `json:"name"`
-	DOB              time.Time        `json:"dob"`
-	Gender           string           `json:"gender"`
-	Address          string           `json:"address"`
-	Contact          string           `json:"contact"`
-	CreatedAt        time.Time        `json:"created_at"`
-	UpdatedAt        time.Time        `json:"updated_at"`
-	PatientHistories []PatientHistory `json:"patient_histories" gorm:"foreignKey:PatientID"`
+	ID             uuid.UUID `json:"id" gorm:"type:uuid;default:uuid_generate_v4();primary_key"`
+	OrganizationID uuid.UUID `json:"organization_id"`
+	CPF            string    `json:"cpf" gorm:"unique"`
+	Name           string    `json:"name"`
+	DOB            time.Time `json:"dob"`
+	Gender         string    `json:"gender"`
+	Address        string    `json:"address"`
+	Contact        string    `json:"contact"`
+	CreatedAt      time.Time `json:"created_at"`
+	UpdatedAt      time.Time `json:"updated_at"`
+	//PatientHistories []PatientHistory `json:"patient_histories" gorm:"foreignKey:PatientID"`
 }
 
 func (p *Patient) ValidaPaciente() error {

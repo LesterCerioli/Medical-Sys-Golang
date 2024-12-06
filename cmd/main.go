@@ -2,47 +2,36 @@ package cmd
 
 import (
 	"medical-sas-api/controllers"
+	"medical-sas-api/initializers" // Módulo para inicializar serviços, banco de dados, etc.
+
 	_ "medical-sas-api/docs"
-	"medical-sas-api/models"
-	"medical-sas-api/services"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/cors"
 	"github.com/gofiber/swagger"
-	"gorm.io/driver/postgres"
-	"gorm.io/gorm"
 )
 
 func main() {
+	// Inicializar banco de dados e serviços
+	db := initializers.InitDB()
+	services := initializers.InitServices(db)
 
-	dsn := "host=localhost user=postgres dbname=sla sslmode=disable password=1234"
-	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
-	if err != nil {
-		panic("failed to connect to database")
-	}
+	// Criar instâncias de controladores
+	organizationController := controllers.NewOrganizationController(services.OrganizationService)
+	userController := controllers.NewUserController(services.UserService)
+	patientController := controllers.NewPatientController(services.PatientService)
+	appointmentController := controllers.NewAppointmentController(services.AppointmentService)
 
-	db.AutoMigrate(&models.Patient{})
-
-	organizationService := &services.OrganizationService{DB: db}
-	userService := &services.UserService{DB: db}
-	appointmentService := &services.AppointmentService{DB: db}
-	patientService := &services.PatientService{DB: db}
-	//fileService := &services.LocalFileService{}
-
-	organizationController := &controllers.OrganizationController{Service: organizationService}
-	userController := &controllers.UserController{Service: userService}
-	patientController := &controllers.PatientController{PatientService: patientService}
-	appointmentController := &controllers.AppointmentController{Service: appointmentService}
-	//fileController := controllers.NewFileController(fileService)
-
+	// Configurar Fiber
 	app := fiber.New()
 
 	app.Use(cors.New(cors.Config{
-		AllowOrigins: "*",                                           // Permitir todas as origens
-		AllowMethods: "GET,POST,PUT,DELETE",                         // Métodos permitidos
-		AllowHeaders: "Origin, Content-Type, Accept, Authorization", // Cabeçalhos permitidos
+		AllowOrigins: "*",
+		AllowMethods: "GET,POST,PUT,DELETE",
+		AllowHeaders: "Origin, Content-Type, Accept, Authorization",
 	}))
 
+	// Definir rotas
 	app.Post("/organizations", organizationController.CreateOrganization)
 	app.Post("/users", userController.CreateUser)
 	app.Post("/patients", patientController.CreatePatient)
@@ -50,11 +39,10 @@ func main() {
 	app.Post("/appointments", appointmentController.CreateAppointment)
 	app.Get("/appointments/:id", appointmentController.GetAppointmentByID)
 
-	app.Get("/swagger/*", swagger.HandlerDefault) // Rota para o Swagger UI
-
+	// Rotas para Swagger
+	app.Get("/swagger/*", swagger.HandlerDefault)
 	app.Get("/swagger/doc.json", swagger.New())
 
-	//app.Post("/upload", fileController.UploadFileHandler)
-
+	// Iniciar o servidor
 	app.Listen(":3033")
 }
