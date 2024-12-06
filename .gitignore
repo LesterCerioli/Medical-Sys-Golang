@@ -1,0 +1,44 @@
+# Diretórios e arquivos gerados por builds
+/bin/
+/pkg/
+/cmd/
+/vendor/
+
+# Executáveis
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Arquivos gerados pelo comando go test
+*.out
+
+# Arquivos de cache
+*.log
+*.tmp
+
+# Módulos e dependências
+go.sum
+go.mod
+
+# Arquivos de configuração específicos do editor/IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Arquivos de sistema
+.DS_Store
+Thumbs.db
+*.class
+*.lock
+
+# Cobertura de teste
+*.coverprofile
+
+# Docker e ambientes de container
+docker-compose.override.yml
+
+# Arquivos específicos da CLI Go
+.env
+.env.local
