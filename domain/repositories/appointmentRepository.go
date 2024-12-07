@@ -17,5 +17,5 @@ type AppointmentRepository interface {
 
 	ListByOrganization(organizationID uuid.UUID) ([]entities.Appointment, error)
 
-	FindByDateRange(start time.Time, end time.Time) ([]entities.Appointment, error)
+	FindByDateTime(dateTime time.Time, end time.Time) ([]entities.Appointment, error)
 }

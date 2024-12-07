@@ -1,16 +1,9 @@
--- Create the organizations table
 CREATE TABLE organizations (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(), -- Automatically generated unique UUID
-    name VARCHAR(255) NOT NULL,                     -- Organization name (required)
-    address VARCHAR(255),                           -- Organization address (optional)
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, -- Creation timestamp with default value
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP  -- Update timestamp with default value
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name VARCHAR(255) NOT NULL,
+    address TEXT NOT NULL,
+    subscription_id UUID, -- ID da assinatura associada, opcional
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_subscription FOREIGN KEY (subscription_id) REFERENCES subscriptions(id) ON DELETE SET NULL
 );
-
--- Ensure the uuid-ossp extension is installed for UUID generation
-DO $$
-BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'uuid-ossp') THEN
-        CREATE EXTENSION "uuid-ossp";
-    END IF;
-END$$;

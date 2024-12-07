@@ -1,7 +1,7 @@
 package repositories
 
 import (
-	"medical-sas-api/domain/entities" // Substitua pelo caminho correto para o pacote da sua entidade
+	"medical-sas-api/domain/entities"
 	"time"
 
 	"github.com/google/uuid"
@@ -12,9 +12,9 @@ type GormPatientRepository struct {
 	db *gorm.DB
 }
 
-func NewGormPatientRepository(db *gorm.DB) PatientRepository {
-	return &GormPatientRepository{db: db}
-}
+//func NewGormPatientRepository(db *gorm.DB) PatientRepository {
+//return &GormPatientRepository{db: db}
+//}
 
 func (r *GormPatientRepository) Create(patient *entities.Patient) error {
 	return r.db.Create(patient).Error
@@ -28,16 +28,22 @@ func (r *GormPatientRepository) Delete(patientID uuid.UUID) error {
 	return r.db.Delete(&entities.Patient{}, "id = ?", patientID).Error
 }
 
-func (r *GormPatientRepository) GetByID(patientID uuid.UUID) (*entities.Patient, error) {
+func (r *GormPatientRepository) GetByCPF(cpf string) (*entities.Patient, error) {
 	var patient entities.Patient
-	err := r.db.First(&patient, "id = ?", patientID).Error
+	err := r.db.Where("cpf = ?", cpf).First(&patient).Error
 	return &patient, err
 }
 
-func (r *GormPatientRepository) GetByCPF(cpf string) (*entities.Patient, error) {
-	var patient entities.Patient
-	err := r.db.First(&patient, "cpf = ?", cpf).Error
-	return &patient, err
+func (r *GormPatientRepository) GetByName(name string) ([]entities.Patient, error) {
+	var patients []entities.Patient
+	err := r.db.Where("name LIKE ?", "%"+name+"%").Find(&patients).Error
+	return patients, err
+}
+
+func (r *GormPatientRepository) GetByDOB(dob time.Time) ([]entities.Patient, error) {
+	var patients []entities.Patient
+	err := r.db.Where("dob = ?", dob).Find(&patients).Error
+	return patients, err
 }
 
 func (r *GormPatientRepository) GetAll(organizationID uuid.UUID) ([]entities.Patient, error) {
