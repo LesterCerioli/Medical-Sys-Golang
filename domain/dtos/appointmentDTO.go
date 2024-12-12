@@ -1,4 +1,4 @@
-package dtos
+package domain
 
 import (
 	"time"
@@ -13,4 +13,6 @@ type AppointmentDTO struct {
 	UserID         uuid.UUID `json:"user_id"`
 	DateTime       time.Time `json:"date_time"`
 	Notes          string    `json:"notes"`
+	CreatedAt      time.Time `json:"created_at"`
+	UpdatedAt      time.Time `json:"updated_at"`
 }
