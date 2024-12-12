@@ -1,13 +1,13 @@
 package controllers
 
 import (
-	"medical-sas-api/services"
+	"medical-sas-api/services/implementations"
 
 	"github.com/gofiber/fiber/v2"
 )
 
 type OrganizationController struct {
-	Service *services.OrganizationService
+	Service *implementations.OrganizationService
 }
 
 func (controller *OrganizationController) CreateOrganization(c *fiber.Ctx) error {
