@@ -1,23 +1,24 @@
 package initializers
 
 import (
-	"medical-sas-api/services"
+	"medical-sas-api/services/contracts"
+	"medical-sas-api/services/implementations"
 
 	"gorm.io/gorm"
 )
 
 type Services struct {
-	OrganizationService *services.OrganizationService
-	UserService         *services.UserService
-	PatientService      *services.PatientService
-	AppointmentService  *services.AppointmentService
+	OrganizationService contracts.OrganizationServiceContract
+	UserService         contracts.UserSrviceContract
+	PatientService      contracts.PatientContractService
+	AppointmentService  contracts.AppointmentServiceContract
 }
 
 func InitServices(db *gorm.DB) *Services {
 	return &Services{
-		OrganizationService: &services.OrganizationService{DB: db},
-		UserService:         &services.UserService{DB: db},
-		PatientService:      &services.PatientService{DB: db},
-		AppointmentService:  &services.AppointmentService{DB: db},
+		OrganizationService: implementations.NewOrganizationService(db),
+		UserService:         implementations.NewUserService(db),
+		PatientService:      implementations.NewPatientService(db),
+		AppointmentService:  implementations.NewAppointmentService(db),
 	}
 }

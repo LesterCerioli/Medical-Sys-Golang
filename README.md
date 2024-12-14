@@ -1,6 +1,60 @@
 # Elastic Search
 - run docker-compose -f docker-compose.yaml up -d
 
+## Service Structure with Repository Contract and DTOs
+
+### Key Guidelines
+
+1. **Service Interacts Only with the Repository Contract**:
+   - The service calls the methods of the repository interface, never the implementation directly.
+   - The service never accesses or manipulates entities directly.
+
+2. **DTOs for Input and Output**:
+   - The service uses DTOs to receive data from the consumer and send results back.
+
+3. **Clear Interface Between Modules**:
+   - Each layer consumes only the interfaces of other layers, never concrete classes.
+
+#### Benefits:
+
+1. **Complete Decoupling**:
+   - Each module depends only on interfaces (contracts) of other modules.
+
+2. **Modularity**:
+   - Changes to the database or entities do not affect the service.
+
+3. **Reusability and Testability**:
+   - DTOs and repository contracts can be easily mocked in tests.
+
+## Estrutura de Serviço com Contrato de Repositório e DTOs
+
+### Diretrizes Principais
+
+1. **Serviço Interage Apenas com o Contrato de Repositório**:
+   - O serviço chama os métodos da interface do repositório, nunca a implementação diretamente.
+   - O serviço nunca acessa ou manipula entidades diretamente.
+
+2. **DTOs para Entrada e Saída**:
+   - O serviço utiliza DTOs para receber dados do consumidor e enviar resultados de volta.
+
+3. **Interface Clara entre Módulos**:
+   - Cada camada consome apenas as interfaces de outras camadas, nunca classes concretas.
+
+#### Benefícios:
+
+1. **Desacoplamento Total**:
+  - Cada módulo depende apenas de interfaces (contratos) de outros módulos.
+
+2. **Modularidade**:
+  - Mudanças no banco de dados ou nas entidades não afetam o serviço.
+
+3. **Reuso e Testabilidade:**:
+  - DTOs e contratos de repositório podem ser facilmente mockados em testes.
+
+---
+
+
+
 ## Accrss test
 
 - run docker ps
