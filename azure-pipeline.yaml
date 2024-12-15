@@ -2,7 +2,7 @@ trigger:
   - '.*.'  
 
 pool:
-  name: 'sh001'  # Use an Ubuntu VM for running the pipeline
+  vmImage: 'ubuntu-latest'  # Use an Ubuntu VM for running the pipeline
 
 variables:
   GOLANG_VERSION: '1.23'  # Define the Go version
