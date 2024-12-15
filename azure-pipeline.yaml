@@ -1,0 +1,55 @@
+trigger:
+  - '.*.'  
+
+pool:
+  name: 'sh001'  # Use an Ubuntu VM for running the pipeline
+
+variables:
+  GOLANG_VERSION: '1.23'  # Define the Go version
+
+stages:
+  - stage: Build
+    displayName: 'Build and Test Go Application'
+    jobs:
+      - job: Build
+        displayName: 'Build Job'
+        steps:
+          # 1. Install Go
+          - task: UseGoVersion@1
+            displayName: 'Install Go ${{ variables.GOLANG_VERSION }}'
+            inputs:
+              version: $(GOLANG_VERSION)
+              goPath: '$(Agent.ToolsDirectory)/go'
+
+          # 2. Checkout the source code
+          - task: Checkout@1
+            displayName: 'Checkout Code'
+
+          # 3. Verify Go installation
+          - script: |
+              go version
+              go env
+            displayName: 'Verify Go Installation'
+
+          # 4. Install dependencies
+          - script: |
+              go mod tidy
+              go mod download
+            displayName: 'Install Go Dependencies'
+
+          # 5. Build the application
+          - script: |
+              go build -o app
+            displayName: 'Build the Go Application'
+
+          # 6. Run tests
+          - script: |
+              go test ./... -v
+            displayName: 'Run Unit Tests'
+
+          # 7. Publish artifacts
+          - task: PublishPipelineArtifact@1
+            displayName: 'Publish Build Artifact'
+            inputs:
+              targetPath: '$(System.DefaultWorkingDirectory)/app'
+              artifactName: 'go-application'
