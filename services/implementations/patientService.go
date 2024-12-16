@@ -20,7 +20,6 @@ func (ps *patientServiceImpl) Create(patient contracts.PatientDTO) (uuid.UUID, e
 
 	return patient.ID, nil
 }
-
 func (ps *patientServiceImpl) GetPatientByCPF(cpf string) ([]contracts.PatientDTO, error) {
 	var result []contracts.PatientDTO
 	for _, patient := range ps.patients {
@@ -33,7 +32,6 @@ func (ps *patientServiceImpl) GetPatientByCPF(cpf string) ([]contracts.PatientDT
 	}
 	return result, nil
 }
-
 func (ps *patientServiceImpl) GetByName(name string) ([]contracts.PatientDTO, error) {
 	var result []contracts.PatientDTO
 	for _, patient := range ps.patients {
@@ -43,7 +41,6 @@ func (ps *patientServiceImpl) GetByName(name string) ([]contracts.PatientDTO, er
 	}
 	return result, nil
 }
-
 func (ps *patientServiceImpl) GetByDOB(dob time.Time) ([]contracts.PatientDTO, error) {
 	var result []contracts.PatientDTO
 	for _, patient := range ps.patients {
@@ -53,7 +50,6 @@ func (ps *patientServiceImpl) GetByDOB(dob time.Time) ([]contracts.PatientDTO, e
 	}
 	return result, nil
 }
-
 func (ps *patientServiceImpl) GetByCreatedAt(createdAt time.Time) ([]contracts.PatientDTO, error) {
 	var result []contracts.PatientDTO
 	for _, patient := range ps.patients {
@@ -63,7 +59,6 @@ func (ps *patientServiceImpl) GetByCreatedAt(createdAt time.Time) ([]contracts.P
 	}
 	return result, nil
 }
-
 func (ps *patientServiceImpl) GetByUpdatedAt(updatedAt time.Time) []contracts.PatientDTO {
 	var result []contracts.PatientDTO
 	for _, patient := range ps.patients {
@@ -73,7 +68,6 @@ func (ps *patientServiceImpl) GetByUpdatedAt(updatedAt time.Time) []contracts.Pa
 	}
 	return result
 }
-
 func (ps *patientServiceImpl) GetPatientsList() ([]contracts.PatientDTO, error) {
 	return ps.patients, nil
 }

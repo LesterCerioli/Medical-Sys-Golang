@@ -17,6 +17,8 @@ type OrganizationRepository interface {
 
 	GetBySubscription(ctx context.Context, subscriptionID uuid.UUID) ([]entities.Organization, error)
 
+	GetByCNPJ(ctx context.Context, cnpj string) (*entities.Organization, error)
+
 	Update(ctx context.Context, organization entities.Organization) error
 
 	Delete(ctx context.Context, id uuid.UUID) error

@@ -17,20 +17,15 @@ func NewSubscriptionService() contracts.SubscriptionServiceContract {
 		subscriptions: []contracts.SubscriptionDTO{},
 	}
 }
-
-// Create creates a new subscription and stores it
 func (s *subscriptionServiceImpl) Create(subscription contracts.SubscriptionDTO) (uuid.UUID, error) {
 	subscription.ID = uuid.New()
 	subscription.CreatedAt = time.Now()
 	subscription.UpdatedAt = time.Now()
 
-	// Simulate storing the subscription
 	s.subscriptions = append(s.subscriptions, subscription)
 
 	return subscription.ID, nil
 }
-
-// GetByStartDate retrieves subscriptions that start on the specified date
 func (s *subscriptionServiceImpl) GetByStartDate(startDate time.Time) ([]contracts.SubscriptionDTO, error) {
 	var result []contracts.SubscriptionDTO
 	for _, subscription := range s.subscriptions {
@@ -43,8 +38,6 @@ func (s *subscriptionServiceImpl) GetByStartDate(startDate time.Time) ([]contrac
 	}
 	return result, nil
 }
-
-// GetByEndDate retrieves subscriptions that end on the specified date
 func (s *subscriptionServiceImpl) GetByEndDate(endDate time.Time) ([]contracts.SubscriptionDTO, error) {
 	var result []contracts.SubscriptionDTO
 	for _, subscription := range s.subscriptions {
@@ -57,8 +50,6 @@ func (s *subscriptionServiceImpl) GetByEndDate(endDate time.Time) ([]contracts.S
 	}
 	return result, nil
 }
-
-// GetByStatus retrieves subscriptions with the specified status
 func (s *subscriptionServiceImpl) GetByStatus(status string) ([]contracts.SubscriptionDTO, error) {
 	var result []contracts.SubscriptionDTO
 	for _, subscription := range s.subscriptions {
@@ -71,8 +62,6 @@ func (s *subscriptionServiceImpl) GetByStatus(status string) ([]contracts.Subscr
 	}
 	return result, nil
 }
-
-// GetByCreatedAt retrieves subscriptions created on the specified date
 func (s *subscriptionServiceImpl) GetByCreatedAt(createdAt time.Time) ([]contracts.SubscriptionDTO, error) {
 	var result []contracts.SubscriptionDTO
 	for _, subscription := range s.subscriptions {
@@ -85,8 +74,6 @@ func (s *subscriptionServiceImpl) GetByCreatedAt(createdAt time.Time) ([]contrac
 	}
 	return result, nil
 }
-
-// GetByUpdatedAt retrieves subscriptions updated on the specified date
 func (s *subscriptionServiceImpl) GetByUpdatedAt(updatedAt time.Time) ([]contracts.SubscriptionDTO, error) {
 	var result []contracts.SubscriptionDTO
 	for _, subscription := range s.subscriptions {
