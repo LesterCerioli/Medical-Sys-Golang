@@ -7,7 +7,6 @@ type OrganizationDTO struct {
 	Name    string    `json:"name"`
 	Address string    `json:"address"`
 }
-
 type OrganizationServiceContract interface {
 	Create(organization OrganizationDTO) (uuid.UUID, error)
 
@@ -20,4 +19,6 @@ type OrganizationServiceContract interface {
 	Update(organization OrganizationDTO) error
 
 	Delete(id uuid.UUID) error
+
+	GetByCNPJ(cnpj string) ([]OrganizationDTO, error)
 }

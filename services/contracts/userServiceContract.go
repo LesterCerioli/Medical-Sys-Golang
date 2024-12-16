@@ -16,5 +16,11 @@ type UserDTO struct {
 	UpdatedAt      time.Time `json:"updated_at"`
 }
 
-type UserSrviceContract interface {
+type UserServiceContract interface {
+	Create(user UserDTO) (uuid.UUID, error)
+	GetByEmail(email string) ([]UserDTO, error)
+	GetByName(name string) ([]UserDTO, error)
+	GetByRole(role string) ([]UserDTO, error)
+	GetByCreatedAt(created_at time.Time) ([]UserDTO, error)
+	GetByUpdatedAt(updated_at time.Time) ([]UserDTO, error)
 }

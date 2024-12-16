@@ -1,0 +1,46 @@
+# Base image: Ubuntu Server 22.04
+FROM ubuntu:22.04
+
+# Define environment variables
+ENV DEBIAN_FRONTEND=noninteractive
+ENV AZP_AGENT_VERSION=3.225.0  
+ENV AZP_URL=https://dev.azure.com/lesterlucasit
+ENV AZP_POOL=YOUR_POOL_NAME
+ENV AZP_AGENT_NAME=sh001
+
+
+RUN apt-get update && apt-get install -y \
+    curl \
+    sudo \
+    unzip \
+    git \
+    libssl-dev \
+    jq \
+    apt-transport-https \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+
+RUN useradd -m -s /bin/bash azureagent
+RUN echo "azureagent ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
+
+USER azureagent
+WORKDIR /home/azureagent
+
+
+RUN curl -LsS https://vstsagentpackage.azureedge.net/agent/${AZP_AGENT_VERSION}/vsts-agent-linux-x64-${AZP_AGENT_VERSION}.tar.gz -o agent.tar.gz \
+    && mkdir azagent \
+    && tar zxvf agent.tar.gz -C azagent \
+    && rm agent.tar.gz
+
+WORKDIR /home/azureagent/azagent
+
+# Configure the Azure Pipeline Agent
+CMD ./config.sh --unattended \
+    --url $AZP_URL \
+    --pool $AZP_POOL \
+    --agent $AZP_AGENT_NAME \
+    --work _work \
+    --replace \
+    --acceptTeeEula \
+    && ./run.sh
