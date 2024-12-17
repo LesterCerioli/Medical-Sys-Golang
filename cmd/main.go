@@ -14,15 +14,17 @@ import (
 func initializeRoutes(app *fiber.App, services *initializers.Services) {
 	// Create controller instances
 	organizationController := controllers.NewOrganizationController(services.OrganizationService)
-	userController := controllers.NewUserController(services.UserService)
+	//userController := controllers.NewUserController(services.UserService)
 	patientController := controllers.NewPatientController(services.PatientService)
 	appointmentController := controllers.NewAppointmentController(services.AppointmentService)
 
 	// Organization routes
-	app.Post("/organizations", organizationController.CreateOrganization)
+	app.Post("/organizations", organizationController.CreateOrganization)  // POST - Create Organization
+	app.Get("/organizations/cnpj/:cnpj", organizationController.GetByCNPJ) // GET - Get Organization by CNPJ
+	app.Get("/organizations/name/:name", organizationController.GetByName) // GET - Get Organization by Name
 
 	// User routes
-	app.Post("/users", userController.CreateUser)
+	//app.Post("/users", userController.CreateUser)
 
 	// Patient routes
 	app.Post("/patients", patientController.CreatePatient)
@@ -30,9 +32,7 @@ func initializeRoutes(app *fiber.App, services *initializers.Services) {
 
 	// Appointment routes
 	app.Post("/appointments", appointmentController.CreateAppointment)
-	
-
-	
+	// Uncomment the following routes when implemented:
 	// app.Put("/appointments/:id", appointmentController.UpdateAppointment)
 	// app.Get("/appointments/datetime/:datetime", appointmentController.FindByDateTime)
 	// app.Get("/appointments", appointmentController.GetAllAppointments)
@@ -51,6 +51,7 @@ func configureMiddleware(app *fiber.App) {
 }
 
 func main() {
+
 	db := initializers.InitDB()
 	services := initializers.InitServices(db)
 
