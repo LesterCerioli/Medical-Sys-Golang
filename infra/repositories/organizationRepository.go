@@ -51,6 +51,17 @@ func (r *OrganizationRepositoryImpl) GetByName(ctx context.Context, name string)
 	return organizations, nil
 }
 
+func (r *OrganizationRepositoryImpl) GetByCNPJ(ctx context.Context, cnpj string) (*entities.Organization, error) {
+	var organization entities.Organization
+	if err := r.db.WithContext(ctx).Where("cnpj = ?", cnpj).First(&organization).Error; err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return nil, nil // Retorna nil se não encontrar a organização
+		}
+		return nil, err // Retorna erro em outros casos
+	}
+	return &organization, nil
+}
+
 func (r *OrganizationRepositoryImpl) GetBySubscription(ctx context.Context, subscriptionID uuid.UUID) ([]entities.Organization, error) {
 	var organizations []entities.Organization
 	if err := r.db.WithContext(ctx).
