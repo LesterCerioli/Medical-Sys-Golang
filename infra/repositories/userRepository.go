@@ -58,3 +58,15 @@ func (r *GormUserRepository) GetByDateRange(organizationID uuid.UUID, startDate,
 	err := r.db.Where("organization_id = ? AND created_at BETWEEN ? AND ?", organizationID, startDate, endDate).Find(&users).Error
 	return users, err
 }
+
+func (r *GormUserRepository) GetByCreatedAt(createdAt time.Time) ([]entities.User, error) {
+	var users []entities.User
+	err := r.db.Where("created_at = ?", createdAt).Find(&users).Error
+	return users, err
+}
+
+func (r *GormUserRepository) GetByUpdatedAt(updatedAt time.Time) ([]entities.User, error) {
+	var users []entities.User
+	err := r.db.Where("updated_at = ?", updatedAt).Find(&users).Error
+	return users, err
+}
