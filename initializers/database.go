@@ -20,9 +20,9 @@ func InitialDB() *gorm.DB {
 	)
 	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
 	if err != nil {
-		log.Fatalf("Erro ao conectar no banco de dados: %v", err)
+		log.Fatalf("Error connecting to the database: %v", err)
 	}
-	log.Println("Conexão com o banco de dados inicializada com sucesso.")
+	log.Println("Connection to the database successfully initialized.")
 	return db
 }
 func getEnv(key, fallback string) string {

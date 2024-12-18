@@ -24,6 +24,11 @@ func (s *userServiceImpl) Create(user contracts.UserDTO) (uuid.UUID, error) {
 	if user.Name == "" || user.Email == "" || user.Role == "" {
 		return uuid.Nil, errors.New("missing required fields: name, email, or role")
 	}
+	for _, existingUser := range s.users {
+		if existingUser.Email == user.Email {
+			return uuid.Nil, errors.New("email already exists")
+		}
+	}
 
 	user.ID = uuid.New()
 	user.CreatedAt = time.Now()
