@@ -1,55 +1,54 @@
 trigger:
-  - '.*.'  
+  - '*.*'  # Trigger pipeline when changes are pushed to 'main'
 
 pool:
-  vmImage: 'ubuntu-latest'  # Use an Ubuntu VM for running the pipeline
+  vmImage: 'ubuntu-latest'  # Use Ubuntu as the build environment
 
 variables:
-  GOLANG_VERSION: '1.23'  # Define the Go version
+  GOLANG_VERSION: '1.23'  # Go version
+  BUILD_OUTPUT: 'medical-sas-backend'  # Name of the build output binary
 
-stages:
-  - stage: Build
-    displayName: 'Build and Test Go Application'
-    jobs:
-      - job: Build
-        displayName: 'Build Job'
-        steps:
-          # 1. Install Go
-          - task: UseGoVersion@1
-            displayName: 'Install Go ${{ variables.GOLANG_VERSION }}'
-            inputs:
-              version: $(GOLANG_VERSION)
-              goPath: '$(Agent.ToolsDirectory)/go'
+steps:
+  # Step 1: Set up Go version
+  - task: UseGoVersion@1
+    inputs:
+      version: $(GOLANG_VERSION)
+    displayName: 'Set up Go $(GOLANG_VERSION)'
 
-          # 2. Checkout the source code
-          - task: Checkout@1
-            displayName: 'Checkout Code'
+  # Step 2: Checkout code from repository
+  - task: Checkout@1
+    displayName: 'Checkout Code'
 
-          # 3. Verify Go installation
-          - script: |
-              go version
-              go env
-            displayName: 'Verify Go Installation'
+  # Step 3: Cache Go dependencies for faster builds
+  - task: Cache@2
+    inputs:
+      key: 'go-mod-${{ hashFiles('**/go.sum') }}'
+      restoreKeys: |
+        go-mod-
+      path: $(GOPATH)/pkg/mod
+    displayName: 'Cache Go Dependencies'
 
-          # 4. Install dependencies
-          - script: |
-              go mod tidy
-              go mod download
-            displayName: 'Install Go Dependencies'
+  # Step 4: Install Go dependencies
+  - script: |
+      cd cmd
+      go mod tidy
+      go mod download
+    displayName: 'Install Dependencies'
 
-          # 5. Build the application
-          - script: |
-              go build -o app
-            displayName: 'Build the Go Application'
+  # Step 5: Build the Go project
+  - script: |
+      cd cmd
+      go build -o $(BUILD_OUTPUT)
+    displayName: 'Build Project'
 
-          # 6. Run tests
-          - script: |
-              go test ./... -v
-            displayName: 'Run Unit Tests'
+  # Step 6: Run Go tests
+  - script: |
+      go test ./... -v
+    displayName: 'Run Tests'
 
-          # 7. Publish artifacts
-          - task: PublishPipelineArtifact@1
-            displayName: 'Publish Build Artifact'
-            inputs:
-              targetPath: '$(System.DefaultWorkingDirectory)/app'
-              artifactName: 'go-application'
+  # Step 7: Publish the build artifact
+  - task: PublishBuildArtifacts@1
+    inputs:
+      PathtoPublish: 'cmd/$(BUILD_OUTPUT)'
+      ArtifactName: 'drop'
+    displayName: 'Publish Build Artifact'
