@@ -1,38 +1,103 @@
 trigger:
   - '*.*'
 
-pool:
-  vmImage: ubuntu-latest
+jobs:
+  - job: build_macos
+    displayName: 'Build on macOS'
+    pool:
+      vmImage: 'macos-latest'
+    variables:
+      GOBIN: '$(system.defaultWorkingDirectory)/bin'
+    steps:
+      - script: |
+          mkdir -p '$(GOBIN)'
+          echo '##vso[task.prependpath]$(GOBIN)'
+        displayName: 'Set up the Go workspace'
+      - script: |
+          ls -la $(system.defaultWorkingDirectory)
+        displayName: 'List files in the working directory'
+      - script: |
+          go version
+          if [ ! -f go.mod ]; then
+              go mod init github.com/lester/medical-sas-backend
+          fi
+          go mod tidy
+          go mod download
+          go build -o $(GOBIN)/medical-sas-backend ./cmd/main.go
+        displayName: 'Get dependencies, then build'
+      - script: |
+          go test ./... -v
+        displayName: 'Run Tests'
+      - task: PublishBuildArtifacts@1
+        inputs:
+          PathtoPublish: '$(GOBIN)/medical-sas-backend'
+          ArtifactName: 'medical-sas-backend-macos'
+        displayName: 'Publish Build Artifact'
 
-variables:
-  GOBIN: '$(system.defaultWorkingDirectory)/bin' # Go binaries path
+  - job: build_ubuntu
+    displayName: 'Build on Ubuntu'
+    pool:
+      vmImage: 'ubuntu-latest'
+    variables:
+      GOBIN: '$(system.defaultWorkingDirectory)/bin'
+    steps:
+      - script: |
+          mkdir -p '$(GOBIN)'
+          echo '##vso[task.prependpath]$(GOBIN)'
+        displayName: 'Set up the Go workspace'
+      - script: |
+          ls -la $(system.defaultWorkingDirectory)
+        displayName: 'List files in the working directory'
+      - script: |
+          go version
+          if [ ! -f go.mod ]; then
+              go mod init github.com/lester/medical-sas-backend
+          fi
+          go mod tidy
+          go mod download
+          go build -o $(GOBIN)/medical-sas-backend ./cmd/main.go
+        displayName: 'Get dependencies, then build'
+      - script: |
+          go test ./... -v
+        displayName: 'Run Tests'
+      - task: PublishBuildArtifacts@1
+        inputs:
+          PathtoPublish: '$(GOBIN)/medical-sas-backend'
+          ArtifactName: 'medical-sas-backend-ubuntu'
+        displayName: 'Publish Build Artifact'
 
-steps:
-- script: |
-    mkdir -p '$(GOBIN)'
-    echo '##vso[task.prependpath]$(GOBIN)'
-  displayName: 'Set up the Go workspace'
-
-- script: |
-    ls -la $(system.defaultWorkingDirectory)
-  displayName: 'List files in the working directory'
-
-- script: |
-    go version
-    if [ ! -f go.mod ]; then
-        go mod init github.com/lester/medical-sas-backend
-    fi
-    go mod tidy
-    go mod download
-    go build -o $(GOBIN)/medical-sas-backend ./cmd/main.go
-  displayName: 'Get dependencies, then build'
-
-- script: |
-    go test ./... -v
-  displayName: 'Run Tests'
-
-- task: PublishBuildArtifacts@1
-  inputs:
-    PathtoPublish: '$(GOBIN)/medical-sas-backend'
-    ArtifactName: 'medical-sas-backend'
-  displayName: 'Publish Build Artifact'
+  - job: build_windows
+    displayName: 'Build on Windows'
+    pool:
+      vmImage: 'windows-latest'
+    variables:
+      GOBIN: '$(system.defaultWorkingDirectory)\\bin'
+    steps:
+      - script: |
+          mkdir $(GOBIN) -Force
+          Write-Host "##vso[task.prependpath]$(GOBIN)"
+        displayName: 'Set up the Go workspace'
+        pwsh: true
+      - script: |
+          dir $(system.defaultWorkingDirectory)
+        displayName: 'List files in the working directory'
+        pwsh: true
+      - script: |
+          go version
+          if (!(Test-Path go.mod)) {
+              go mod init github.com/lester/medical-sas-backend
+          }
+          go mod tidy
+          go mod download
+          go build -o $(GOBIN)\\medical-sas-backend.exe ./cmd/main.go
+        displayName: 'Get dependencies, then build'
+        pwsh: true
+      - script: |
+          go test ./... -v
+        displayName: 'Run Tests'
+        pwsh: true
+      - task: PublishBuildArtifacts@1
+        inputs:
+          PathtoPublish: '$(GOBIN)\\medical-sas-backend.exe'
+          ArtifactName: 'medical-sas-backend-windows'
+        displayName: 'Publish Build Artifact'
