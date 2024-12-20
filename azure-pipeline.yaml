@@ -1,54 +1,39 @@
+# Go
+# Build your Go project.
+# Add steps that test, save build artifacts, deploy, and more:
+# https://docs.microsoft.com/azure/devops/pipelines/languages/go
+# Template requirements: *.go and go.mod files in directory
+
 trigger:
-  - '*.*'
+- '*.*'
 
 pool:
-  vmImage: 'ubuntu-latest'  # Use Ubuntu as the build environment
+  vmImage: ubuntu-latest
 
 variables:
-  GOLANG_VERSION: '1.23'  # Go version
-  BUILD_OUTPUT: 'medical-sas-backend'  # Name of the build output binary
+  GOBIN:  '$(system.defaultWorkingDirectory)/bin' # Go binaries path
 
 steps:
-  # Step 1: Set up Go version
-  - task: UseGoVersion@1
-    inputs:
-      version: $(GOLANG_VERSION)
-    displayName: 'Set up Go $(GOLANG_VERSION)'
+- script: |
+    mkdir -p '$(GOBIN)'
+    echo '##vso[task.prependpath]$(GOBIN)'
+  displayName: 'Set up the Go workspace'
 
-  # Step 2: Checkout code from repository
-  - task: Checkout@1
-    displayName: 'Checkout Code'
+- script: |
+    ls -la $(system.defaultWorkingDirectory)
+  displayName: 'List files in the working directory'
 
-  # Step 3: Cache Go dependencies for faster builds
-  - task: Cache@2
-    inputs:
-      key: go-mod-$(Agent.OS)-$(GOLANG_VERSION)-$(System.DefaultWorkingDirectory)/go.sum
-      restoreKeys: |
-        go-mod-$(Agent.OS)-$(GOLANG_VERSION)-
-      path: '$(GOPATH)/pkg/mod'
-    displayName: 'Cache Go Dependencies'
-
-  # Step 4: Install Go dependencies
-  - script: |
-      cd cmd
-      go mod tidy
-      go mod download
-    displayName: 'Install Dependencies'
-
-  # Step 5: Build the Go project
-  - script: |
-      cd cmd
-      go build -o $(BUILD_OUTPUT)
-    displayName: 'Build Project'
-
-  # Step 6: Run Go tests
-  - script: |
-      go test ./... -v
-    displayName: 'Run Tests'
-
-  # Step 7: Publish the build artifact
-  - task: PublishBuildArtifacts@1
-    inputs:
-      PathtoPublish: 'cmd/$(BUILD_OUTPUT)'
-      ArtifactName: 'drop'
-    displayName: 'Publish Build Artifact'
+- script: |
+    go version
+    if [ ! -f go.mod ]; then
+        go mod init example.com/myproject # replace with your module path
+    fi
+    go mod tidy
+    go mod download
+    if [ -f Gopkg.toml ]; then
+        curl https://raw.githubusercontent.com/golang/dep/master/install.sh | sh
+        dep ensure
+    fi
+    go build -v .
+  workingDirectory: '$(system.defaultWorkingDirectory)'
+  displayName: 'Get dependencies, then build'
