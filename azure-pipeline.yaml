@@ -1,5 +1,5 @@
 trigger:
-  - '*.*' 
+  - '*.*'
 
 pool:
   vmImage: 'ubuntu-latest'  # Use Ubuntu as the build environment
@@ -22,9 +22,9 @@ steps:
   # Step 3: Cache Go dependencies for faster builds
   - task: Cache@2
     inputs:
-      key: 'go-mod-${{ hashFiles(''**/go.sum'') }}'
+      key: 'go-mod-$(Agent.OS)-$(GOLANG_VERSION)-${{ checksum "go.sum" }}'
       restoreKeys: |
-        go-mod-
+        go-mod-$(Agent.OS)-$(GOLANG_VERSION)-
       path: '$(GOPATH)/pkg/mod'
     displayName: 'Cache Go Dependencies'
 
