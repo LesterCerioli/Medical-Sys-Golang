@@ -24,6 +24,7 @@ stages:
     - script: |
         echo "Navigating to project directory..."
         cd /home/lester/repositories/azure/Medical-SAS-BackEnd
+        go mod init medical-sas-api
         echo "Installing dependencies..."
         go mod tidy
         go mod download
