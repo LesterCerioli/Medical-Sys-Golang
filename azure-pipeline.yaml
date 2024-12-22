@@ -23,7 +23,7 @@ stages:
 
     - script: |
         echo "Navigating to project directory..."
-        cd $(System.DefaultWorkingDirectory)
+        cd /home/lester/repositories/azure/Medical-SAS-BackEnd
         echo "Installing dependencies..."
         go mod tidy
         go mod download
@@ -31,19 +31,19 @@ stages:
 
     - script: |
         echo "Building the Go application..."
-        cd $(System.DefaultWorkingDirectory)
-        go build -o output/myapp .
+        cd /home/lester/repositories/azure/Medical-SAS-BackEnd
+        go build ./...
       displayName: Build Application
 
     - script: |
         echo "Running tests..."
-        cd $(System.DefaultWorkingDirectory)
+        cd /home/lester/repositories/azure/Medical-SAS-BackEnd
         go test ./...
       displayName: Run Tests
 
     - task: PublishBuildArtifacts@1
       displayName: Publish Build Artifacts
       inputs:
-        PathtoPublish: $(System.DefaultWorkingDirectory)/output
+        PathtoPublish: /home/lester/repositories/azure/Medical-SAS-BackEnd/output
         ArtifactName: go-build
         publishLocation: 'Container'
