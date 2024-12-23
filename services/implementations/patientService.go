@@ -5,13 +5,19 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"gorm.io/gorm"
 )
 
-type patientServiceImpl struct {
+type PatientServiceImpl struct {
 	patients []contracts.PatientDTO
+	DB       *gorm.DB
 }
 
-func (ps *patientServiceImpl) Create(patient contracts.PatientDTO) (uuid.UUID, error) {
+func NewPatientService(db *gorm.DB) *PatientServiceImpl {
+	return &PatientServiceImpl{DB: db}
+}
+
+func (ps *PatientServiceImpl) Create(patient contracts.PatientDTO) (uuid.UUID, error) {
 	patient.ID = uuid.New()
 	patient.CreatedAt = time.Now()
 	patient.UpdatedAt = time.Now()
@@ -20,7 +26,7 @@ func (ps *patientServiceImpl) Create(patient contracts.PatientDTO) (uuid.UUID, e
 
 	return patient.ID, nil
 }
-func (ps *patientServiceImpl) GetPatientByCPF(cpf string) ([]contracts.PatientDTO, error) {
+func (ps *PatientServiceImpl) GetPatientByCPF(cpf string) ([]contracts.PatientDTO, error) {
 	var result []contracts.PatientDTO
 	for _, patient := range ps.patients {
 		if patient.CPF == cpf {
@@ -32,7 +38,7 @@ func (ps *patientServiceImpl) GetPatientByCPF(cpf string) ([]contracts.PatientDT
 	}
 	return result, nil
 }
-func (ps *patientServiceImpl) GetByName(name string) ([]contracts.PatientDTO, error) {
+func (ps *PatientServiceImpl) GetByName(name string) ([]contracts.PatientDTO, error) {
 	var result []contracts.PatientDTO
 	for _, patient := range ps.patients {
 		if patient.Name == name {
@@ -41,7 +47,7 @@ func (ps *patientServiceImpl) GetByName(name string) ([]contracts.PatientDTO, er
 	}
 	return result, nil
 }
-func (ps *patientServiceImpl) GetByDOB(dob time.Time) ([]contracts.PatientDTO, error) {
+func (ps *PatientServiceImpl) GetByDOB(dob time.Time) ([]contracts.PatientDTO, error) {
 	var result []contracts.PatientDTO
 	for _, patient := range ps.patients {
 		if patient.DOB.Equal(dob) {
@@ -50,7 +56,7 @@ func (ps *patientServiceImpl) GetByDOB(dob time.Time) ([]contracts.PatientDTO, e
 	}
 	return result, nil
 }
-func (ps *patientServiceImpl) GetByCreatedAt(createdAt time.Time) ([]contracts.PatientDTO, error) {
+func (ps *PatientServiceImpl) GetByCreatedAt(createdAt time.Time) ([]contracts.PatientDTO, error) {
 	var result []contracts.PatientDTO
 	for _, patient := range ps.patients {
 		if patient.CreatedAt.Equal(createdAt) {
@@ -59,7 +65,7 @@ func (ps *patientServiceImpl) GetByCreatedAt(createdAt time.Time) ([]contracts.P
 	}
 	return result, nil
 }
-func (ps *patientServiceImpl) GetByUpdatedAt(updatedAt time.Time) []contracts.PatientDTO {
+func (ps *PatientServiceImpl) GetByUpdatedAt(updatedAt time.Time) []contracts.PatientDTO {
 	var result []contracts.PatientDTO
 	for _, patient := range ps.patients {
 		if patient.UpdatedAt.Equal(updatedAt) {
@@ -68,6 +74,6 @@ func (ps *patientServiceImpl) GetByUpdatedAt(updatedAt time.Time) []contracts.Pa
 	}
 	return result
 }
-func (ps *patientServiceImpl) GetPatientsList() ([]contracts.PatientDTO, error) {
+func (ps *PatientServiceImpl) GetPatientsList() ([]contracts.PatientDTO, error) {
 	return ps.patients, nil
 }
