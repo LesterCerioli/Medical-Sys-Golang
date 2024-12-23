@@ -1,11 +1,10 @@
 package implementations
 
 import (
-	"context"
-	"errors"
+	"medical-sas-api/domain/entities"
 	"medical-sas-api/services/contracts"
-	"time"
 
+	"github.com/google/uuid"
 	"gorm.io/gorm"
 )
 
@@ -13,127 +12,139 @@ type DoctorService struct {
 	DB *gorm.DB
 }
 
-func NewDoctorService(repo contracts.DoctorRepositoryContract) *DoctorService {
-	return &DoctorService{repo: repo}
+func NewDoctorService(db *gorm.DB) *DoctorService {
+	return &DoctorService{DB: db}
 }
 
-func (s *DoctorService) GetDoctorByFullName(ctx context.Context, fullName string) ([]contracts.DoctorDTO, error) {
-	if fullName == "" {
-		return nil, errors.New("full name cannot be empty")
+func (s *DoctorService) Create(doctor contracts.DoctorDTO) (uuid.UUID, error) {
+	newDoctor := entities.Doctor{
+		ID:             doctor.ID,
+		FullName:       doctor.FullName,
+		ContactPhone:   doctor.ContactPhone,
+		CRMRegistry:    doctor.CRMRegistry,
+		Specialization: doctor.Specialization,
+		Address:        doctor.Address,
+		Identity:       doctor.Identity,
+		CPF:            doctor.CPF,
+		DateOfBirth:    doctor.DateOfBirth,
 	}
 
-	doctors, err := s.repo.GetByFullName(ctx, fullName)
+	err := s.DB.Create(&newDoctor).Error
+	if err != nil {
+		return uuid.Nil, err
+	}
+	return newDoctor.ID, nil
+}
+func (s *DoctorService) GetByFullName(full_name string) ([]contracts.DoctorDTO, error) {
+	var doctors []entities.Doctor
+	err := s.DB.Where("full_name = ?", full_name).Find(&doctors).Error
 	if err != nil {
 		return nil, err
 	}
-
+	result := make([]contracts.DoctorDTO, len(doctors))
+	for i, a := range doctors {
+		result[i] = contracts.DoctorDTO{
+			ID:             a.ID,
+			FullName:       a.FullName,
+			ContactPhone:   a.ContactPhone,
+			CRMRegistry:    a.CRMRegistry,
+			Specialization: a.Specialization,
+			Address:        a.Address,
+			Identity:       a.Identity,
+			CPF:            a.CPF,
+			DateOfBirth:    a.DateOfBirth,
+		}
+	}
+	return result, nil
+}
+func (s *DoctorService) GetByCRMRegistry(crm_registry string) ([]contracts.DoctorDTO, error) {
+	var doctors []entities.Doctor
+	err := s.DB.Where("crm_registry = ?", crm_registry).Find(&doctors).Error
+	if err != nil {
+		return nil, err
+	}
 	result := make([]contracts.DoctorDTO, len(doctors))
 	for i, doctor := range doctors {
 		result[i] = contracts.DoctorDTO{
+			ID:             doctor.ID,
 			FullName:       doctor.FullName,
+			ContactPhone:   doctor.ContactPhone,
 			CRMRegistry:    doctor.CRMRegistry,
 			Specialization: doctor.Specialization,
+			Address:        doctor.Address,
 			Identity:       doctor.Identity,
 			CPF:            doctor.CPF,
 			DateOfBirth:    doctor.DateOfBirth,
 		}
 	}
-
 	return result, nil
 }
 
-func (s *DoctorService) GetDoctorsBySpecialization(ctx context.Context, specialization string) ([]contracts.DoctorDTO, error) {
-	if specialization == "" {
-		return nil, errors.New("specialization cannot be empty")
-	}
-
-	doctors, err := s.repo.GetBySpecialization(ctx, specialization)
+func (s *DoctorService) GetBySpecialization(specialization string) ([]contracts.DoctorDTO, error) {
+	var doctors []entities.Doctor
+	err := s.DB.Where("specialization = ?", specialization).Find(&doctors).Error
 	if err != nil {
 		return nil, err
 	}
-
 	result := make([]contracts.DoctorDTO, len(doctors))
 	for i, doctor := range doctors {
 		result[i] = contracts.DoctorDTO{
+			ID:             doctor.ID,
 			FullName:       doctor.FullName,
+			ContactPhone:   doctor.ContactPhone,
 			CRMRegistry:    doctor.CRMRegistry,
 			Specialization: doctor.Specialization,
+			Address:        doctor.Address,
 			Identity:       doctor.Identity,
 			CPF:            doctor.CPF,
 			DateOfBirth:    doctor.DateOfBirth,
 		}
 	}
-
 	return result, nil
 }
 
-func (s *DoctorService) GetDoctorByCPF(ctx context.Context, cpf string) ([]contracts.DoctorDTO, error) {
-	if cpf == "" {
-		return nil, errors.New("CPF cannot be empty")
-	}
-
-	doctors, err := s.repo.GetByCPF(ctx, cpf)
+func (s *DoctorService) GetByCPF(cpf string) ([]contracts.DoctorDTO, error) {
+	var doctors []entities.Doctor
+	err := s.DB.Where("cpf = ?", cpf).Find(&doctors).Error
 	if err != nil {
 		return nil, err
 	}
-
 	result := make([]contracts.DoctorDTO, len(doctors))
 	for i, doctor := range doctors {
 		result[i] = contracts.DoctorDTO{
+			ID:             doctor.ID,
 			FullName:       doctor.FullName,
+			ContactPhone:   doctor.ContactPhone,
 			CRMRegistry:    doctor.CRMRegistry,
 			Specialization: doctor.Specialization,
+			Address:        doctor.Address,
 			Identity:       doctor.Identity,
 			CPF:            doctor.CPF,
 			DateOfBirth:    doctor.DateOfBirth,
 		}
 	}
-
 	return result, nil
 }
 
-func (s *DoctorService) GetDoctorByDOB(ctx context.Context, dob time.Time) ([]contracts.DoctorDTO, error) {
-	if dob.IsZero() {
-		return nil, errors.New("date of birth cannot be empty")
-	}
-
-	doctors, err := s.repo.GetByDOB(ctx, dob)
+func (s *DoctorService) GetDoctirList() ([]contracts.DoctorDTO, error) {
+	var doctors []entities.Doctor
+	err := s.DB.Find(&doctors).Error
 	if err != nil {
 		return nil, err
 	}
-
 	result := make([]contracts.DoctorDTO, len(doctors))
 	for i, doctor := range doctors {
 		result[i] = contracts.DoctorDTO{
+			ID:             doctor.ID,
 			FullName:       doctor.FullName,
+			ContactPhone:   doctor.ContactPhone,
 			CRMRegistry:    doctor.CRMRegistry,
 			Specialization: doctor.Specialization,
+			Address:        doctor.Address,
 			Identity:       doctor.Identity,
 			CPF:            doctor.CPF,
 			DateOfBirth:    doctor.DateOfBirth,
 		}
 	}
-
-	return result, nil
-}
-
-func (s *DoctorService) GetDoctorsList(ctx context.Context) ([]contracts.DoctorDTO, error) {
-	doctors, err := s.repo.GetDoctorsList(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	result := make([]contracts.DoctorDTO, len(doctors))
-	for i, doctor := range doctors {
-		result[i] = contracts.DoctorDTO{
-			FullName:       doctor.FullName,
-			CRMRegistry:    doctor.CRMRegistry,
-			Specialization: doctor.Specialization,
-			Identity:       doctor.Identity,
-			CPF:            doctor.CPF,
-			DateOfBirth:    doctor.DateOfBirth,
-		}
-	}
-
 	return result, nil
 }

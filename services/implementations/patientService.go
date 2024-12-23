@@ -11,6 +11,12 @@ type patientServiceImpl struct {
 	patients []contracts.PatientDTO
 }
 
+func NewPatientService() contracts.PatientContractService {
+	return &patientServiceImpl{
+		patients: []contracts.PatientDTO{},
+	}
+}
+
 func (ps *patientServiceImpl) Create(patient contracts.PatientDTO) (uuid.UUID, error) {
 	patient.ID = uuid.New()
 	patient.CreatedAt = time.Now()
