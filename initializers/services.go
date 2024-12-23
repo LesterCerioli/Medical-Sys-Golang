@@ -19,8 +19,8 @@ func InitServices(db *gorm.DB) *Services {
 	return &Services{
 		OrganizationService: implementations.NewOrganizationService(db),
 		UserService:         implementations.NewUserService(db),
-		PatientService:      implementations.NewPatientService(db),
-		AppointmentService:  implementations.NewAppointmentService(db),
-		DoctorService:       implementations.NewDoctorService(db), // Vírgula adicionada aqui
+		//PatientService:      implementations.NewPatientService(db),
+		//AppointmentService:  implementations.NewAppointmentService(db),
+		DoctorService: implementations.NewDoctorService(db),
 	}
 }
