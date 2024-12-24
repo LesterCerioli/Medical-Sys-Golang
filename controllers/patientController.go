@@ -82,7 +82,7 @@ func (pc *PatientController) GetPatientByCPF(c *fiber.Ctx) error {
 	}
 
 	// Call the service to get patients by CPF
-	patients, err := pc.PatientService.GetPatientByCPF(cpf)
+	patients, err := pc.PatientService.GetByCPF(cpf)
 	if err != nil {
 		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to retrieve patient"})
 	}

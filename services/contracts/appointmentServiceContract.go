@@ -8,11 +8,11 @@ import (
 
 type AppointmentDTO struct {
 	ID             uuid.UUID `json:"id"`
-	OrganizationID uuid.UUID `json:"organization_id"`
-	PatientID      uuid.UUID `json:"patient_id"`
-	UserID         uuid.UUID `json:"user_id"`
-	DateTime       time.Time `json:"date_time"`
-	Notes          string    `json:"notes"`
+	OrganizationID uuid.UUID `json:"organization_id" validate:"required"`
+	PatientID      uuid.UUID `json:"patient_id" validate:"required"`
+	UserID         uuid.UUID `json:"user_id" validate:"required"`
+	DateTime       time.Time `json:"date_time" validate:"required"`
+	Notes          string    `json:"notes,omitempty"` // "omitempty" para notas opcionais
 	CreatedAt      time.Time `json:"created_at"`
 	UpdatedAt      time.Time `json:"updated_at"`
 }

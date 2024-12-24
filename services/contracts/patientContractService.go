@@ -21,10 +21,10 @@ type PatientDTO struct {
 
 type PatientContractService interface {
 	Create(patient PatientDTO) (uuid.UUID, error)
-	GetPatientByCPF(cpf string) ([]PatientDTO, error)
 	GetByName(name string) ([]PatientDTO, error)
+	GetByCPF(cpf string) ([]PatientDTO, error)
 	GetByDOB(dob time.Time) ([]PatientDTO, error)
-	GetByCreatedAt(created_at time.Time) ([]PatientDTO, error)
-	GetByUpdatedAt(updated_at time.Time) []PatientDTO
-	GetPatientsList([]PatientDTO, error)
+	GetByCreatedAt(createdAt time.Time) ([]PatientDTO, error)
+	GetByUpdatedAt(updatedAt time.Time) ([]PatientDTO, error)
+	GetPatientsList() ([]PatientDTO, error)
 }

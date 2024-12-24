@@ -1,6 +1,7 @@
 package initializers
 
 import (
+	"log"
 	"medical-sas-api/services/contracts"
 	"medical-sas-api/services/implementations"
 
@@ -16,11 +17,30 @@ type Services struct {
 }
 
 func InitServices(db *gorm.DB) *Services {
+	log.Println("Initializing services...")
+
+	organizationService := implementations.NewOrganizationService(db)
+	log.Println("OrganizationService initialized successfully.")
+
+	userService := implementations.NewUserService(db)
+	log.Println("UserService initialized successfully.")
+
+	patientService := implementations.NewPatientService(db)
+	log.Println("PatientService initialized successfully.")
+
+	appointmentService := implementations.NewAppointmentService(db)
+	log.Println("AppointmentService initialized successfully.")
+
+	doctorService := implementations.NewDoctorService(db)
+	log.Println("DoctorService initialized successfully.")
+
+	log.Println("All services initialized successfully.")
+
 	return &Services{
-		OrganizationService: implementations.NewOrganizationService(db),
-		UserService:         implementations.NewUserService(db),
-		//PatientService:      implementations.NewPatientService(db),
-		//AppointmentService:  implementations.NewAppointmentService(db),
-		DoctorService: implementations.NewDoctorService(db),
+		OrganizationService: organizationService,
+		UserService:         userService,
+		PatientService:      patientService,
+		AppointmentService:  appointmentService,
+		DoctorService:       doctorService,
 	}
 }

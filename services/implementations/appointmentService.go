@@ -9,24 +9,51 @@ import (
 	"gorm.io/gorm"
 )
 
+var _ contracts.AppointmentServiceContract = (*AppointmentService)(nil)
+
 type AppointmentService struct {
 	DB *gorm.DB
 }
 
-func (s *AppointmentService) CreateAppointment(organizationID, patientID, userID uuid.UUID, dateTime time.Time, notes string) (*entities.Appointment, error) {
-	appointment := entities.Appointment{
+func NewAppointmentService(db *gorm.DB) contracts.AppointmentServiceContract {
+	return &AppointmentService{DB: db}
+}
+
+func (s *AppointmentService) Create(appointment contracts.AppointmentDTO) (uuid.UUID, error) {
+	newAppointment := entities.Appointment{
 		ID:             uuid.New(),
-		OrganizationID: organizationID,
-		PatientID:      patientID,
-		UserID:         userID,
-		DateTime:       dateTime,
-		Notes:          notes,
+		OrganizationID: appointment.OrganizationID,
+		PatientID:      appointment.PatientID,
+		UserID:         appointment.UserID,
+		DateTime:       appointment.DateTime,
+		Notes:          appointment.Notes,
 		CreatedAt:      time.Now(),
 		UpdatedAt:      time.Now(),
 	}
-	err := s.DB.Create(&appointment).Error
-	return &appointment, err
+	err := s.DB.Create(&newAppointment).Error
+	if err != nil {
+		return uuid.Nil, err
+	}
+	return newAppointment.ID, nil
 }
+
+func (s *AppointmentService) Update(appointment contracts.AppointmentDTO) error {
+	existingAppointment := entities.Appointment{}
+	err := s.DB.Where("id = ?", appointment.ID).First(&existingAppointment).Error
+	if err != nil {
+		return err
+	}
+
+	existingAppointment.OrganizationID = appointment.OrganizationID
+	existingAppointment.PatientID = appointment.PatientID
+	existingAppointment.UserID = appointment.UserID
+	existingAppointment.DateTime = appointment.DateTime
+	existingAppointment.Notes = appointment.Notes
+	existingAppointment.UpdatedAt = time.Now()
+
+	return s.DB.Save(&existingAppointment).Error
+}
+
 func (s *AppointmentService) FindByDateTime(dateTime time.Time) ([]contracts.AppointmentDTO, error) {
 	var appointments []entities.Appointment
 	err := s.DB.Where("date_time = ?", dateTime).Find(&appointments).Error
@@ -48,6 +75,7 @@ func (s *AppointmentService) FindByDateTime(dateTime time.Time) ([]contracts.App
 	}
 	return result, nil
 }
+
 func (s *AppointmentService) GetAll() ([]contracts.AppointmentDTO, error) {
 	var appointments []entities.Appointment
 	err := s.DB.Find(&appointments).Error
