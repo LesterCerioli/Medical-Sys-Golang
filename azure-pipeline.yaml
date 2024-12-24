@@ -1,14 +1,16 @@
 trigger:
-- '*.*' 
+- '*.*'
 
 pool:
   name: sh001
 
 stages:
-- stage: Build
+- stage: BuildAndTest
   displayName: Build and Test Go Application
   jobs:
-  - job: BuildGoApp
+
+  # Job: Install and Build Go Application
+  - job: Build
     displayName: Build Go Application
     steps:
     - script: |
@@ -22,10 +24,8 @@ stages:
       displayName: Install Go 1.23.4
 
     - script: |
-        echo "Navigating to project directory..."
-        cd /home/lester/repositories/azure/Medical-SAS-BackEnd
-        go mod init medical-sas-api
         echo "Installing dependencies..."
+        cd /home/lester/repositories/azure/Medical-SAS-BackEnd
         go mod tidy
         go mod download
       displayName: Install Dependencies
@@ -36,11 +36,31 @@ stages:
         go build -o app
       displayName: Build Application
 
+  # Job: Run Tests
+  - job: Test
+    displayName: Run Go Tests
+    dependsOn: Build
+    steps:
     - script: |
         echo "Running tests..."
         cd /home/lester/repositories/azure/Medical-SAS-BackEnd
-        go test ./...
+        go test ./... -v
       displayName: Run Tests
+
+- stage: Publish
+  displayName: Publish Build Artifacts
+  dependsOn: BuildAndTest
+  jobs:
+
+  # Job: Publish Build Artifacts
+  #- job: Publish
+    #displayName: Publish Build Artifacts
+    #steps:
+    #- script: |
+        #echo "Creating output directory..."
+        #mkdir -p /home/lester/repositories/azure/Medical-SAS-BackEnd/output
+        #mv /home/lester/repositories/azure/Medical-SAS-BackEnd/cmd/app /home/lester/repositories/azure/Medical-SAS-BackEnd/output/
+      #displayName: Prepare Artifacts for Publish
 
     #- task: PublishBuildArtifacts@1
       #displayName: Publish Build Artifacts
