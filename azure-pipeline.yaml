@@ -6,7 +6,7 @@ pool:
 
 stages:
 - stage: Build
-  displayName: Build and Test Go Application
+  displayName: Medical-SAS-API Pipeline
   jobs:
   - job: BuildGoApp
     displayName: Build Go Application
