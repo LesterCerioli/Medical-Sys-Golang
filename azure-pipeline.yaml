@@ -42,9 +42,9 @@ stages:
         go test ./...
       displayName: Run Tests
 
-    - task: PublishBuildArtifacts@1
-      displayName: Publish Build Artifacts
-      inputs:
-        PathtoPublish: /home/lester/repositories/azure/Medical-SAS-BackEnd/output
-        ArtifactName: go-build
-        publishLocation: 'Container'
+    #- task: PublishBuildArtifacts@1
+      #displayName: Publish Build Artifacts
+      #inputs:
+        #PathtoPublish: /home/lester/repositories/azure/Medical-SAS-BackEnd/output
+        #ArtifactName: go-build
+        #publishLocation: 'Container'
