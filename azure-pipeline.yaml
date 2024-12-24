@@ -32,8 +32,8 @@ stages:
 
     - script: |
         echo "Building the Go application..."
-        cd /home/lester/repositories/azure/Medical-SAS-BackEnd
-        go build ./...
+        cd ./cmd
+        go build -o app
       displayName: Build Application
 
     - script: |
