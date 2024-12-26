@@ -2,36 +2,37 @@ version: '3.7'
 
 services:
   postgres:
-    image: postgres:13
+    build:
+      context: ./docker/postgres
+      dockerfile: dockerfile
     container_name: postgres
-    environment:
-      DB_HOST: ${DB_HOST}
-      DB_USER: ${DB_USER}
-      DB_PASSWORD: ${DB_PASSWORD}
-      DB_NAME: ${DB_NAME}
-      DB_PORT: ${DB_PORT}
-      DB_TIMEZONE: ${DB_TIMEZONE}
-    volumes:
-      - pgdata:/var/lib/postgresql/data
     ports:
       - "5432:5432"
+    env_file:
+      - ./docker/postgres/.env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
 
   api:
-    build: .
+    build:
+      context: .
+      dockerfile: ./docker/api/Dockerfile
     container_name: api
     depends_on:
       - postgres
-    environment:
-      DB_HOST: postgres
-      DB_USER: youruser
-      DB_PASSWORD: yourpassword
-      DB_NAME: yourdbname
-      DB_PORT: 5432
-      DB_TIMEZONE: UTC
     ports:
       - "3033:3033"
-    env_file:
-      - .env
+    volumes:
+      - ./migrations:/migrations
+    command: >
+      sh -c "migrate -path /migrations -database 
+      'postgres://postgres:salessa@postgres:5432/medical_db?sslmode=disable' up && ./app"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d medical_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 
 volumes:
   pgdata:

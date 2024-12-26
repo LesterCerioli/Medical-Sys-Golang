@@ -1,0 +1,28 @@
+# Use the official PostgreSQL image
+FROM postgres:13
+
+# Set working directory (optional but recommended for clarity)
+WORKDIR /docker-entrypoint-initdb.d/
+
+# Copy the initialization script to the designated directory
+COPY entrypoint.sh .
+
+# Grant execution permission to the initialization script
+RUN chmod +x entrypoint.sh
+
+# Expose the default PostgreSQL port
+EXPOSE 5432
+
+# Placeholder for environment variables
+ENV DB_HOST=localhost
+ENV DB_PORT=5432
+ENV DB_USER=postgres
+ENV DB_PASSWORD=salessa
+ENV DB_NAME=medical_db
+ENV DB_TIMEZONE=UTC
+
+# Use the default PostgreSQL entrypoint script
+ENTRYPOINT ["docker-entrypoint.sh"]
+
+# Start PostgreSQL
+CMD ["postgres"]

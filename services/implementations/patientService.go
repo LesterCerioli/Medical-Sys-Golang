@@ -9,7 +9,6 @@ import (
 	"gorm.io/gorm"
 )
 
-// Ensure PatientService implements PatientContractService
 var _ contracts.PatientContractService = (*PatientService)(nil)
 
 type PatientService struct {
