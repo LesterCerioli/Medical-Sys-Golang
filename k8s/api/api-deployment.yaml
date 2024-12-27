@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-deployment
+  namespace: medical-sas
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: medical-sas-api
+  template:
+    metadata:
+      labels:
+        app: medical-sas-api
+    spec:
+      containers:
+      - name: medical-sas-api
+        image: ltservices/medical-sas-api:1.0.2
+        ports:
+        - containerPort: 3033
+        env:
+        - name: DB_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: medical-sas-config
+              key: DB_HOST
+        - name: DB_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: medical-sas-config
+              key: DB_PORT
+        - name: DB_USER
+          valueFrom:
+            configMapKeyRef:
+              name: medical-sas-config
+              key: DB_USER
+        - name: DB_PASSWORD
+          valueFrom:
+            configMapKeyRef:
+              name: medical-sas-config
+              key: DB_PASSWORD
+        - name: DB_NAME
+          valueFrom:
+            configMapKeyRef:
+              name: medical-sas-config
+              key: DB_NAME
+        - name: DB_TIMEZONE
+          valueFrom:
+            configMapKeyRef:
+              name: medical-sas-config
+              key: DB_TIMEZONE

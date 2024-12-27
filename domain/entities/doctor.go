@@ -4,9 +4,11 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"gorm.io/gorm"
 )
 
 type Doctor struct {
+	gorm.Model
 	ID             uuid.UUID `gorm:"type:uuid;default:uuid_generate_v4()" json:"id"`
 	FullName       string    `json:"full_name" validate:"required"`
 	ContactPhone   string    `json:"contact_phone" validate:"required"`
