@@ -54,6 +54,8 @@ func main() {
 	// Initialize database connection
 	db := initializers.InitialDB()
 
+	initializers.RunMigrations(db)
+
 	// Initialize services
 	services := initializers.InitServices(db)
 

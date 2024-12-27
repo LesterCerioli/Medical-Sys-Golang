@@ -6,9 +6,11 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"gorm.io/gorm"
 )
 
 type Organization struct {
+	gorm.Model
 	ID        uuid.UUID `gorm:"type:uuid;default:uuid_generate_v4()" json:"id"`
 	Name      string    `gorm:"type:varchar(100)" json:"name"`
 	Address   string    `gorm:"type:varchar(100)" json:"address"`

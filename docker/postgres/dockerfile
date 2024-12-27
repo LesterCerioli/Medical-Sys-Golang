@@ -16,7 +16,7 @@ EXPOSE 5432
 # Placeholder for environment variables
 ENV DB_HOST=localhost
 ENV DB_PORT=5432
-ENV DB_USER=postgres
+ENV DB_USER=sandoval
 ENV DB_PASSWORD=salessa
 ENV DB_NAME=medical_db
 ENV DB_TIMEZONE=UTC
