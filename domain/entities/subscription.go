@@ -9,7 +9,7 @@ import (
 
 type Subscription struct {
 	gorm.Model
-	ID             uuid.UUID    `json:"id" gorm:"type:uuid;default:uuid_generate_v4();primary_key"`
+	ID             uuid.UUID    `gorm:"type:uuid;default:gen_random_uuid();primaryKey"`
 	OrganizationID uuid.UUID    `json:"organization_id" gorm:"type:uuid;not null"` // Relacionamento com Organization
 	Organization   Organization `json:"organization" gorm:"foreignKey:OrganizationID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE"`
 	Plan           string       `json:"plan" gorm:"not null"`       // Nome ou tipo do plano de assinatura
