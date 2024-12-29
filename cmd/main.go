@@ -62,6 +62,8 @@ func main() {
 	// Create a new Fiber app
 	app := fiber.New()
 
+	app.Get("/docs/*", swagger.HandlerDefault)
+
 	// Configure middleware
 	configureMiddleware(app)
 

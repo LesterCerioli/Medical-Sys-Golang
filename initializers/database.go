@@ -16,7 +16,7 @@ import (
 // InitialDB initializes the database connection and returns the *gorm.DB instance.
 func InitialDB() *gorm.DB {
 	// Retrieve necessary environment variables
-	dbPassword := getEnv("DB_PASSWORD", "")
+	dbPassword := getEnv("DB_PASSWORD", "salessa")
 
 	// Ensure the password is not empty
 	if dbPassword == "" {
