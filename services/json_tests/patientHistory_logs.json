@@ -1,8 +1,0 @@
-{"timestamp":"2024-11-28T17:36:03.6209207-03:00","action":"SaveFile","file":"srcFile1503944553","status":"Started"}
-{"timestamp":"2024-11-28T17:36:03.6209207-03:00","action":"SaveFile","file":"srcFile1503944553","status":"Failed","error":"Error opening file: open : The system cannot find the file specified."}
-{"timestamp":"2024-11-28T17:36:03.6362565-03:00","action":"SaveFile","file":"srcFile3387998115","status":"Started"}
-{"timestamp":"2024-11-28T17:36:03.6362565-03:00","action":"SaveFile","file":"srcFile3387998115","status":"Failed","error":"Error opening file: open : The system cannot find the file specified."}
-{"timestamp":"2024-11-28T17:36:27.4069447-03:00","action":"SaveFile","file":"srcFile3748450446","status":"Started"}
-{"timestamp":"2024-11-28T17:36:27.4069447-03:00","action":"SaveFile","file":"srcFile3748450446","status":"Failed","error":"Error opening file: open : The system cannot find the file specified."}
-{"timestamp":"2024-11-28T17:36:27.4212131-03:00","action":"SaveFile","file":"srcFile4099731738","status":"Started"}
-{"timestamp":"2024-11-28T17:36:27.4212131-03:00","action":"SaveFile","file":"srcFile4099731738","status":"Failed","error":"Error opening file: open : The system cannot find the file specified."}
