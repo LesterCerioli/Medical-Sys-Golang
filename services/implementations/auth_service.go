@@ -8,13 +8,39 @@ import (
 	"errors"
 	"io"
 	"log"
+	"os"
 
 	"github.com/google/uuid"
+	"github.com/joho/godotenv"
+	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )
 
 type AuthTokenService struct {
 	DB *gorm.DB
+}
+
+func NewAuthTokenService() (*AuthTokenService, error) {
+	// Load environment variables
+	err := godotenv.Load()
+	if err != nil {
+		return nil, errors.New("failed to load .env file")
+	}
+
+	// Retrieve database connection details from environment variables
+	dsn := "host=" + os.Getenv("DB_HOST") +
+		" user=" + os.Getenv("DB_USER") +
+		" password=" + os.Getenv("DB_PASSWORD") +
+		" dbname=" + os.Getenv("DB_NAME") +
+		" port=" + os.Getenv("DB_PORT") +
+		" sslmode=disable TimeZone=" + os.Getenv("DB_TIMEZONE")
+
+	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
+	if err != nil {
+		return nil, err
+	}
+
+	return &AuthTokenService{DB: db}, nil
 }
 
 // EncryptData encrypts the text using AES-GCM.
