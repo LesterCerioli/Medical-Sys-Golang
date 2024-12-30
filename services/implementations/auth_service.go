@@ -3,10 +3,13 @@ package implementations
 import (
 	"crypto/aes"
 	"crypto/cipher"
+	"crypto/rand"
 	"encoding/base64"
 	"errors"
+	"io"
+	"log"
 
-	"github.com/dgrijalva/jwt-go"
+	"github.com/google/uuid"
 	"gorm.io/gorm"
 )
 
@@ -14,44 +17,8 @@ type AuthTokenService struct {
 	DB *gorm.DB
 }
 
-// ValidateToken validates the provided client_id and token.
-func (s *AuthTokenService) ValidateToken(clientID, token string) error {
-	encryptionKey := "your-32-byte-encryption-key" // Replace with the secure key
-
-	// Decrypt the token
-	decryptedToken, err := decryptData(token, encryptionKey)
-	if err != nil {
-		return errors.New("failed to decrypt token")
-	}
-
-	// Parse and validate the token
-	parsedToken, err := jwt.Parse(decryptedToken, func(t *jwt.Token) (interface{}, error) {
-		if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
-			return nil, errors.New("unauthorized: invalid signing method")
-		}
-		return []byte(decryptedToken), nil
-	})
-
-	if err != nil {
-		return errors.New("invalid or expired token")
-	}
-
-	if !parsedToken.Valid {
-		return errors.New("invalid token")
-	}
-
-	// Check if the client_id exists in the database
-	var dbClientID string
-	err = s.DB.Raw("SELECT client_id FROM auth_tokens WHERE client_id = ?", clientID).Scan(&dbClientID).Error
-	if err != nil || dbClientID == "" {
-		return errors.New("client_id not found")
-	}
-
-	return nil
-}
-
-// Helper function to decrypt data using AES-GCM
-func decryptData(encryptedText, secretKey string) (string, error) {
+// EncryptData encrypts the text using AES-GCM.
+func EncryptData(plainText, secretKey string) (string, error) {
 	key := []byte(secretKey)
 	block, err := aes.NewCipher(key)
 	if err != nil {
@@ -63,21 +30,76 @@ func decryptData(encryptedText, secretKey string) (string, error) {
 		return "", err
 	}
 
-	data, err := base64.StdEncoding.DecodeString(encryptedText)
-	if err != nil {
+	nonce := make([]byte, gcm.NonceSize())
+	if _, err := io.ReadFull(rand.Reader, nonce); err != nil {
 		return "", err
 	}
 
-	nonceSize := gcm.NonceSize()
-	if len(data) < nonceSize {
-		return "", errors.New("invalid ciphertext")
+	cipherText := gcm.Seal(nonce, nonce, []byte(plainText), nil)
+	return base64.StdEncoding.EncodeToString(cipherText), nil
+}
+
+// GenerateAndStoreAuthToken generates, encrypts, and stores a token in the database.
+func (s *AuthTokenService) GenerateAndStoreAuthToken() error {
+	// Generate `client_id` and `token`
+	clientID := uuid.New().String()
+	token := uuid.New().String()
+
+	// Chave de criptografia
+	encryptionKey := "your-32-byte-encryption-key" // Substitua por uma chave segura
+	if len(encryptionKey) != 32 {
+		return errors.New("a chave de criptografia deve ter 32 bytes")
 	}
 
-	nonce, cipherText := data[:nonceSize], data[nonceSize:]
-	plainText, err := gcm.Open(nil, nonce, cipherText, nil)
+	// Encryption key
+	encryptedClientID, err := EncryptData(clientID, encryptionKey)
 	if err != nil {
-		return "", err
+		return err
 	}
 
-	return string(plainText), nil
+	encryptedToken, err := EncryptData(token, encryptionKey)
+	if err != nil {
+		return err
+	}
+
+	// Insert the encrypted data into the database
+	err = s.DB.Exec(`
+		INSERT INTO auth_tokens (client_id, secret, expired, created_at, updated_at) 
+		VALUES (?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`,
+		encryptedClientID, encryptedToken, false).Error
+	if err != nil {
+		return err
+	}
+
+	log.Println("Token gerado e armazenado com sucesso.")
+	return nil
+}
+
+// ValidateToken validates a provided token and client_id.
+func (s *AuthTokenService) ValidateToken(clientID, encryptedToken string) error {
+	encryptionKey := "your-32-byte-encryption-key" // Substitua por uma chave segura
+	if len(encryptionKey) != 32 {
+		return errors.New("a chave de criptografia deve ter 32 bytes")
+	}
+
+	// Decrypt the provided token
+	decryptedToken, err := EncryptData(encryptedToken, encryptionKey)
+	if err != nil {
+		return errors.New("falha ao descriptografar o token")
+	}
+
+	// Verify if the token is valid
+	var storedToken string
+	err = s.DB.Raw(`
+		SELECT secret FROM auth_tokens 
+		WHERE client_id = ? AND expired = false`, clientID).Scan(&storedToken).Error
+	if err != nil {
+		return errors.New("token não encontrado ou inválido")
+	}
+
+	if decryptedToken != storedToken {
+		return errors.New("token inválido")
+	}
+
+	return nil
 }
