@@ -3,6 +3,7 @@ package main
 import (
 	"medical-sas-api/controllers"
 	"medical-sas-api/initializers"
+	"medical-sas-api/services/implementations"
 
 	_ "medical-sas-api/docs"
 
@@ -18,11 +19,12 @@ func initializeRoutes(app *fiber.App, services *initializers.Services) {
 	userController := controllers.NewUserController(services.UserService)
 	patientController := controllers.NewPatientController(services.PatientService)
 	appointmentController := controllers.NewAppointmentController(services.AppointmentService)
+	authController := controllers.NewAuthController(&implementations.AuthTokenService{})
 
 	// Organization routes
-	app.Post("/organizations", organizationController.CreateOrganization)  // POST - Create Organization
-	app.Get("/organizations/cnpj/:cnpj", organizationController.GetByCNPJ) // GET - Get Organization by CNPJ
-	app.Get("/organizations/name/:name", organizationController.GetByName) // GET - Get Organization by Name
+	app.Post("/organizations", organizationController.CreateOrganization)
+	app.Get("/organizations/cnpj/:cnpj", organizationController.GetByCNPJ)
+	app.Get("/organizations/name/:name", organizationController.GetByName)
 
 	// User routes
 	app.Post("/users", userController.CreateUser)             // POST - Create User
@@ -31,6 +33,10 @@ func initializeRoutes(app *fiber.App, services *initializers.Services) {
 	// Patient routes
 	app.Post("/patients", patientController.CreatePatient)       // POST - Create Patient
 	app.Get("/patients/:cpf", patientController.GetPatientByCPF) // GET - Get Patient by CPF
+
+	// Auth routes
+	app.Post("/auth/token", authController.GenerateTokenHandler)
+	app.Post("/auth/validate", authController.ValidateTokenHandler)
 
 	// Appointment routes
 	app.Post("/appointments", appointmentController.CreateAppointment)
