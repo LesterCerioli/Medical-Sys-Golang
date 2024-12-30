@@ -1,7 +1,9 @@
 {
     "swagger": "2.0",
     "info": {
-        "contact": {}
+        "title": "Authentication API",
+        "description": "Medical SAS API for handling token generation and validation.",
+        "version": "1.0.1"
     },
     "paths": {
         "/patients": {
@@ -99,6 +101,119 @@
                     }
                 }
             }
+        },
+        "/auth/token": {
+            "post": {
+                "description": "Generate a new client_id and a new token",
+                "tags": ["Auth"],
+                "summary": "Generate authentication tokens.",
+                "parameters": [
+                    {
+                        "name": "authRequest",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/AuthRequest"
+                        }
+                            
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Token already exists and is still valid.",
+                        "schema": {
+                            "$ref": "#/definitions/AuthResponse"
+                        }
+
+                    },
+                    "201": {
+                        "description": "Token gerado com sucesso",
+                        "schema": {
+                            "$ref": "#/definitions/AuthResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized. Invalid client credentials.",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "error": {
+                                    "type": "string",
+                                    "example": "Invalid credentials provided."
+                                }
+                            }
+                        }
+
+                    },
+                    "403": {
+                        "description": "Forbidden. Client lacks permissions.",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "error": {
+                                    "type": "string",
+                                    "example": "Access to this resource is forbidden."
+                                }
+                            }
+                        }
+
+                    },
+                    "404": {
+                        "description": "Not Found. The resource could not be located.",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "error": {
+                                    "type": "string",
+                                     "example": "Resource not found."
+                                }
+                            }
+                        }
+
+                    },
+                    "500": {
+                        "description": "Erro interno no servidor",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/validate": {
+            "post": {
+                "description": "Valida um client_id e token fornecidos",
+                "tags": ["Auth"],
+                "summary": [
+                    {
+                        "name": "authValidationRequest",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/AuthRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Valid token",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+
+                    },
+                    "401": {
+                        "description": "Invalid token or expired",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+
+                    }
+                }
+            }
         }
     },
     "definitions": {
@@ -124,6 +239,31 @@
                     "type": "string"
                 },
                 "organization_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "AuthRequest": {
+            "type": "object",
+            "properties": {
+                "client_id": {
+                    "type": "string"
+                },
+                "secret": {
+                    "type": "string"
+                }
+            }
+        },
+        "AuthResponse": {
+            "type": "object",
+            "properties": {
+                "client_id": {
+                    "type": "string"
+                },
+                "token": {
+                    "type": "string"
+                },
+                "expires": {
                     "type": "string"
                 }
             }
