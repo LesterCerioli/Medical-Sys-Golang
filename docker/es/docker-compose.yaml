@@ -1,0 +1,17 @@
+version: '3.7'
+
+services:
+  elasticsearch:
+    image: ltservices/elasticsearch:1.0.1
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    volumes:
+      - esdata:/usr/share/elasticsearch/data
+
+volumes:
+  esdata:
+    driver: local

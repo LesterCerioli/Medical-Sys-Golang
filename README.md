@@ -26,14 +26,13 @@
 3. **Reusability and Testability**:
    - DTOs and repository contracts can be easily mocked in tests.
 
-## Service Structure with Repository Contract and DTOs
+## Estrutura de Serviço com Contrato de Repositório e DTOs
 
-### Key Guidelines
+### Diretrizes Principais
 
-1. **Service Interacts Only with the Repository Contract:
-   - The service calls the methods of the repository interface, never the direct implementation.
-     
-   - The service never directly accesses or manipulates entities.
+1. **Serviço Interage Apenas com o Contrato de Repositório**:
+   - O serviço chama os métodos da interface do repositório, nunca a implementação diretamente.
+   - O serviço nunca acessa ou manipula entidades diretamente.
 
 2. **DTOs para Entrada e Saída**:
    - O serviço utiliza DTOs para receber dados do consumidor e enviar resultados de volta.
@@ -41,15 +40,15 @@
 3. **Interface Clara entre Módulos**:
    - Cada camada consome apenas as interfaces de outras camadas, nunca classes concretas.
 
-#### Benefíts:
+#### Benefícios:
 
 1. **Desacoplamento Total**:
   - Cada módulo depende apenas de interfaces (contratos) de outros módulos.
 
-2. **Modularity**:
+2. **Modularidade**:
   - Mudanças no banco de dados ou nas entidades não afetam o serviço.
 
-3. **Reusage and Testability:**:
+3. **Reuso e Testabilidade:**:
   - DTOs e contratos de repositório podem ser facilmente mockados em testes.
 
 ---
