@@ -1,0 +1,35 @@
+version: '3.7'
+
+services:
+  postgres:
+    image: ltservices/medical-sas-postgres:1.0.1
+    container_name: medical-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: salessa
+      DB_NAME: medical_db
+      DB_TIMEZONE: UTC
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  api:
+    image: ltservices/medical-sas-api:1.0.2
+    container_name: medical-api
+    ports:
+      - "3033:3033"
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: salessa
+      POSTGRES_DB: medical_db
+    depends_on:
+      - postgres
+
+volumes:
+  pgdata:
+    driver: local
