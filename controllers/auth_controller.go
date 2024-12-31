@@ -1,10 +1,17 @@
 package controllers
 
 import (
+	"crypto/aes"
+	"crypto/cipher"
+	"crypto/rand"
+	"encoding/base64"
+
+	"io"
 	"medical-sas-api/services/implementations"
 	"net/http"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/google/uuid"
 )
 
 type AuthController struct {
@@ -14,6 +21,26 @@ type AuthController struct {
 // NewAuthController creates a new instance of AuthController
 func NewAuthController(authService *implementations.AuthTokenService) *AuthController {
 	return &AuthController{AuthTokenService: authService}
+}
+func EncryptData(plainText, secretKey string) (string, error) {
+	key := []byte(secretKey)
+	block, err := aes.NewCipher(key)
+	if err != nil {
+		return "", err
+	}
+
+	gcm, err := cipher.NewGCM(block)
+	if err != nil {
+		return "", err
+	}
+
+	nonce := make([]byte, gcm.NonceSize())
+	if _, err := io.ReadFull(rand.Reader, nonce); err != nil {
+		return "", err
+	}
+
+	cipherText := gcm.Seal(nonce, nonce, []byte(plainText), nil)
+	return base64.StdEncoding.EncodeToString(cipherText), nil
 }
 
 // GenerateTokenHandler handles token generation requests.
@@ -26,16 +53,48 @@ func NewAuthController(authService *implementations.AuthTokenService) *AuthContr
 // @Failure 500 {object} fiber.Map
 // @Router /auth/token [post]
 func (a *AuthController) GenerateTokenHandler(c *fiber.Ctx) error {
-	// Call the AuthTokenService to generate the token
-	err := a.AuthTokenService.GenerateAndStoreAuthToken()
-	if err != nil {
+	// Generate `client_id` and `token`
+	clientID := uuid.New().String()
+	token := uuid.New().String()
+
+	// Encryption key
+	encryptionKey := "your-32-byte-encryption-key"
+	if len(encryptionKey) != 32 {
 		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{
-			"error": "Failed to generate token",
+			"error": "The encryption key must be 32 bytes",
 		})
 	}
 
+	// Encrypt `client_id` and `token`
+	encryptedClientID, err := EncryptData(clientID, encryptionKey)
+	if err != nil {
+		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{
+			"error": "Failed to encrypt client_id",
+		})
+	}
+
+	encryptedToken, err := EncryptData(token, encryptionKey)
+	if err != nil {
+		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{
+			"error": "Failed to encrypt token",
+		})
+	}
+
+	// Store in the database
+	err = a.AuthTokenService.DB.Exec(`
+		INSERT INTO auth_tokens (client_id, secret, expired, created_at, updated_at) 
+		VALUES (?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`,
+		encryptedClientID, encryptedToken, false).Error
+	if err != nil {
+		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{
+			"error": "Failed to store token in database",
+		})
+	}
+
+	// Return the unencrypted `client_id` and `token`
 	return c.Status(http.StatusCreated).JSON(fiber.Map{
-		"message": "Token generated and stored successfully",
+		"client_id": clientID,
+		"token":     token,
 	})
 }
 
