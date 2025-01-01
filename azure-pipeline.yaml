@@ -2,7 +2,7 @@ trigger:
 - '*.*'
 
 pool:
-  vmImage: 'ubuntu-latest' # Use a managed agent provided by Azure DevOps
+  vmImage: 'ubuntu-latest' # Use Azure DevOps Managed Agent
 
 stages:
 - stage: Build
@@ -11,36 +11,43 @@ stages:
   - job: BuildGoApp
     displayName: Build Go Application
     steps:
+    # Use the Azure DevOps task to install Go
     - task: UseGoVersion@1
       inputs:
-        version: '1.23.4'
+        version: '1.23' # Use the closest supported version if 1.23.4 is not available
         addToPath: true
-      displayName: 'Install Go 1.23.4'
+      displayName: 'Install Go 1.23'
 
+    # Initialize and download Go dependencies
     - script: |
         echo "Navigating to project directory..."
         cd $(Build.SourcesDirectory)
-        echo "Initializing Go modules..."
-        go mod init medical-sas-api || echo "Go module already initialized."
+        echo "Initializing Go modules (if not already initialized)..."
+        if [ ! -f go.mod ]; then
+          go mod init medical-sas-api
+        fi
         echo "Tidying and downloading dependencies..."
         go mod tidy
         go mod download
-      displayName: Install Dependencies
+      displayName: 'Initialize and Download Dependencies'
 
+    # Build the Go application
     - script: |
         echo "Building the Go application..."
-        cd ./cmd
+        cd $(Build.SourcesDirectory)/cmd
         go build -o app
-      displayName: Build Application
+      displayName: 'Build Application'
 
+    # Run tests
     - script: |
         echo "Running tests..."
         cd $(Build.SourcesDirectory)
         go test ./...
-      displayName: Run Tests
+      displayName: 'Run Tests'
 
+    # Publish the build artifacts
     - task: PublishBuildArtifacts@1
-      displayName: Publish Build Artifacts
+      displayName: 'Publish Build Artifacts'
       inputs:
         PathtoPublish: $(Build.SourcesDirectory)/cmd/app
         ArtifactName: go-build
