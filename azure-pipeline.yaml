@@ -2,7 +2,7 @@ trigger:
 - '*.*'
 
 pool:
-  vmImage: 'ubuntu-latest' # Use Azure DevOps Managed Agent
+  name: vts001
 
 stages:
 - stage: Build
@@ -11,44 +11,40 @@ stages:
   - job: BuildGoApp
     displayName: Build Go Application
     steps:
-    # Use the Azure DevOps task to install Go
-    - task: UseGoVersion@1
-      inputs:
-        version: '1.23' # Use the closest supported version if 1.23.4 is not available
-        addToPath: true
-      displayName: 'Install Go 1.23'
+    - script: |
+        echo "Installing Go 1.23.4..."
+        wget https://go.dev/dl/go1.23.4.linux-amd64.tar.gz
+        sudo tar -C /usr/local -xzf go1.23.4.linux-amd64.tar.gz
+        echo "Adding Go to PATH..."
+        echo 'export PATH=$PATH:/usr/local/go/bin' >> ~/.bashrc
+        source ~/.bashrc
+        go version
+      displayName: Install Go 1.23.4
 
-    # Initialize and download Go dependencies
     - script: |
         echo "Navigating to project directory..."
-        cd $(Build.SourcesDirectory)
-        echo "Initializing Go modules (if not already initialized)..."
-        if [ ! -f go.mod ]; then
-          go mod init medical-sas-api
-        fi
-        echo "Tidying and downloading dependencies..."
+        cd /home/lester/Documents/repositories/azure/Medical-SAS-BackEnd
+        go mod init medical-sas-api
+        echo "Installing dependencies..."
         go mod tidy
         go mod download
-      displayName: 'Initialize and Download Dependencies'
+      displayName: Install Dependencies
 
-    # Build the Go application
     - script: |
         echo "Building the Go application..."
-        cd $(Build.SourcesDirectory)/cmd
+        cd ./cmd
         go build -o app
-      displayName: 'Build Application'
+      displayName: Build Application
 
-    # Run tests
     - script: |
         echo "Running tests..."
-        cd $(Build.SourcesDirectory)
+        cd /home/lester/repositories/azure/Medical-SAS-BackEnd
         go test ./...
-      displayName: 'Run Tests'
+      displayName: Run Tests
 
-    # Publish the build artifacts
-    - task: PublishBuildArtifacts@1
-      displayName: 'Publish Build Artifacts'
-      inputs:
-        PathtoPublish: $(Build.SourcesDirectory)/cmd/app
-        ArtifactName: go-build
-        publishLocation: 'Container'
+    #- task: PublishBuildArtifacts@1
+      #displayName: Publish Build Artifacts
+      #inputs:
+        #PathtoPublish: /home/lester/repositories/azure/Medical-SAS-BackEnd/output
+        #ArtifactName: go-build
+        #publishLocation: 'Container'
