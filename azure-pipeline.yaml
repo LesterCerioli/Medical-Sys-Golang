@@ -2,7 +2,7 @@ trigger:
 - '*.*'
 
 pool:
-  name: sh001
+  name: vts001
 
 stages:
 - stage: Build
@@ -23,7 +23,7 @@ stages:
 
     - script: |
         echo "Navigating to project directory..."
-        cd /home/lester/repositories/azure/Medical-SAS-BackEnd
+        cd /home/lester/Documents/repositories/azure/Medical-SAS-BackEnd
         go mod init medical-sas-api
         echo "Installing dependencies..."
         go mod tidy
