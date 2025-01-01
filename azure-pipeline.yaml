@@ -2,7 +2,7 @@ trigger:
 - '*.*'
 
 pool:
-  name: sh001
+  vmImage: 'ubuntu-latest' # Use a managed agent provided by Azure DevOps
 
 stages:
 - stage: Build
@@ -11,21 +11,18 @@ stages:
   - job: BuildGoApp
     displayName: Build Go Application
     steps:
-    - script: |
-        echo "Installing Go 1.23.4..."
-        wget https://go.dev/dl/go1.23.4.linux-amd64.tar.gz
-        sudo tar -C /usr/local -xzf go1.23.4.linux-amd64.tar.gz
-        echo "Adding Go to PATH..."
-        echo 'export PATH=$PATH:/usr/local/go/bin' >> ~/.bashrc
-        source ~/.bashrc
-        go version
-      displayName: Install Go 1.23.4
+    - task: UseGoVersion@1
+      inputs:
+        version: '1.23.4'
+        addToPath: true
+      displayName: 'Install Go 1.23.4'
 
     - script: |
         echo "Navigating to project directory..."
-        cd /home/lester/repositories/azure/Medical-SAS-BackEnd
-        go mod init medical-sas-api
-        echo "Installing dependencies..."
+        cd $(Build.SourcesDirectory)
+        echo "Initializing Go modules..."
+        go mod init medical-sas-api || echo "Go module already initialized."
+        echo "Tidying and downloading dependencies..."
         go mod tidy
         go mod download
       displayName: Install Dependencies
@@ -38,13 +35,13 @@ stages:
 
     - script: |
         echo "Running tests..."
-        cd /home/lester/repositories/azure/Medical-SAS-BackEnd
+        cd $(Build.SourcesDirectory)
         go test ./...
       displayName: Run Tests
 
-    #- task: PublishBuildArtifacts@1
-      #displayName: Publish Build Artifacts
-      #inputs:
-        #PathtoPublish: /home/lester/repositories/azure/Medical-SAS-BackEnd/output
-        #ArtifactName: go-build
-        #publishLocation: 'Container'
+    - task: PublishBuildArtifacts@1
+      displayName: Publish Build Artifacts
+      inputs:
+        PathtoPublish: $(Build.SourcesDirectory)/cmd/app
+        ArtifactName: go-build
+        publishLocation: 'Container'
