@@ -3,16 +3,20 @@ package wfs
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"log"
 	"net/http"
 
 	"github.com/google/uuid"
 )
 
+// DoctorWorkflowService implements the DoctorWfsServiceContract interface
 type DoctorWorkflowService struct {
 	AppointmentServiceURL string
 }
 
+// NewDoctorWorkflowService creates a new instance of DoctorWorkflowService
 func NewDoctorWorkflowService(appointmentServiceURL string) *DoctorWorkflowService {
 	return &DoctorWorkflowService{
 		AppointmentServiceURL: appointmentServiceURL,
@@ -26,25 +30,11 @@ func (d *DoctorWorkflowService) HandleDoctorCreated(doctorID uuid.UUID, fullName
 		"name": fullName,
 	}
 
-	data, err := json.Marshal(payload)
-	if err != nil {
-		log.Println("Failed to marshal payload:", err)
-		return err
+	if err := d.sendRequest("/api/doctors", payload); err != nil {
+		return fmt.Errorf("error handling doctor creation: %w", err)
 	}
 
-	resp, err := http.Post(d.AppointmentServiceURL+"/api/doctors", "application/json", bytes.NewBuffer(data))
-	if err != nil {
-		log.Println("Failed to send request to appointment service:", err)
-		return err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		log.Printf("Appointment service returned status code %d\n", resp.StatusCode)
-		return err
-	}
-
-	log.Printf("Successfully notified appointment service about doctor ID %s\n", doctorID)
+	log.Printf("Successfully notified appointment service about doctor creation with ID %s\n", doctorID)
 	return nil
 }
 
@@ -55,24 +45,37 @@ func (d *DoctorWorkflowService) HandleDoctorUpdated(doctorID uuid.UUID, updatedF
 		"fields": updatedFields,
 	}
 
+	if err := d.sendRequest("/api/doctors/update", payload); err != nil {
+		return fmt.Errorf("error handling doctor update: %w", err)
+	}
+
+	log.Printf("Successfully notified appointment service about doctor update for ID %s\n", doctorID)
+	return nil
+}
+
+// sendRequest is a helper method to send HTTP POST requests
+func (d *DoctorWorkflowService) sendRequest(endpoint string, payload map[string]interface{}) error {
+	// Marshal the payload into JSON
 	data, err := json.Marshal(payload)
 	if err != nil {
 		log.Println("Failed to marshal payload:", err)
 		return err
 	}
 
-	resp, err := http.Post(d.AppointmentServiceURL+"/api/doctors/update", "application/json", bytes.NewBuffer(data))
+	// Send the POST request
+	resp, err := http.Post(d.AppointmentServiceURL+endpoint, "application/json", bytes.NewBuffer(data))
 	if err != nil {
-		log.Println("Failed to send update request to appointment service:", err)
+		log.Println("Failed to send request:", err)
 		return err
 	}
 	defer resp.Body.Close()
 
+	// Check the response status code
 	if resp.StatusCode != http.StatusOK {
-		log.Printf("Appointment service returned status code %d\n", resp.StatusCode)
-		return err
+		errMsg := fmt.Sprintf("service returned status code %d", resp.StatusCode)
+		log.Println(errMsg)
+		return errors.New(errMsg)
 	}
 
-	log.Printf("Successfully notified appointment service about doctor update for ID %s\n", doctorID)
 	return nil
 }
