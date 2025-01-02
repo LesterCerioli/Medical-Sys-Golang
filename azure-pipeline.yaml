@@ -10,11 +10,14 @@ stages:
   jobs:
   - job: BuildGoApp
     displayName: Build Go Application
+    variables:
+      SUDO_PASSWORD: $(sudoPassword) # Reference the Azure DevOps secret variable
+
     steps:
     - script: |
         echo "Installing Go 1.23.4..."
-        wget https://go.dev/dl/go1.23.4.linux-amd64.tar.gz
-        sudo tar -C /usr/local -xzf go1.23.4.linux-amd64.tar.gz
+        echo "$SUDO_PASSWORD" | sudo -S wget https://go.dev/dl/go1.23.4.linux-amd64.tar.gz
+        echo "$SUDO_PASSWORD" | sudo -S tar -C /usr/local -xzf go1.23.4.linux-amd64.tar.gz
         echo "Adding Go to PATH..."
         echo 'export PATH=$PATH:/usr/local/go/bin' >> ~/.bashrc
         source ~/.bashrc
