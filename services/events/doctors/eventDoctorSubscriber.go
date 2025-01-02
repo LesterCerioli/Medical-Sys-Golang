@@ -11,28 +11,8 @@ import (
 
 type DoctorEventSubscriber struct {
 	DoctorWorkflowService contracts.DoctorWorkflowServiceContract
-	Channel               *amqp.Channel
+	Channel               contracts.ChannelInterface
 	QueueName             string
-}
-
-func NewDoctorEventSubscriber(channel *amqp.Channel, doctorWorkflowService contracts.DoctorWorkflowServiceContract, queueName string) *DoctorEventSubscriber {
-	_, err := channel.QueueDeclare(
-		queueName,
-		true,
-		false,
-		false,
-		false,
-		nil,
-	)
-	if err != nil {
-		log.Fatalf("Failed to declare queue: %v", err)
-	}
-
-	return &DoctorEventSubscriber{
-		DoctorWorkflowService: doctorWorkflowService,
-		Channel:               channel,
-		QueueName:             queueName,
-	}
 }
 
 func (s *DoctorEventSubscriber) ListenDoctorCreated() {
