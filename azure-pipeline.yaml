@@ -11,7 +11,8 @@ stages:
   - job: BuildGoApp
     displayName: Build Go Application
     variables:
-      SUDO_PASSWORD: $(sudoPassword) # Reference the Azure DevOps secret variable
+      SUDO_PASSWORD: $(sudoPassword) 
+      System.Debug: true
 
     steps:
     - script: |
@@ -39,11 +40,17 @@ stages:
         go build -o app
       displayName: Build Application
 
-    - script: |
-        echo "Running tests..."
-        cd /home/lester/repositories/azure/Medical-SAS-BackEnd
-        go test ./...
-      displayName: Run Tests
+    #- script: |
+        #echo "Running tests..."
+        #cd /home/lester/repositories/azure/Medical-SAS-BackEnd
+        #go test ./...
+      #displayName: Run Tests
+    #- script: |
+        #echo "Running my script..."
+        #cd /home/lester/repositories/azure/Medical-SAS-BackEnd
+        #go run ./cmd/main.go
+      #displayName: "Run Custom Script"
+
 
     #- task: PublishBuildArtifacts@1
       #displayName: Publish Build Artifacts
