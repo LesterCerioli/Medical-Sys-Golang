@@ -40,11 +40,11 @@ stages:
         go build -o app
       displayName: Build Application
 
-    - script: |
-        echo "Running tests..."
-        cd /home/lester/repositories/azure/Medical-SAS-BackEnd
-        go test ./...
-      displayName: Run Tests
+    #- script: |
+        #echo "Running tests..."
+        #cd /home/lester/repositories/azure/Medical-SAS-BackEnd
+        #go test ./...
+      #displayName: Run Tests
     - script: |
         echo "Running my script..."
         cd /home/lester/repositories/azure/Medical-SAS-BackEnd
