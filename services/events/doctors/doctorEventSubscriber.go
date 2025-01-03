@@ -33,30 +33,23 @@ func (s *DoctorEventSubscriber) ListenDoctorCreated() {
 		log.Fatalf("Failed to register a consumer: %v", err)
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), s.Timeout)
-	defer cancel()
+	go s.handleMessages(msgs, func(d amqp.Delivery) error {
+		var event struct {
+			ID       uuid.UUID `json:"id"`
+			FullName string    `json:"name"`
+		}
 
-	go func() {
-		s.handleMessagesWithTimeout(ctx, msgs, func(d amqp.Delivery) error {
-			var event struct {
-				ID       uuid.UUID `json:"id"`
-				FullName string    `json:"name"`
-			}
+		if err := json.Unmarshal(d.Body, &event); err != nil {
+			return err
+		}
 
-			if err := json.Unmarshal(d.Body, &event); err != nil {
-				return err
-			}
+		log.Printf("Received doctor.created event: %+v", event)
+		return s.DoctorWorkflowService.HandleDoctorCreated(event.ID, event.FullName)
+	})
+}
 
-			log.Printf("Received doctor.created event: %+v", event)
-			return s.DoctorWorkflowService.HandleDoctorCreated(event.ID, event.FullName)
-		})
-	}()
-
-	log.Println("Listening for doctor.created events...")
-	<-ctx.Done()
-	if ctx.Err() == context.DeadlineExceeded {
-		log.Println("Stopped listening: timeout exceeded")
-	}
+func (s *DoctorEventSubscriber) handleMessages(msgs <-chan amqp.Delivery, f func(d amqp.Delivery) error) {
+	panic("unimplemented")
 }
 
 func (s *DoctorEventSubscriber) ListenDoctorUpdated() {
