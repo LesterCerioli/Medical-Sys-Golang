@@ -21,15 +21,17 @@ func NewAppointmentService(db *gorm.DB) contracts.AppointmentServiceContract {
 
 func (s *AppointmentService) Create(appointment contracts.AppointmentDTO) (uuid.UUID, error) {
 	newAppointment := entities.Appointment{
-		ID:             uuid.New(),
+		ID:             uuid.New(), // Generate new UUID
 		OrganizationID: appointment.OrganizationID,
 		PatientID:      appointment.PatientID,
 		UserID:         appointment.UserID,
 		DateTime:       appointment.DateTime,
+		Status:         appointment.Status,
 		Notes:          appointment.Notes,
 		CreatedAt:      time.Now(),
 		UpdatedAt:      time.Now(),
 	}
+
 	err := s.DB.Create(&newAppointment).Error
 	if err != nil {
 		return uuid.Nil, err
@@ -49,6 +51,7 @@ func (s *AppointmentService) Update(appointment contracts.AppointmentDTO) error 
 	existingAppointment.UserID = appointment.UserID
 	existingAppointment.DateTime = appointment.DateTime
 	existingAppointment.Notes = appointment.Notes
+	existingAppointment.Status = appointment.Status
 	existingAppointment.UpdatedAt = time.Now()
 
 	return s.DB.Save(&existingAppointment).Error
@@ -60,6 +63,8 @@ func (s *AppointmentService) FindByDateTime(dateTime time.Time) ([]contracts.App
 	if err != nil {
 		return nil, err
 	}
+
+	// Convert entities to DTOs
 	result := make([]contracts.AppointmentDTO, len(appointments))
 	for i, a := range appointments {
 		result[i] = contracts.AppointmentDTO{
@@ -68,6 +73,7 @@ func (s *AppointmentService) FindByDateTime(dateTime time.Time) ([]contracts.App
 			PatientID:      a.PatientID,
 			UserID:         a.UserID,
 			DateTime:       a.DateTime,
+			Status:         a.Status,
 			Notes:          a.Notes,
 			CreatedAt:      a.CreatedAt,
 			UpdatedAt:      a.UpdatedAt,
@@ -82,6 +88,8 @@ func (s *AppointmentService) GetAll() ([]contracts.AppointmentDTO, error) {
 	if err != nil {
 		return nil, err
 	}
+
+	// Convert entities to DTOs
 	result := make([]contracts.AppointmentDTO, len(appointments))
 	for i, a := range appointments {
 		result[i] = contracts.AppointmentDTO{
@@ -90,6 +98,7 @@ func (s *AppointmentService) GetAll() ([]contracts.AppointmentDTO, error) {
 			PatientID:      a.PatientID,
 			UserID:         a.UserID,
 			DateTime:       a.DateTime,
+			Status:         a.Status,
 			Notes:          a.Notes,
 			CreatedAt:      a.CreatedAt,
 			UpdatedAt:      a.UpdatedAt,

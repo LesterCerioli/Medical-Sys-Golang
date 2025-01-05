@@ -12,7 +12,8 @@ type AppointmentDTO struct {
 	PatientID      uuid.UUID `json:"patient_id" validate:"required"`
 	UserID         uuid.UUID `json:"user_id" validate:"required"`
 	DateTime       time.Time `json:"date_time" validate:"required"`
-	Notes          string    `json:"notes,omitempty"` // "omitempty" para notas opcionais
+	Notes          string    `json:"notes,omitempty"`
+	Status         string    `json:"status,omitempty"`
 	CreatedAt      time.Time `json:"created_at"`
 	UpdatedAt      time.Time `json:"updated_at"`
 }
