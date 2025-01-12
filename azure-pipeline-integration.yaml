@@ -4,7 +4,7 @@ trigger:
       - dev/2  
 
 pool:
-  vmImage: 'ubuntu-latest'
+  name: 'vts001'
 
 jobs:
 - job: SyncToGitHub
