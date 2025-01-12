@@ -15,7 +15,7 @@ import (
 )
 
 type AuthController struct {
-	AuthTokenService *implementations.AuthTokenService // Use the correct service name
+	AuthTokenService *implementations.AuthTokenService 
 }
 
 // NewAuthController creates a new instance of AuthController

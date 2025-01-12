@@ -25,11 +25,11 @@ func (c *DoctorEventConsumer) ListenForDoctorCreated() {
 	msgs, err := c.Channel.Consume(
 		c.QueueName,
 		"",
-		true,  // Auto-acknowledge
-		false, // Exclusive
-		false, // No-local
-		false, // No-wait
-		nil,   // Additional arguments
+		true,  
+		false, 
+		false, 
+		false, 
+		nil,   
 	)
 	if err != nil {
 		log.Fatalf("Failed to register consumer for doctor.created: %v", err)
