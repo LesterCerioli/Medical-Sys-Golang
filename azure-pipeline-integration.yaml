@@ -4,7 +4,7 @@ trigger:
       - dev/2  
 
 pool:
-  name: 'vts001'
+  vmImage: 'ubuntu-latest'
 
 jobs:
 - job: SyncToGitHub
@@ -37,6 +37,7 @@ jobs:
       echo "Fetching all branches from Azure DevOps and GitHub..."
       git fetch origin --prune
       git fetch github-origin --prune
+      git fetch --unshallow || echo "Repository is already complete."
 
       echo "Ensuring dev/2 branch exists locally..."
       if git show-ref --verify --quiet refs/heads/dev/2; then
@@ -65,7 +66,12 @@ jobs:
       git gc --prune=now
 
       echo "Force pushing changes to GitHub..."
-      git push --force github-origin $ISSUE_BRANCH || echo "⚠️ Force push failed, but pipeline will proceed."
+      if ! git push --force github-origin $ISSUE_BRANCH; then
+        echo "⚠️ Force push failed, retrying with additional repack..."
+        git repack -a -d
+        git gc --prune=now
+        git push --force github-origin $ISSUE_BRANCH || echo "⚠️ Force push failed, but pipeline will proceed."
+      fi
 
     displayName: 'Force Push Azure DevOps dev/2 to GitHub as issue branch'
     env:
