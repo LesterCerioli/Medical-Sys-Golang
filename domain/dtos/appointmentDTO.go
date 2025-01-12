@@ -13,6 +13,7 @@ type AppointmentDTO struct {
 	UserID         uuid.UUID `json:"user_id"`
 	DateTime       time.Time `json:"date_time"`
 	Notes          string    `json:"notes"`
+	Status         string    `json:"staus"`
 	CreatedAt      time.Time `json:"created_at"`
 	UpdatedAt      time.Time `json:"updated_at"`
 }

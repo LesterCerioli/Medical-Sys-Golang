@@ -10,6 +10,7 @@ import (
 type Doctor struct {
 	gorm.Model
 	ID             uuid.UUID `gorm:"type:uuid;default:gen_random_uuid();primaryKey"`
+	OrganizationID uuid.UUID `json:"organization_id"`
 	FullName       string    `json:"full_name" validate:"required"`
 	ContactPhone   string    `json:"contact_phone" validate:"required"`
 	CRMRegistry    string    `json:"crm_registry" validate:"required"`

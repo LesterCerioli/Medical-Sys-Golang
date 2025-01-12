@@ -1,12 +1,13 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: postgres-service
-  namespace: medical-sas
+  name: medical-sas-db-service
+  namespace: medical-app
 spec:
   selector:
-    app: postgres
+    app: medical-sas-db  
   ports:
     - protocol: TCP
       port: 5432
       targetPort: 5432
+  clusterIP: None
