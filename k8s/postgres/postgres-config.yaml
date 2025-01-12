@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: medical-sas-db-config
+  namespace: medical-app  # Specify the namespace
+data:
+  POSTGRES_USER: "sandival"
+  POSTGRES_PASSWORD: "salessa"  # Database password
+  POSTGRES_DB: "medical_db"
+  POSTGRES_HOST: "medical-sas-db-service"
+  POSTGRES_PORT: "5432"
+  DB_TIMEZONE: "UTC"

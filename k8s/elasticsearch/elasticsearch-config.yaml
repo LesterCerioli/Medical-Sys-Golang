@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: elasticsearch-config
+  namespace: medical-app
+  labels:
+    app: elasticsearch
+data:
+  discovery.type: "single-node"
+  ELASTIC_PASSWORD: "elasticpassword"
+  xpack.security.enabled: "true"
+  xpack.security.authc.api_key.enabled: "true"
+  ELASTIC_USER: "elastic"

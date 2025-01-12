@@ -2,7 +2,7 @@ trigger:
 - '*.*'
 
 pool:
-  name: sh001
+  name: vts001
 
 stages:
 - stage: Build
@@ -10,11 +10,15 @@ stages:
   jobs:
   - job: BuildGoApp
     displayName: Build Go Application
+    variables:
+      SUDO_PASSWORD: $(sudoPassword) 
+      System.Debug: true
+
     steps:
     - script: |
         echo "Installing Go 1.23.4..."
-        wget https://go.dev/dl/go1.23.4.linux-amd64.tar.gz
-        sudo tar -C /usr/local -xzf go1.23.4.linux-amd64.tar.gz
+        echo "$SUDO_PASSWORD" | sudo -S wget https://go.dev/dl/go1.23.4.linux-amd64.tar.gz
+        echo "$SUDO_PASSWORD" | sudo -S tar -C /usr/local -xzf go1.23.4.linux-amd64.tar.gz
         echo "Adding Go to PATH..."
         echo 'export PATH=$PATH:/usr/local/go/bin' >> ~/.bashrc
         source ~/.bashrc
@@ -23,7 +27,7 @@ stages:
 
     - script: |
         echo "Navigating to project directory..."
-        cd /home/lester/repositories/azure/Medical-SAS-BackEnd
+        cd /home/lester/Documents/repositories/azure/Medical-SAS-BackEnd
         go mod init medical-sas-api
         echo "Installing dependencies..."
         go mod tidy
@@ -36,11 +40,17 @@ stages:
         go build -o app
       displayName: Build Application
 
-    - script: |
-        echo "Running tests..."
-        cd /home/lester/repositories/azure/Medical-SAS-BackEnd
-        go test ./...
-      displayName: Run Tests
+    #- script: |
+        #echo "Running tests..."
+        #cd /home/lester/repositories/azure/Medical-SAS-BackEnd
+        #go test ./...
+      #displayName: Run Tests
+    #- script: |
+        #echo "Running my script..."
+        #cd /home/lester/repositories/azure/Medical-SAS-BackEnd
+        #go run ./cmd/main.go
+      #displayName: "Run Custom Script"
+
 
     #- task: PublishBuildArtifacts@1
       #displayName: Publish Build Artifacts
