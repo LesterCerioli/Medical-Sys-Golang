@@ -87,3 +87,24 @@ jobs:
     env:
       GITHUB_PAT: $(GITHUB_PAT)
 
+  - script: |
+      echo "Requesting review for Pull Request on GitHub..."
+      PR_NUMBER=$(curl -s -H "Authorization: token $(GITHUB_PAT)" \
+        -H "Accept: application/vnd.github.v3+json" \
+        https://api.github.com/repos/LesterCerioli/Medical-App-Golang/pulls?head=LesterCerioli:$ISSUE_BRANCH | jq -r '.[0].number')
+      
+      if [ "$PR_NUMBER" != "null" ]; then
+        curl -X POST -H "Authorization: token $(GITHUB_PAT)" \
+        -H "Accept: application/vnd.github.v3+json" \
+        https://api.github.com/repos/LesterCerioli/Medical-App-Golang/pulls/$PR_NUMBER/requested_reviewers \
+        -d "{
+          \"reviewers\": [\"LesterCerioli\"]
+        }"
+        echo "Review request submitted for PR #$PR_NUMBER."
+      else
+        echo "No PR found to request review."
+      fi
+    displayName: 'Request Review for Pull Request on GitHub'
+    env:
+      GITHUB_PAT: $(GITHUB_PAT)
+
