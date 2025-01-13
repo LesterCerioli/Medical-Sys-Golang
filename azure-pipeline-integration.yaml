@@ -4,7 +4,7 @@ trigger:
       - dev/2  
 
 pool:
-  vmImage: 'ubuntu-latest'
+  name: 'vts001'
 
 jobs:
 - job: SyncToGitHub
@@ -82,7 +82,7 @@ jobs:
       echo "Creating a pull request on GitHub for branch $ISSUE_BRANCH..."
       curl -X POST -H "Authorization: token $(GITHUB_PAT)" \
       -H "Accept: application/vnd.github.v3+json" \
-      https://api.github.com/repos/LesterCerioli/Medical-App-Golang/pulls \
+      https://api.github.com/repos/LesterCerioli/Medical-App-Golang.git/pulls \
       -d "{
         \"title\": \"Sync Azure DevOps dev/2 to GitHub ($ISSUE_BRANCH)\",
         \"body\": \"Automated PR to sync dev/2 branch from Azure DevOps to new branch $ISSUE_BRANCH in GitHub.\",
@@ -97,12 +97,12 @@ jobs:
       echo "Requesting review for Pull Request on GitHub..."
       PR_NUMBER=$(curl -s -H "Authorization: token $(GITHUB_PAT)" \
         -H "Accept: application/vnd.github.v3+json" \
-        https://api.github.com/repos/LesterCerioli/Medical-App-Golang/pulls?head=LesterCerioli:$ISSUE_BRANCH | jq -r '.[0].number')
+        https://api.github.com/repos/LesterCerioli/Medical-App-Golang.git/pulls?head=LesterCerioli:$ISSUE_BRANCH | jq -r '.[0].number')
       
       if [ "$PR_NUMBER" != "null" ]; then
         curl -X POST -H "Authorization: token $(GITHUB_PAT)" \
         -H "Accept: application/vnd.github.v3+json" \
-        https://api.github.com/repos/LesterCerioli/Medical-App-Golang/pulls/$PR_NUMBER/requested_reviewers \
+        https://api.github.com/repos/LesterCerioli/Medical-App-Golang.git/pulls/$PR_NUMBER/requested_reviewers \
         -d "{
           \"reviewers\": [\"LesterCerioli\"]
         }"
