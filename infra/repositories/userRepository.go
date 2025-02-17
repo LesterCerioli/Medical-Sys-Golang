@@ -2,7 +2,8 @@ package repositories
 
 import (
 	"medical-sas-api/domain/entities"
-	"medical-sas-api/domain/repositories"
+	"medical-sas-api/domain/repositories/contracts" // ✅ Importação correta do contrato
+
 	"time"
 
 	"github.com/google/uuid"
@@ -13,7 +14,7 @@ type GormUserRepository struct {
 	db *gorm.DB
 }
 
-func NewGormUserRepository(db *gorm.DB) repositories.UserRepository {
+func NewGormUserRepository(db *gorm.DB) contracts.UserRepository {
 	return &GormUserRepository{db: db}
 }
 

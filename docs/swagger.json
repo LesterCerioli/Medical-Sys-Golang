@@ -9,15 +9,9 @@
         "/patients": {
             "post": {
                 "description": "Creates a new patient in the system",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Patients"
-                ],
+                "consumes": ["application/json"],
+                "produces": ["application/json"],
+                "tags": ["Patients"],
                 "summary": "Create a new patient",
                 "parameters": [
                     {
@@ -26,94 +20,68 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/controllers.CreatePatientRequest"
+                            "$ref": "#/definitions/dtos.CreatePatientRequest"
                         }
                     }
                 ],
                 "responses": {
-                    "201": {
-                        "description": "Details of the created patient",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "400": {
-                        "description": "Invalid input",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "500": {
-                        "description": "Internal server error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
+                    "201": {"description": "Details of the created patient"},
+                    "400": {"description": "Invalid input"},
+                    "500": {"description": "Internal server error"}
                 }
             }
         },
-        "/patients/{cpf}": {
-            "get": {
-                "description": "Retrieves the details of a patient using their CPF",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Patients"
-                ],
-                "summary": "Retrieve patient by CPF",
+        "/auth/token": {
+            "post": {
+                "description": "Generate a new client_id and a new token",
+                "tags": ["Auth"],
+                "summary": "Generate authentication tokens.",
                 "parameters": [
                     {
-                        "type": "string",
-                        "description": "Patient CPF (without formatting)",
-                        "name": "cpf",
-                        "in": "path",
-                        "required": true
+                        "name": "authRequest",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/AuthRequest"
+                        }
                     }
                 ],
                 "responses": {
-                    "200": {
-                        "description": "Details of the patient",
+                    "200": {"description": "Token already exists and is still valid."},
+                    "201": {"description": "Token successfully generated."},
+                    "401": {"description": "Unauthorized. Invalid client credentials."},
+                    "403": {"description": "Forbidden. Client lacks permissions."},
+                    "500": {"description": "Internal server error"}
+                }
+            }
+        },
+        "/auth/validate": {
+            "post": {
+                "description": "Validate a provided client_id and token",
+                "tags": ["Auth"],
+                "summary": "Validate authentication tokens.",
+                "parameters": [
+                    {
+                        "name": "authValidationRequest",
+                        "in": "body",
+                        "required": true,
                         "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "404": {
-                        "description": "Patient not found",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "500": {
-                        "description": "Internal server error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
+                            "$ref": "#/definitions/AuthRequest"
                         }
                     }
+                ],
+                "responses": {
+                    "200": {"description": "Valid token"},
+                    "401": {"description": "Invalid token or expired"}
                 }
             }
         },
         "/appointments": {
             "post": {
                 "description": "Creates a new appointment in the system",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Appointments"
-                ],
+                "consumes": ["application/json"],
+                "produces": ["application/json"],
+                "tags": ["Appointments"],
                 "summary": "Create a new appointment",
                 "parameters": [
                     {
@@ -122,7 +90,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/contracts.AppointmentDTO"
+                            "$ref": "#/definitions/dtos.CreateAppointmentRequest"
                         }
                     }
                 ],
@@ -132,166 +100,47 @@
                         "schema": {
                             "type": "object",
                             "properties": {
-                                "message": {
-                                    "type": "string"
-                                },
-                                "id": {
-                                    "type": "string"
-                                }
+                                "message": {"type": "string"},
+                                "id": {"type": "string"}
                             }
                         }
                     },
-                    "400": {
-                        "description": "Invalid input",
-                        "schema": {
-                            "type": "object",
-                            "properties": {
-                                "error": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal server error",
-                        "schema": {
-                            "type": "object",
-                            "properties": {
-                                "error": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/appointments/{id}": {
-            "get": {
-                "description": "Retrieves the details of an appointment using its ID",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Appointments"
-                ],
-                "summary": "Retrieve appointment by ID",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Appointment ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Details of the appointment",
-                        "schema": {
-                            "$ref": "#/definitions/contracts.AppointmentDTO"
-                        }
-                    },
-                    "404": {
-                        "description": "Appointment not found",
-                        "schema": {
-                            "type": "object",
-                            "properties": {
-                                "error": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal server error",
-                        "schema": {
-                            "type": "object",
-                            "properties": {
-                                "error": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    }
+                    "400": {"description": "Invalid input"},
+                    "500": {"description": "Internal server error"}
                 }
             }
         }
     },
     "definitions": {
-        "controllers.CreatePatientRequest": {
+        "dtos.CreateAppointmentRequest": {
             "type": "object",
             "properties": {
-                "address": {
-                    "type": "string"
-                },
-                "contact": {
-                    "type": "string"
-                },
-                "cpf": {
-                    "type": "string"
-                },
-                "dob": {
-                    "type": "string"
-                },
-                "gender": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "organization_id": {
-                    "type": "string"
-                }
+                "organization_id": { "type": "string" },
+                "name": { "type": "string" },
+                "doctor_name": { "type": "string" },
+                "date_time": { "type": "string", "format": "date-time" },
+                "notes": { "type": "string" },
+                "status": { "type": "string" }
             }
+
         },
-        "contracts.AppointmentDTO": {
+        "dtos.CreatePatientRequest": {
             "type": "object",
             "properties": {
-                "id": {
-                    "type": "string"
-                },
-                "date": {
-                    "type": "string",
-                    "format": "date-time"
-                },
-                "patient_id": {
-                    "type": "string"
-                },
-                "doctor_id": {
-                    "type": "string"
-                },
-                "description": {
-                    "type": "string"
-                }
+                "address": {"type": "string"},
+                "contact": {"type": "string"},
+                "cpf": {"type": "string"},
+                "dob": {"type": "string"},
+                "gender": {"type": "string"},
+                "name": {"type": "string"},
+                "organization_id": {"type": "string"}
             }
         },
         "AuthRequest": {
             "type": "object",
             "properties": {
-                "client_id": {
-                    "type": "string"
-                },
-                "secret": {
-                    "type": "string"
-                }
-            }
-        },
-        "AuthResponse": {
-            "type": "object",
-            "properties": {
-                "client_id": {
-                    "type": "string"
-                },
-                "token": {
-                    "type": "string"
-                },
-                "expires": {
-                    "type": "string"
-                }
+                "client_id": {"type": "string"},
+                "secret": {"type": "string"}
             }
         }
     }

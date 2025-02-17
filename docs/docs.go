@@ -216,6 +216,62 @@ const docTemplate = `{
                     }
                 }
             }
+        },
+        "/appointments": {
+            "post": {
+                "description": "Create a new appointment in the system",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+
+                ],
+                "tags": [
+                    "Appointments"
+                ],
+                "summary": "Create a new appointment",
+                "parameters": [
+                    {
+                        "description": "Appointment information",
+                        "name": "appointment",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dtos.CreateAppointmentRequest"
+                        }
+
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created appointment details",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+
+                }
+            }
+        },
+        "/appointments/{id}": {
+            
         }
     },
     "definitions": {
@@ -268,6 +324,19 @@ const docTemplate = `{
                 "expires": {
                     "type": "string"
                 }
+            }
+        },
+        "dtos.CreateAppointmentRequest": {
+            "type": "object",
+            "properties": {
+                "organization_id": { "type": "string" },
+                "name": { "type": "string" },
+                "doctor_name": { "type": "string" },
+                "date_time": { "type": "string", "format": "date-time" },
+                "notes": { "type": "string" },
+                "status": { "type": "string" },
+                "created_at": { "type": "string", "format": "date-time" },
+                "updated_at": { "type": "string", "format": "date-time" }
             }
         }
     }
