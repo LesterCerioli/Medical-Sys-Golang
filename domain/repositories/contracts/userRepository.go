@@ -1,4 +1,4 @@
-package repositories
+package contracts
 
 import (
 	"medical-sas-api/domain/entities"

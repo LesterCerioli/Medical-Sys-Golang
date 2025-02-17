@@ -2,7 +2,7 @@ trigger:
 - '*.*'
 
 pool:
-  name: vts001
+  vmImage: 'ubuntu-latest'
 
 stages:
 - stage: Build
@@ -11,50 +11,45 @@ stages:
   - job: BuildGoApp
     displayName: Build Go Application
     variables:
-      SUDO_PASSWORD: $(sudoPassword) 
       System.Debug: true
 
     steps:
+    - checkout: self
+      displayName: Checkout Repository
+
     - script: |
-        echo "Installing Go 1.23.4..."
-        echo "$SUDO_PASSWORD" | sudo -S wget https://go.dev/dl/go1.23.4.linux-amd64.tar.gz
-        echo "$SUDO_PASSWORD" | sudo -S tar -C /usr/local -xzf go1.23.4.linux-amd64.tar.gz
-        echo "Adding Go to PATH..."
-        echo 'export PATH=$PATH:/usr/local/go/bin' >> ~/.bashrc
-        source ~/.bashrc
+        echo "Checking if Go 1.23.4 is installed..."
+        if [ ! -d "/usr/local/go" ]; then
+          echo "Installing Go 1.23.4..."
+          wget https://go.dev/dl/go1.23.4.linux-amd64.tar.gz
+          sudo tar -C /usr/local -xzf go1.23.4.linux-amd64.tar.gz
+          echo "export PATH=$PATH:/usr/local/go/bin" >> ~/.bashrc
+          export PATH=$PATH:/usr/local/go/bin
+          source ~/.bashrc
+        fi
         go version
       displayName: Install Go 1.23.4
 
     - script: |
-        echo "Navigating to project directory..."
-        cd /home/lester/Documents/repositories/azure/Medical-SAS-BackEnd
-        go mod init medical-sas-api
         echo "Installing dependencies..."
         go mod tidy
         go mod download
       displayName: Install Dependencies
 
     - script: |
+        echo "Running tests..."
+        go test ./...
+      displayName: Run Tests
+
+    - script: |
         echo "Building the Go application..."
-        cd ./cmd
+        cd cmd
         go build -o app
       displayName: Build Application
-
-    #- script: |
-        #echo "Running tests..."
-        #cd /home/lester/repositories/azure/Medical-SAS-BackEnd
-        #go test ./...
-      #displayName: Run Tests
-    #- script: |
-        #echo "Running my script..."
-        #cd /home/lester/repositories/azure/Medical-SAS-BackEnd
-        #go run ./cmd/main.go
-      #displayName: "Run Custom Script"
-
 
     #- task: PublishBuildArtifacts@1
       #displayName: Publish Build Artifacts
       #inputs:
-        #PathtoPublish: /home/lester/repositories/azure/Medical-SAS-BackEnd/output
-        #ArtifactName: go-build
+        #PathtoPublish: 'cmd/app'
+        #ArtifactName: 'go-build'
         #publishLocation: 'Container'

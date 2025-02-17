@@ -1,4 +1,4 @@
-package repositories
+package contracts
 
 import (
 	"time"
@@ -16,6 +16,8 @@ type AppointmentRepository interface {
 	Delete(id uuid.UUID) error
 
 	ListByOrganization(organizationID uuid.UUID) ([]entities.Appointment, error)
+
+	FindByPatientName(patientName string) ([]entities.Appointment, error)
 
 	FindByDateTime(dateTime time.Time, end time.Time) ([]entities.Appointment, error)
 }
