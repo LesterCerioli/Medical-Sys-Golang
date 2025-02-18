@@ -41,6 +41,7 @@ stages:
         echo "Navigating to project directory..."
         cd $(Build.SourcesDirectory)
         echo "Installing dependencies..."
+        go mod init medical-sas-api
         go mod tidy
         go mod download
       displayName: Install Dependencies
