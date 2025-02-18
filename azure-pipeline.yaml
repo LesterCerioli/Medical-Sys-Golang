@@ -18,19 +18,28 @@ stages:
       displayName: Checkout Repository
 
     - script: |
+        echo "Verificando estrutura do diretório..."
+        ls -la $(Build.SourcesDirectory)
+      displayName: "Listar diretórios e arquivos"
+
+    - script: |
         echo "Checking if Go 1.23.4 is installed..."
         if [ ! -d "/usr/local/go" ]; then
           echo "Installing Go 1.23.4..."
           wget https://go.dev/dl/go1.23.4.linux-amd64.tar.gz
           sudo tar -C /usr/local -xzf go1.23.4.linux-amd64.tar.gz
-          echo "export PATH=$PATH:/usr/local/go/bin" >> ~/.bashrc
-          export PATH=$PATH:/usr/local/go/bin
-          source ~/.bashrc
+          echo "export PATH=/usr/local/go/bin:$PATH" | sudo tee -a /etc/profile
+          echo "Go installed successfully."
+        else
+          echo "Go is already installed."
         fi
+        export PATH=/usr/local/go/bin:$PATH
         go version
       displayName: Install Go 1.23.4
 
     - script: |
+        echo "Navigating to project directory..."
+        cd $(Build.SourcesDirectory)
         echo "Installing dependencies..."
         go mod tidy
         go mod download
@@ -38,18 +47,19 @@ stages:
 
     - script: |
         echo "Running tests..."
+        cd $(Build.SourcesDirectory)
         go test ./...
       displayName: Run Tests
 
     - script: |
         echo "Building the Go application..."
-        cd cmd
+        cd $(Build.SourcesDirectory)/cmd
         go build -o app
       displayName: Build Application
 
     #- task: PublishBuildArtifacts@1
       #displayName: Publish Build Artifacts
       #inputs:
-        #PathtoPublish: 'cmd/app'
+        #PathtoPublish: '$(Build.SourcesDirectory)/cmd/app'
         #ArtifactName: 'go-build'
         #publishLocation: 'Container'
