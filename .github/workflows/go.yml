@@ -21,6 +21,10 @@ jobs:
       - name: Initialize Go Module
         run: go mod init medical-sas-api || true
 
+      # Download deoendencies
+      - name: Download dependencies
+        run: go mod tudy 
+
       # Set up Go environment
       - name: Set up Go
         uses: actions/setup-go@v4
