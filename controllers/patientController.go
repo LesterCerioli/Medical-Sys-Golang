@@ -103,8 +103,10 @@ func (pc *PatientController) GetPatientByCPF(c *fiber.Ctx) error {
 }
 
 // Helper method to simulate authorization logic
+/*
 func (pc *PatientController) isAuthorized(c *fiber.Ctx) bool {
 	// Implement your authorization logic here
 	// Example: Check user roles or permissions
 	return true
 }
+*/	
