@@ -23,7 +23,7 @@ jobs:
 
       # Download deoendencies
       - name: Download dependencies
-        run: go mod tudy 
+        run: go mod tidy 
 
       # Set up Go environment
       - name: Set up Go
