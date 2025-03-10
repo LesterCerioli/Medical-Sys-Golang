@@ -16,6 +16,10 @@ jobs:
       # Checkout the code from the repository
       - name: Checkout Code
         uses: actions/checkout@v3
+      
+      # Initialize project 
+      - name: Initialize Go Module
+        run: go mod init medical-sas-api || true
 
       # Set up Go environment
       - name: Set up Go
@@ -54,7 +58,7 @@ jobs:
 
       # Optionally, you can upload the build artifacts
       - name: Upload Build Artifact
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: go-fiber-app
-          path: ./main
+          path: ./cmd/main
