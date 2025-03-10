@@ -37,14 +37,18 @@ func (pc *PatientController) CreatePatient(c *fiber.Ctx) error {
 	}
 
 	// Simulate authentication check
+	/*
 	if c.Get("Authorization") == "" {
 		return c.Status(http.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
 	}
+	*/			
 
 	// Simulate authorization check
+	/*
 	if !pc.isAuthorized(c) {
 		return c.Status(http.StatusForbidden).JSON(fiber.Map{"error": "Forbidden"})
 	}
+	*/	
 
 	// Call the service to create a patient
 	id, err := pc.PatientService.Create(patient)
@@ -72,14 +76,18 @@ func (pc *PatientController) GetPatientByCPF(c *fiber.Ctx) error {
 	cpf := c.Params("cpf")
 
 	// Simulate authentication check
+	/*
 	if c.Get("Authorization") == "" {
 		return c.Status(http.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
 	}
+	*/	
 
 	// Simulate authorization check
+	/*
 	if !pc.isAuthorized(c) {
 		return c.Status(http.StatusForbidden).JSON(fiber.Map{"error": "Forbidden"})
 	}
+	*/	
 
 	// Call the service to get patients by CPF
 	patients, err := pc.PatientService.GetByCPF(cpf)
