@@ -1,42 +1,52 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: postgres-deployment
-  namespace: medical-sas
+  name: medical-sas-db-deployment
+  namespace: medical-app  
 spec:
-  replicas: 4
+  replicas: 1  
   selector:
     matchLabels:
-      app: postgres
+      app: medical-sas-db
   template:
     metadata:
       labels:
-        app: postgres
+        app: medical-sas-db
     spec:
+      securityContext:
+        fsGroup: 999    # Move fsGroup to the pod-level securityContext
+      initContainers:
+        - name: init-permissions
+          image: busybox
+          command: ["sh", "-c", "chown -R 999:999 /var/lib/postgresql/data && chmod -R 770 /var/lib/postgresql/data"]
+          securityContext:
+            runAsUser: 0  # Running as root to ensure permissions can be modified
+          volumeMounts:
+            - mountPath: /var/lib/postgresql/data
+              name: medical-sas-db-data
       containers:
-      - name: postgres
-        image: ltservices/medical-sas-postgres:1.0.1
-        ports:
-        - containerPort: 5432
-        env:
-        - name: POSTGRES_USER
-          valueFrom:
-            configMapKeyRef:
-              name: medical-sas-config
-              key: DB_USER
-        - name: POSTGRES_PASSWORD
-          valueFrom:
-            configMapKeyRef:
-              name: medical-sas-config
-              key: DB_PASSWORD
-        - name: POSTGRES_DB
-          valueFrom:
-            configMapKeyRef:
-              name: medical-sas-config
-              key: DB_NAME
-        volumeMounts:
-        - name: postgres-data
-          mountPath: /var/lib/postgresql/data
+        - name: medical-sas-db
+          image: ltservices/medical-sas-db:1.0.4  
+          ports:
+            - containerPort: 5432
+          envFrom:
+            - configMapRef:
+                name: medical-sas-db-config  # ConfigMap que contém as credenciais e configurações do DB
+          volumeMounts:
+            - name: medical-sas-db-data
+              mountPath: /var/lib/postgresql/data
+              subPath: postgres-data  # Adicionado para evitar problemas com diretórios extras
+            - name: init-scripts
+              mountPath: /docker-entrypoint-initdb.d/  
+          securityContext:
+            runAsUser: 999  # Set user ID for the container
+            runAsNonRoot: true  # Ensure container runs as non-root
+            allowPrivilegeEscalation: false  # Prevent privilege escalation at container level
       volumes:
-      - name: postgres-data
-        emptyDir: {}
+        - name: medical-sas-db-data
+          persistentVolumeClaim:
+            claimName: medical-sas-db-pvc  
+        - name: init-scripts
+          configMap:
+            name: medical-sas-db-config  # ConfigMap armazenando scripts de inicialização
+      restartPolicy: Always

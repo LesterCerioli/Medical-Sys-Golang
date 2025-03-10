@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: elasticsearch-202501042v
+  namespace: medical-app
+  labels:
+    app: elasticsearch
+spec:
+  replicas: 1  
+  selector:
+    matchLabels:
+      app: elasticsearch
+  template:
+    metadata:
+      labels:
+        app: elasticsearch
+    spec:
+      containers:
+        - name: elasticsearch
+          image: ltservices/medicalapp-elasticsearch:1.0.1
+          ports:
+            - containerPort: 9200
+            - containerPort: 9300
+          env:
+            - name: discovery.type
+              valueFrom:
+                configMapKeyRef:
+                  name: elasticsearch-config
+                  key: discovery.type
+            - name: xpack.security.enabled
+              valueFrom:
+                configMapKeyRef:
+                  name: elasticsearch-config
+                  key: xpack.security.enabled
+            - name: xpack.security.authc.api_key.enabled
+              valueFrom:
+                configMapKeyRef:
+                  name: elasticsearch-config
+                  key: xpack.security.authc.api_key.enabled
+            - name: ELASTIC_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: elasticsearch-config
+                  key: ELASTIC_USER
+            - name: ELASTIC_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: elastic-secret
+                  key: ELASTIC_PASSWORD
+            - name: discovery.seed_hosts
+              value: "elastic-service"
+          resources:
+            requests:
+              memory: "2Gi"
+              cpu: "1"
+            limits:
+              memory: "4Gi"
+              cpu: "2"
+          volumeMounts:
+            - name: elasticsearch-data
+              mountPath: /usr/share/elasticsearch/data
+      volumes:
+        - name: elasticsearch-data
+          persistentVolumeClaim:
+            claimName: elasticsearch-pvc-20250104
