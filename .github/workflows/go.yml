@@ -57,9 +57,13 @@ jobs:
       - name: Run tests
         run: go test -v ./...
 
+      # list files
+      - name: Debug - List files
+        run: ls -R
+
       # Build the Go application
       - name: Build
-        run: go build ./..
+        run: go build -o main ./cmd/main.go 
 
       # Optionally, you can upload the build artifacts
       - name: Upload Build Artifact
