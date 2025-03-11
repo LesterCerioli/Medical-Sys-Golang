@@ -63,7 +63,7 @@ jobs:
 
       # Build the Go application
       - name: Build
-        run: go build -o main ./cmd/main.go 
+        run: go build ./...
 
       # Optionally, you can upload the build artifacts
       - name: Upload Build Artifact
