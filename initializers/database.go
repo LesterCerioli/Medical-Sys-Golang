@@ -25,14 +25,15 @@ func InitialDB() *gorm.DB {
 
 	// Build the DSN (Data Source Name) for PostgreSQL
 	dsn := fmt.Sprintf(
-		"host=%s user=%s password=%s dbname=%s port=%s sslmode=require TimeZone=%s",
+		"host=%s user=%s password=%s dbname=%s port=%s sslmode=verify-full TimeZone=%s",
 		getEnv("DB_HOST", "dpg-cv7mrqaj1k6c739g604g-a.oregon-postgres.render.com"),
 		getEnv("DB_USER", "sandoval"),
-		dbPassword, // Use the retrieved password
+		dbPassword,
 		getEnv("DB_NAME", "medical_db_6jt7"),
 		getEnv("DB_PORT", "5432"),
 		getEnv("DB_TIMEZONE", "UTC"),
 	)
+	  
 
 	// Mask the password for logging
 	maskedDsn := maskSensitiveInfo(dsn, dbPassword)
