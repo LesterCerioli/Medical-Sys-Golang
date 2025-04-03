@@ -12,8 +12,9 @@ import (
 )
 
 type ChargeService struct {
-	db      *sql.DB
-	timeout time.Duration
+	db                  *sql.DB
+	timeout             time.Duration
+	stripeChargeService *StripeChargeService
 }
 
 func NewChargeService(db *sql.DB) *ChargeService {
