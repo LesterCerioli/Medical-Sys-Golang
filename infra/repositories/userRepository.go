@@ -2,7 +2,8 @@ package repositories
 
 import (
 	"medical-sas-api/domain/entities"
-	"medical-sas-api/domain/repositories"
+	repositories "medical-sas-api/domain/repositories/contracts"
+
 	"time"
 
 	"github.com/google/uuid"

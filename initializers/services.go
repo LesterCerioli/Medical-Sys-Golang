@@ -14,6 +14,7 @@ type Services struct {
 	PatientService      contracts.PatientContractService
 	AppointmentService  contracts.AppointmentServiceContract
 	DoctorService       contracts.DoctorServiceContract
+	LogService          contracts.LogServiceContract
 }
 
 func InitServices(db *gorm.DB) *Services {
@@ -34,6 +35,8 @@ func InitServices(db *gorm.DB) *Services {
 	doctorService := implementations.NewDoctorService(db)
 	log.Println("DoctorService initialized successfully.")
 
+	logService := implementations.NewLogService(db)
+
 	log.Println("All services initialized successfully.")
 
 	return &Services{
@@ -42,5 +45,6 @@ func InitServices(db *gorm.DB) *Services {
 		PatientService:      patientService,
 		AppointmentService:  appointmentService,
 		DoctorService:       doctorService,
+		LogService:          logService,
 	}
 }
