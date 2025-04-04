@@ -36,6 +36,7 @@ func InitServices(db *gorm.DB) *Services {
 	log.Println("DoctorService initialized successfully.")
 
 	logService := implementations.NewLogService(db)
+	log.Println("LogService initialized successfully.")
 
 	log.Println("All services initialized successfully.")
 

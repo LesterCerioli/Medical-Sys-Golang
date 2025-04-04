@@ -4,7 +4,9 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	domain "medical-sas-api/domain/dtos"
+	"medical-sas-api/services/contracts"
 
 	"time"
 
@@ -12,9 +14,9 @@ import (
 )
 
 type ChargeService struct {
-	db                  *sql.DB
-	timeout             time.Duration
-	stripeChargeService *StripeChargeService
+	db            *sql.DB
+	timeout       time.Duration
+	stripeService contracts.StripeIntegrationContract
 }
 
 func NewChargeService(db *sql.DB) *ChargeService {
@@ -32,17 +34,12 @@ func (s *ChargeService) CreateCharge(charge *domain.ChargeDTO) (*domain.ChargeDT
 	query := `
 		INSERT INTO charges (
 			id, amount, currency, status, 
-			payment_method, created_at, updated_at,
-			description
-		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+            payment_method, created_at, updated_at,
+            description, stripe_id
+		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
 		RETURNING id, amount, currency, status, 
-			payment_method, created_at, updated_at, description
+            payment_method, created_at, updated_at, description, stripe_id
 	`
-
-	charge.ID = uuid.New()
-	charge.Status = "pending"
-	charge.CreatedAt = time.Now()
-	charge.UpdatedAt = time.Now()
 
 	row := s.db.QueryRowContext(ctx, query,
 		charge.ID,
@@ -52,7 +49,8 @@ func (s *ChargeService) CreateCharge(charge *domain.ChargeDTO) (*domain.ChargeDT
 		charge.PaymentMethod,
 		charge.CreatedAt,
 		charge.UpdatedAt,
-		charge.Description, // Campo adicionado
+		charge.Description,
+		charge.StripeID,
 	)
 
 	var createdCharge domain.ChargeDTO
@@ -65,10 +63,11 @@ func (s *ChargeService) CreateCharge(charge *domain.ChargeDTO) (*domain.ChargeDT
 		&createdCharge.CreatedAt,
 		&createdCharge.UpdatedAt,
 		&createdCharge.Description,
+		&createdCharge.StripeID,
 	)
 
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("erro ao criar charge: %w", err)
 	}
 
 	return &createdCharge, nil
