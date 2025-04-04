@@ -128,3 +128,4 @@ lester@dt100:~/Documents/repositories/azure/Medical-SAS-BackEnd/medical-sas-api$
   }
 }
 
+### Documentation for local webhooks from Sreipe: https://docs.stripe.com/stripe-cli?install-method=apt
