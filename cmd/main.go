@@ -1,9 +1,9 @@
 package main
 
 import (
+	"log"
 	"medical-sas-api/controllers"
 	"medical-sas-api/initializers"
-	"medical-sas-api/services/implementations"
 
 	_ "medical-sas-api/docs"
 
@@ -11,6 +11,7 @@ import (
 	"github.com/gofiber/fiber/v2/middleware/cors"
 	"github.com/gofiber/fiber/v2/middleware/logger"
 	"github.com/gofiber/swagger"
+	"github.com/joho/godotenv"
 )
 
 func initializeRoutes(app *fiber.App, services *initializers.Services) {
@@ -19,56 +20,74 @@ func initializeRoutes(app *fiber.App, services *initializers.Services) {
 	userController := controllers.NewUserController(services.UserService)
 	patientController := controllers.NewPatientController(services.PatientService)
 	appointmentController := controllers.NewAppointmentController(services.AppointmentService)
-	authController := controllers.NewAuthController(&implementations.AuthTokenService{})
+	authController := controllers.NewAuthController(services.AuthTokenService)
 
-	// Organization routes
-	app.Post("/organizations", organizationController.CreateOrganization)
-	app.Get("/organizations/cnpj/:cnpj", organizationController.GetByCNPJ)
-	app.Get("/organizations/name/:name", organizationController.GetByName)
-
-	// User routes
-	app.Post("/users", userController.CreateUser)             // POST - Create User
-	app.Get("/users/email/:email", userController.GetByEmail) // GET - Get User by Email
-
-	// Patient routes
-	app.Post("/patients", patientController.CreatePatient)       // POST - Create Patient
-	app.Get("/patients/:cpf", patientController.GetPatientByCPF) // GET - Get Patient by CPF
+	// API v1 grouping
+	api := app.Group("/api/v1")
 
 	// Auth routes
-	app.Post("/auth/token", authController.GenerateTokenHandler)
-	app.Post("/auth/validate", authController.ValidateTokenHandler)
+	auth := api.Group("/auth")
+	auth.Post("/token", authController.GenerateTokenHandler)    // POST /api/v1/auth/token
+	auth.Post("/validate", authController.ValidateTokenHandler) // POST /api/v1/auth/validate
+
+	// Organization routes
+	org := api.Group("/organizations")
+	org.Post("/", organizationController.CreateOrganization) // POST /api/v1/organizations
+	org.Get("/cnpj/:cnpj", organizationController.GetByCNPJ) // GET /api/v1/organizations/cnpj/:cnpj
+	org.Get("/name/:name", organizationController.GetByName) // GET /api/v1/organizations/name/:name
+
+	// User routes
+	users := api.Group("/users")
+	users.Post("/", userController.CreateUser)            // POST /api/v1/users
+	users.Get("/email/:email", userController.GetByEmail) // GET /api/v1/users/email/:email
+
+	// Patient routes
+	patients := api.Group("/patients")
+	patients.Post("/", patientController.CreatePatient)      // POST /api/v1/patients
+	patients.Get("/:cpf", patientController.GetPatientByCPF) // GET /api/v1/patients/:cpf
 
 	// Appointment routes
-	app.Post("/appointments", appointmentController.CreateAppointment)
+	appointments := api.Group("/appointments")
+	appointments.Post("/", appointmentController.CreateAppointment) // POST /api/v1/appointments
 
 	// Swagger documentation
-	app.Get("/swagger/*", swagger.HandlerDefault)
-	app.Get("/swagger/doc.json", swagger.New())
+	app.Get("/swagger/*", swagger.HandlerDefault) // /swagger/index.html
+	app.Get("/docs", func(c *fiber.Ctx) error {   // Redirect to Swagger UI
+		return c.Redirect("/swagger/index.html")
+	})
 }
 
 func configureMiddleware(app *fiber.App) {
+	// CORS configuration
 	app.Use(cors.New(cors.Config{
 		AllowOrigins: "*",
-		AllowMethods: "GET,POST,PUT,DELETE",
+		AllowMethods: "GET,POST,PUT,DELETE,OPTIONS",
 		AllowHeaders: "Origin, Content-Type, Accept, Authorization",
 	}))
 
-	app.Use(logger.New())
+	// Request logging
+	app.Use(logger.New(logger.Config{
+		Format: "[${time}] ${status} - ${method} ${path}\n",
+	}))
 }
 
 func main() {
-	// Initialize database connection
-	db := initializers.InitialDB()
+	// Load environment variables
+	if err := godotenv.Load(); err != nil {
+		log.Println("Warning: .env file not found")
+	}
 
+	// Initialize database
+	db := initializers.InitialDB()
 	initializers.RunMigrations(db)
 
 	// Initialize services
 	services := initializers.InitServices(db)
 
-	// Create a new Fiber app
-	app := fiber.New()
-
-	app.Get("/docs/*", swagger.HandlerDefault)
+	// Create Fiber app
+	app := fiber.New(fiber.Config{
+		AppName: "Medical SAS API v1",
+	})
 
 	// Configure middleware
 	configureMiddleware(app)
@@ -76,9 +95,9 @@ func main() {
 	// Initialize routes
 	initializeRoutes(app, services)
 
-	// Start the server
-	println("Server is running on http://localhost:3033")
+	// Start server
+	log.Println("🚀 Server is running on http://localhost:3033")
 	if err := app.Listen(":3033"); err != nil {
-		panic(err)
+		log.Fatalf("❌ Failed to start server: %v", err)
 	}
 }
