@@ -1,35 +1,23 @@
-version: '3.7'
+version: '3.8'
 
 services:
   postgres:
-    image: ltservices/medical-sas-postgres:1.0.4
-    container_name: medical-postgres
-    ports:
-      - "5432:5432"
+    image: postgres:latest
+    container_name: medical_db
     environment:
-      DB_HOST: localhost
-      DB_PORT: 5432
-      DB_USER: sandoval
-      DB_PASSWORD: salessa
-      DB_NAME: medical_db
-      DB_TIMEZONE: UTC
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-
-  api:
-    image: ltservices/medical-sas-api:1.0.3
-    container_name: medical-api
-    ports:
-      - "3033:3033"
-    environment:
-      POSTGRES_HOST: localhost
-      POSTGRES_PORT: 5432
       POSTGRES_USER: sandoval
       POSTGRES_PASSWORD: salessa
       POSTGRES_DB: medical_db
-    depends_on:
-      - postgres
+      TZ: UTC
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sandoval -d medical_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
 volumes:
   pgdata:
-    driver: local

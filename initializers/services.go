@@ -14,6 +14,8 @@ type Services struct {
 	PatientService      contracts.PatientContractService
 	AppointmentService  contracts.AppointmentServiceContract
 	DoctorService       contracts.DoctorServiceContract
+	LogService          contracts.LogServiceContract
+	AuthTokenService    *implementations.AuthTokenService
 }
 
 func InitServices(db *gorm.DB) *Services {
@@ -34,6 +36,14 @@ func InitServices(db *gorm.DB) *Services {
 	doctorService := implementations.NewDoctorService(db)
 	log.Println("DoctorService initialized successfully.")
 
+	logService := implementations.NewLogService(db)
+	log.Println("LogService initialized successfully.")
+
+	authTokenService, err := implementations.NewAuthTokenService(db)
+	if err != nil {
+		log.Fatalf("Failed to initialize AuthTokenService: %v", err)
+	}
+
 	log.Println("All services initialized successfully.")
 
 	return &Services{
@@ -42,5 +52,7 @@ func InitServices(db *gorm.DB) *Services {
 		PatientService:      patientService,
 		AppointmentService:  appointmentService,
 		DoctorService:       doctorService,
+		LogService:          logService,
+		AuthTokenService:    authTokenService,
 	}
 }
