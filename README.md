@@ -129,3 +129,13 @@ lester@dt100:~/Documents/repositories/azure/Medical-SAS-BackEnd/medical-sas-api$
 }
 
 ### Documentation for local webhooks from Sreipe: https://docs.stripe.com/stripe-cli?install-method=apt
+
+### Command to generate backup from Postgres on Render
+
+![image](https://github.com/user-attachments/assets/29217d8d-3521-4ca4-a60c-4164e3f812a8)
+
+### Command to restore dump into container
+
+![image](https://github.com/user-attachments/assets/cf2d0bac-2f59-48ee-9347-40ac0a3c835a)
+
+
