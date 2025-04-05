@@ -1,4 +1,4 @@
--- migrations/0001_create_charges_table.up.sql
+
 
 CREATE TABLE charges (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -17,7 +17,7 @@ CREATE TABLE charges (
     INDEX idx_charges_stripe_id (stripe_id)
 );
 
--- Adiciona trigger para atualizar automaticamente o updated_at
+
 CREATE OR REPLACE FUNCTION update_updated_at_column()
 RETURNS TRIGGER AS $$
 BEGIN
