@@ -5,6 +5,8 @@ import (
 	"net/http"
 	"time"
 
+	"fmt"
+
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
 )
@@ -28,39 +30,48 @@ func NewAuthController(authService *implementations.AuthTokenService) *AuthContr
 // @Failure 500 {object} fiber.Map
 // @Router /auth/token [post]
 func (a *AuthController) GenerateTokenHandler(c *fiber.Ctx) error {
-	// Generate `client_id` and `token`
-	clientID := uuid.New().String()
-	token := uuid.New().String()
+	// Logs para depuração
+	fmt.Println("Iniciando geração de client_id e token...")
 
-	// Encrypt using the service's method
+	// Gera um novo client_id e token
+	clientID := uuid.New().String()
+	secret := uuid.New().String()
+
+	// Criptografa o client_id
 	encryptedClientID, err := a.AuthTokenService.EncryptData(clientID)
 	if err != nil {
+		fmt.Printf("Erro ao encriptar o client_id: %v\n", err)
 		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{
 			"error": "Failed to encrypt client_id: " + err.Error(),
 		})
 	}
 
-	encryptedToken, err := a.AuthTokenService.EncryptData(token)
+	// Criptografa o token
+	encryptedToken, err := a.AuthTokenService.EncryptData(secret)
 	if err != nil {
+		fmt.Printf("Erro ao encriptar o token: %v\n", err)
 		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{
 			"error": "Failed to encrypt token: " + err.Error(),
 		})
 	}
 
-	// Store in the database
+	// Armazena no banco de dados
 	err = a.AuthTokenService.DB.Exec(`
-		INSERT INTO auth_tokens (client_id, secret, expired, created_at, updated_at) 
-		VALUES (?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`,
+        INSERT INTO auth_tokens (client_id, secret, expired, created_at, updated_at) 
+        VALUES (?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`,
 		encryptedClientID, encryptedToken, false).Error
 	if err != nil {
+		fmt.Printf("Erro ao salvar no banco de dados: %v\n", err)
 		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{
 			"error": "Failed to store token in database: " + err.Error(),
 		})
 	}
 
+	// Sucesso
+	fmt.Println("Geração bem-sucedida.")
 	return c.Status(http.StatusCreated).JSON(fiber.Map{
 		"client_id":  clientID,
-		"token":      token,
+		"secret":     secret,
 		"expires_at": a.AuthTokenService.GetExpirationTime().Format(time.RFC3339),
 	})
 }
@@ -77,9 +88,10 @@ func (a *AuthController) GenerateTokenHandler(c *fiber.Ctx) error {
 // @Failure 401 {object} fiber.Map
 // @Router /auth/validate [post]
 func (a *AuthController) ValidateTokenHandler(c *fiber.Ctx) error {
+	// Estrutura para receber `client_id` e `secret`
 	var request struct {
 		ClientID string `json:"client_id"`
-		Token    string `json:"token"`
+		Secret   string `json:"secret"`
 	}
 
 	if err := c.BodyParser(&request); err != nil {
@@ -88,7 +100,16 @@ func (a *AuthController) ValidateTokenHandler(c *fiber.Ctx) error {
 		})
 	}
 
-	err := a.AuthTokenService.ValidateToken(request.ClientID, request.Token)
+	// Validar a existência dos campos
+	if request.ClientID == "" || request.Secret == "" {
+		fmt.Println("Campos obrigatórios ausentes (client_id ou secret).")
+		return c.Status(http.StatusBadRequest).JSON(fiber.Map{
+			"error": "Missing client_id or secret in request body",
+		})
+	}
+
+	// Chamar o serviço para validar
+	err := a.AuthTokenService.ValidateToken(request.ClientID, request.Secret)
 	if err != nil {
 		return c.Status(http.StatusUnauthorized).JSON(fiber.Map{
 			"error":   "Token validation failed",
