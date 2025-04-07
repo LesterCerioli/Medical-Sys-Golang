@@ -86,7 +86,7 @@ func main() {
 
 	// Create Fiber app
 	app := fiber.New(fiber.Config{
-		AppName: "Medical SAS API v1",
+		AppName: "Medical SAS API v2",
 	})
 
 	// Configure middleware

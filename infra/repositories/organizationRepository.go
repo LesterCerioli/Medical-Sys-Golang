@@ -14,6 +14,7 @@ type OrganizationRepository interface {
 	GetAll(ctx context.Context) ([]entities.Organization, error)
 	GetByName(ctx context.Context, name string) ([]entities.Organization, error)
 	GetByCNPJ(ctx context.Context, cnpj string) (*entities.Organization, error) // Novo método adicionado
+	GetByEIN(ctx context.Context, ein string) (*entities.Organization, error)
 	GetBySubscription(ctx context.Context, subscriptionID uuid.UUID) ([]entities.Organization, error)
 	Update(ctx context.Context, organization entities.Organization) error
 	Delete(ctx context.Context, id uuid.UUID) error
@@ -55,9 +56,19 @@ func (r *OrganizationRepositoryImpl) GetByCNPJ(ctx context.Context, cnpj string)
 	var organization entities.Organization
 	if err := r.db.WithContext(ctx).Where("cnpj = ?", cnpj).First(&organization).Error; err != nil {
 		if err == gorm.ErrRecordNotFound {
-			return nil, nil // Retorna nil se não encontrar a organização
+			return nil, nil
 		}
-		return nil, err // Retorna erro em outros casos
+		return nil, err
+	}
+	return &organization, nil
+}
+func (r *OrganizationRepositoryImpl) GetByEIN(ctx context.Context, ein string) (*entities.Organization, error) {
+	var organization entities.Organization
+	if err := r.db.WithContext(ctx).Where("ein = ?", ein).First(&organization).Error; err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return nil, nil
+		}
+		return nil, err
 	}
 	return &organization, nil
 }

@@ -42,9 +42,9 @@ func (ac *AppointmentController) CreateAppointment(c *fiber.Ctx) error {
 	}
 
 	// Simulate authorization check
-	if !ac.isAuthorized(c) {
-		return c.Status(http.StatusForbidden).JSON(fiber.Map{"error": "Forbidden"})
-	}
+	//if !ac.isAuthorized(c) {
+	//return c.Status(http.StatusForbidden).JSON(fiber.Map{"error": "Forbidden"})
+	//}
 
 	// Call the service to create an appointment
 	id, err := ac.AppointmentService.Create(appointment)
@@ -70,8 +70,8 @@ func (ac *AppointmentController) CreateAppointment(c *fiber.Ctx) error {
 // @Router /appointments/{id} [get]
 
 // Helper method to simulate authorization logic
-func (ac *AppointmentController) isAuthorized(c *fiber.Ctx) bool {
-	// Implement your authorization logic here
-	// Example: Check user roles or permissions
-	return true
-}
+//func (ac *AppointmentController) isAuthorized(c *fiber.Ctx) bool {
+// Implement your authorization logic here
+// Example: Check user roles or permissions
+//return true
+//}
