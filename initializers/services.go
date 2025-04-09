@@ -19,6 +19,11 @@ type Services struct {
 }
 
 func InitServices(db *gorm.DB) *Services {
+
+	sqlDB, err := db.DB()
+	if err != nil {
+		log.Fatalf("Failed to get SQL DB: %v", err)
+	}
 	log.Println("Initializing services...")
 
 	organizationService := implementations.NewOrganizationService(db)
@@ -36,10 +41,10 @@ func InitServices(db *gorm.DB) *Services {
 	doctorService := implementations.NewDoctorService(db)
 	log.Println("DoctorService initialized successfully.")
 
-	logService := implementations.NewLogService(db)
+	logServiceImpl := implementations.NewLogServiceImpl(db)
 	log.Println("LogService initialized successfully.")
 
-	authTokenService, err := implementations.NewAuthTokenService(db)
+	authTokenService, err := implementations.NewAuthTokenService(sqlDB)
 	if err != nil {
 		log.Fatalf("Failed to initialize AuthTokenService: %v", err)
 	}
@@ -52,7 +57,7 @@ func InitServices(db *gorm.DB) *Services {
 		PatientService:      patientService,
 		AppointmentService:  appointmentService,
 		DoctorService:       doctorService,
-		LogService:          logService,
+		LogService:          logServiceImpl,
 		AuthTokenService:    authTokenService,
 	}
 }
