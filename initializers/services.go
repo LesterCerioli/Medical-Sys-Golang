@@ -16,10 +16,10 @@ type Services struct {
 	DoctorService       contracts.DoctorServiceContract
 	LogService          contracts.LogServiceContract
 	AuthTokenService    *implementations.AuthTokenService
+	SubscriptionService contracts.SubscriptionServiceContract
 }
 
 func InitServices(db *gorm.DB) *Services {
-
 	sqlDB, err := db.DB()
 	if err != nil {
 		log.Fatalf("Failed to get SQL DB: %v", err)
@@ -44,6 +44,9 @@ func InitServices(db *gorm.DB) *Services {
 	logServiceImpl := implementations.NewLogServiceImpl(db)
 	log.Println("LogService initialized successfully.")
 
+	subscriptionService := implementations.NewSubscriptionService(db)
+	log.Println("SubscriptionService initialized successfully.")
+
 	authTokenService, err := implementations.NewAuthTokenService(sqlDB)
 	if err != nil {
 		log.Fatalf("Failed to initialize AuthTokenService: %v", err)
@@ -59,5 +62,6 @@ func InitServices(db *gorm.DB) *Services {
 		DoctorService:       doctorService,
 		LogService:          logServiceImpl,
 		AuthTokenService:    authTokenService,
+		SubscriptionService: subscriptionService,
 	}
 }
