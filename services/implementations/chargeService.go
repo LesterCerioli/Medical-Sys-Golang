@@ -68,7 +68,7 @@ func (s *ChargeService) CreateChargeRecord(charge *domain.ChargeDTO) (*domain.Ch
 	)
 
 	if err != nil {
-		return nil, fmt.Errorf("erro ao criar registro: %v", err)
+		return nil, fmt.Errorf("request creation error: %v", err)
 	}
 
 	return &createdCharge, nil

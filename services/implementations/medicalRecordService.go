@@ -22,10 +22,8 @@ func (s *MedicalRecordService) LogAction(userID uuid.UUID, action, details strin
 	err := s.DB.Exec(query, logID, userID, action, details).Error
 	return err
 }
-
-// GetByCreatedAt implements contracts.MedicalRecordServiceContract.
 func (s *MedicalRecordService) GetByCreatedAt(createdAt time.Time) ([]domain.MedicalRecordResponseDTO, error) {
-	// SQL query to fetch medical records by created_at date
+
 	query := `
 		SELECT 
 			mr.id, mr.patient_id, mr.doctor_id, mr.diagnosis, mr.treatment, mr.notes, 
@@ -38,17 +36,14 @@ func (s *MedicalRecordService) GetByCreatedAt(createdAt time.Time) ([]domain.Med
 			DATE(mr.created_at) = $1
 	`
 
-	// Slice to hold the results
 	var records []domain.MedicalRecordResponseDTO
 
-	// Execute the query
 	rows, err := s.DB.Raw(query, createdAt.Format("2006-01-02")).Rows()
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 
-	// Iterate through the rows and map them to MedicalRecordResponseDTO
 	for rows.Next() {
 		var record domain.MedicalRecordResponseDTO
 		err := rows.Scan(
@@ -70,8 +65,6 @@ func (s *MedicalRecordService) GetByCreatedAt(createdAt time.Time) ([]domain.Med
 
 	return records, nil
 }
-
-// GetByPatientName implements contracts.MedicalRecordServiceContract.
 func (s *MedicalRecordService) GetByPatientName(patientName string) ([]domain.MedicalRecordResponseDTO, error) {
 	// Query to fetch medical records by patient name
 	query := `
@@ -86,17 +79,14 @@ func (s *MedicalRecordService) GetByPatientName(patientName string) ([]domain.Me
 			LOWER(p.name) = LOWER($1)
 	`
 
-	// Slice to hold the results
 	var records []domain.MedicalRecordResponseDTO
 
-	// Execute the query
 	rows, err := s.DB.Raw(query, patientName).Rows()
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 
-	// Iterate through the rows and map them to MedicalRecordResponseDTO
 	for rows.Next() {
 		var record domain.MedicalRecordResponseDTO
 		err := rows.Scan(
@@ -118,13 +108,10 @@ func (s *MedicalRecordService) GetByPatientName(patientName string) ([]domain.Me
 
 	return records, nil
 }
-
-// GetByUpdatedAt implements contracts.MedicalRecordServiceContract.
 func (s *MedicalRecordService) GetByUpdatedAt(updatedAt time.Time) ([]domain.MedicalRecordResponseDTO, error) {
 	// Define a slice to store the results
 	var medicalRecords []domain.MedicalRecordResponseDTO
 
-	// SQL query
 	query := `
 		SELECT 
 			mr.id, 
@@ -144,14 +131,12 @@ func (s *MedicalRecordService) GetByUpdatedAt(updatedAt time.Time) ([]domain.Med
 			mr.updated_at = $1
 	`
 
-	// Execute the query
 	rows, err := s.DB.Raw(query, updatedAt).Rows()
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 
-	// Iterate through the rows
 	for rows.Next() {
 		var record domain.MedicalRecordResponseDTO
 		err := rows.Scan(
@@ -173,8 +158,6 @@ func (s *MedicalRecordService) GetByUpdatedAt(updatedAt time.Time) ([]domain.Med
 
 	return medicalRecords, nil
 }
-
-// GetMedicalRecordList implements contracts.MedicalRecordServiceContract.
 func (s *MedicalRecordService) GetMedicalRecordList() ([]domain.MedicalRecordResponseDTO, error) {
 	// Define a slice to store the results
 	var medicalRecords []domain.MedicalRecordResponseDTO
@@ -197,14 +180,12 @@ func (s *MedicalRecordService) GetMedicalRecordList() ([]domain.MedicalRecordRes
 			patients p ON mr.patient_id = p.id
 	`
 
-	// Execute the query
 	rows, err := s.DB.Raw(query).Rows()
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 
-	// Iterate through the rows
 	for rows.Next() {
 		var record domain.MedicalRecordResponseDTO
 		err := rows.Scan(
@@ -227,7 +208,6 @@ func (s *MedicalRecordService) GetMedicalRecordList() ([]domain.MedicalRecordRes
 	return medicalRecords, nil
 }
 
-// Ensure MedicalRecordService implements the MedicalRecordServiceContract interface
 var _ contracts.MedicalRecordServiceContract = &MedicalRecordService{}
 
 func (s *MedicalRecordService) Create(medicalRecord domain.MedicalRecordRequestDTO) (uuid.UUID, error) {
@@ -248,7 +228,7 @@ func (s *MedicalRecordService) Create(medicalRecord domain.MedicalRecordRequestD
 		medicalRecord.Treatment,
 		medicalRecord.Notes,
 	).Error
-	// Log the result
+
 	userID := medicalRecord.PatientID // Use the patient ID as a placeholder for the user
 
 	if err != nil {

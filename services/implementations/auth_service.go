@@ -19,22 +19,20 @@ type AuthTokenService struct {
 }
 
 func NewAuthTokenService(db *sql.DB) (*AuthTokenService, error) {
-	// 1. Carrega variáveis do .env
+
 	if err := godotenv.Load(); err != nil {
 		return nil, fmt.Errorf("erro ao carregar .env: %w", err)
 	}
 
-	// 2. Valida JWT_SECRET
 	jwtSecret := os.Getenv("JWT_SECRET")
 	if len(jwtSecret) < 32 {
-		return nil, errors.New("JWT_SECRET deve ter 32+ caracteres")
+		return nil, errors.New("JWT_SECRET should have 32+ characters")
 	}
 
-	// 3. Valida credenciais fixas
 	clientID := os.Getenv("AUTH_CLIENT_ID")
 	clientSecret := os.Getenv("AUTH_CLIENT_SECRET")
 	if clientID == "" || clientSecret == "" {
-		return nil, errors.New("credenciais não configuradas")
+		return nil, errors.New("credentials no configured")
 	}
 
 	return &AuthTokenService{
@@ -46,7 +44,7 @@ func NewAuthTokenService(db *sql.DB) (*AuthTokenService, error) {
 }
 
 func (s *AuthTokenService) GenerateToken() (string, error) {
-	// 1. Gera token JWT (sem encriptação)
+
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"client_id": s.fixedClientID,
 		"exp":       time.Now().Add(10 * time.Minute).Unix(),
@@ -57,7 +55,6 @@ func (s *AuthTokenService) GenerateToken() (string, error) {
 		return "", fmt.Errorf("erro ao gerar token: %w", err)
 	}
 
-	// 2. Armazena no PostgreSQL (token em texto puro)
 	_, err = s.db.Exec(
 		`INSERT INTO auth_tokens (client_id, jwt_token, expires_at) 
 		VALUES ($1, $2, $3) 
@@ -70,14 +67,14 @@ func (s *AuthTokenService) GenerateToken() (string, error) {
 	)
 
 	if err != nil {
-		return "", fmt.Errorf("erro ao salvar token: %w", err)
+		return "", fmt.Errorf("error to save on databasen: %w", err)
 	}
 
 	return tokenString, nil
 }
 
 func (s *AuthTokenService) ValidateToken(tokenString string) error {
-	// 1. Verifica se o token existe e está ativo no banco
+
 	var isValid bool
 	err := s.db.QueryRow(
 		`SELECT EXISTS (
@@ -89,10 +86,9 @@ func (s *AuthTokenService) ValidateToken(tokenString string) error {
 	).Scan(&isValid)
 
 	if err != nil || !isValid {
-		return errors.New("token inválido ou expirado")
+		return errors.New("invalid token or expired")
 	}
 
-	// 2. Valida a assinatura JWT
 	_, err = jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
 		return s.jwtSecret, nil
 	})

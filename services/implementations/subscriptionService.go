@@ -1,88 +1,119 @@
 package implementations
 
 import (
-	"errors"
 	"medical-sas-api/services/contracts"
 	"time"
 
 	"github.com/google/uuid"
+	"gorm.io/gorm"
 )
 
-type subscriptionServiceImpl struct {
-	subscriptions []contracts.SubscriptionDTO
+type SubscriptionServiceImpl struct {
+	DB *gorm.DB
 }
 
-func NewSubscriptionService() contracts.SubscriptionServiceContract {
-	return &subscriptionServiceImpl{
-		subscriptions: []contracts.SubscriptionDTO{},
-	}
+func NewSubscriptionService(db *gorm.DB) *SubscriptionServiceImpl {
+	return &SubscriptionServiceImpl{DB: db}
 }
-func (s *subscriptionServiceImpl) Create(subscription contracts.SubscriptionDTO) (uuid.UUID, error) {
-	subscription.ID = uuid.New()
-	subscription.CreatedAt = time.Now()
-	subscription.UpdatedAt = time.Now()
 
-	s.subscriptions = append(s.subscriptions, subscription)
+func (s *SubscriptionServiceImpl) Create(subscription contracts.SubscriptionDTO) (uuid.UUID, error) {
+	// Query: INSERT INTO subscriptions (id, subscription_number, organization_id, plan,
+	// start_date, end_date, status, created_at, updated_at)
+	// VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+	newSubscription := map[string]interface{}{
+		"id":                  uuid.New(),
+		"subscription_number": subscription.SubscriptionNumber,
+		"organization_id":     subscription.OrganizationID,
+		"plan":                subscription.Plan,
+		"start_date":          subscription.StartDate,
+		"end_date":            subscription.EndDate,
+		"status":              subscription.Status,
+		"created_at":          time.Now(),
+		"updated_at":          time.Now(),
+	}
 
-	return subscription.ID, nil
+	err := s.DB.Table("subscriptions").Create(&newSubscription).Error
+	if err != nil {
+		return uuid.Nil, err
+	}
+
+	return newSubscription["id"].(uuid.UUID), nil
 }
-func (s *subscriptionServiceImpl) GetByStartDate(startDate time.Time) ([]contracts.SubscriptionDTO, error) {
-	var result []contracts.SubscriptionDTO
-	for _, subscription := range s.subscriptions {
-		if subscription.StartDate.Equal(startDate) {
-			result = append(result, subscription)
-		}
+
+func (s *SubscriptionServiceImpl) GetBySubscriptionNumber(subscriptionNumber string) (*contracts.SubscriptionDTO, error) {
+	// Query: SELECT * FROM subscriptions WHERE subscription_number = ? LIMIT 1
+	var result contracts.SubscriptionDTO
+	err := s.DB.Table("subscriptions").
+		Where("subscription_number = ?", subscriptionNumber).
+		First(&result).Error
+
+	if err != nil {
+		return nil, err
 	}
-	if len(result) == 0 {
-		return nil, errors.New("no subscriptions found for the given start date")
-	}
-	return result, nil
+	return &result, nil
 }
-func (s *subscriptionServiceImpl) GetByEndDate(endDate time.Time) ([]contracts.SubscriptionDTO, error) {
-	var result []contracts.SubscriptionDTO
-	for _, subscription := range s.subscriptions {
-		if subscription.EndDate != nil && subscription.EndDate.Equal(endDate) {
-			result = append(result, subscription)
-		}
+
+func (s *SubscriptionServiceImpl) GetByStartDate(start_date time.Time) ([]contracts.SubscriptionDTO, error) {
+	// Query: SELECT * FROM subscriptions WHERE start_date = ?
+	var results []contracts.SubscriptionDTO
+	err := s.DB.Table("subscriptions").
+		Where("start_date = ?", start_date).
+		Find(&results).Error
+
+	if err != nil {
+		return nil, err
 	}
-	if len(result) == 0 {
-		return nil, errors.New("no subscriptions found for the given end date")
-	}
-	return result, nil
+	return results, nil
 }
-func (s *subscriptionServiceImpl) GetByStatus(status string) ([]contracts.SubscriptionDTO, error) {
-	var result []contracts.SubscriptionDTO
-	for _, subscription := range s.subscriptions {
-		if subscription.Status == status {
-			result = append(result, subscription)
-		}
+
+func (s *SubscriptionServiceImpl) GetByEndDate(end_date time.Time) ([]contracts.SubscriptionDTO, error) {
+	// Query: SELECT * FROM subscriptions WHERE end_date = ?
+	var results []contracts.SubscriptionDTO
+	err := s.DB.Table("subscriptions").
+		Where("end_date = ?", end_date).
+		Find(&results).Error
+
+	if err != nil {
+		return nil, err
 	}
-	if len(result) == 0 {
-		return nil, errors.New("no subscriptions found for the given status")
-	}
-	return result, nil
+	return results, nil
 }
-func (s *subscriptionServiceImpl) GetByCreatedAt(createdAt time.Time) ([]contracts.SubscriptionDTO, error) {
-	var result []contracts.SubscriptionDTO
-	for _, subscription := range s.subscriptions {
-		if subscription.CreatedAt.Truncate(24 * time.Hour).Equal(createdAt.Truncate(24 * time.Hour)) {
-			result = append(result, subscription)
-		}
+
+func (s *SubscriptionServiceImpl) GetByStatus(status string) ([]contracts.SubscriptionDTO, error) {
+	// Query: SELECT * FROM subscriptions WHERE status = ?
+	var results []contracts.SubscriptionDTO
+	err := s.DB.Table("subscriptions").
+		Where("status = ?", status).
+		Find(&results).Error
+
+	if err != nil {
+		return nil, err
 	}
-	if len(result) == 0 {
-		return nil, errors.New("no subscriptions found for the given creation date")
-	}
-	return result, nil
+	return results, nil
 }
-func (s *subscriptionServiceImpl) GetByUpdatedAt(updatedAt time.Time) ([]contracts.SubscriptionDTO, error) {
-	var result []contracts.SubscriptionDTO
-	for _, subscription := range s.subscriptions {
-		if subscription.UpdatedAt.Truncate(24 * time.Hour).Equal(updatedAt.Truncate(24 * time.Hour)) {
-			result = append(result, subscription)
-		}
+
+func (s *SubscriptionServiceImpl) GetByCreatedAt(created_at time.Time) ([]contracts.SubscriptionDTO, error) {
+	// Query: SELECT * FROM subscriptions WHERE created_at = ?
+	var results []contracts.SubscriptionDTO
+	err := s.DB.Table("subscriptions").
+		Where("created_at = ?", created_at).
+		Find(&results).Error
+
+	if err != nil {
+		return nil, err
 	}
-	if len(result) == 0 {
-		return nil, errors.New("no subscriptions found for the given update date")
+	return results, nil
+}
+
+func (s *SubscriptionServiceImpl) GetByUpdatedAt(updated_at time.Time) ([]contracts.SubscriptionDTO, error) {
+	// Query: SELECT * FROM subscriptions WHERE updated_at = ?
+	var results []contracts.SubscriptionDTO
+	err := s.DB.Table("subscriptions").
+		Where("updated_at = ?", updated_at).
+		Find(&results).Error
+
+	if err != nil {
+		return nil, err
 	}
-	return result, nil
+	return results, nil
 }
