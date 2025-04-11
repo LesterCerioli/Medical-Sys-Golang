@@ -1,4 +1,4 @@
-# Elastic Search
+# Elastic Sea# Elastic Search
 - run docker-compose -f docker-compose.yaml up -d
 
 ## Service Structure with Repository Contract and DTOs
@@ -137,4 +137,9 @@ lester@dt100:~/Documents/repositories/azure/Medical-SAS-BackEnd/medical-sas-api$
 ### Command to restore dump into container
 
 ![image](https://github.com/user-attachments/assets/cf2d0bac-2f59-48ee-9347-40ac0a3c835a)
+
+### Documentation links:
+https://docs.stripe.com/api?lang=curl
+https://docs.stripe.com/billing/quickstart?lang=go&client=react
+
 
