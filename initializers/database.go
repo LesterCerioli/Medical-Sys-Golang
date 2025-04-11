@@ -16,7 +16,7 @@ import (
 // InitialDB initializes the database connection and returns the *gorm.DB instance.
 func InitialDB() *gorm.DB {
 	// Retrieve necessary environment variables
-	dbPassword := getEnv("DB_PASSWORD", "joMuG4Dx1CfooedaEraYMMIBD7yV2wVY")
+	dbPassword := getEnv("DB_PASSWORD", "salessa")
 
 	// Ensure the password is not empty
 	if dbPassword == "" {
@@ -25,15 +25,14 @@ func InitialDB() *gorm.DB {
 
 	// Build the DSN (Data Source Name) for PostgreSQL
 	dsn := fmt.Sprintf(
-		"host=%s user=%s password=%s dbname=%s port=%s sslmode=verify-full TimeZone=%s",
-		getEnv("DB_HOST", "dpg-cv7mrqaj1k6c739g604g-a.oregon-postgres.render.com"),
+		"host=%s user=%s password=%s dbname=%s port=%s sslmode=disable TimeZone=%s",
+		getEnv("DB_HOST", "localhost"),
 		getEnv("DB_USER", "sandoval"),
 		dbPassword,
-		getEnv("DB_NAME", "medical_db_6jt7"),
+		getEnv("DB_NAME", "medical_db"),
 		getEnv("DB_PORT", "5432"),
 		getEnv("DB_TIMEZONE", "UTC"),
 	)
-	  
 
 	// Mask the password for logging
 	maskedDsn := maskSensitiveInfo(dsn, dbPassword)

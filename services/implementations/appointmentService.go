@@ -21,7 +21,7 @@ func NewAppointmentService(db *gorm.DB) contracts.AppointmentServiceContract {
 
 func (s *AppointmentService) Create(appointment contracts.AppointmentDTO) (uuid.UUID, error) {
 	newAppointment := entities.Appointment{
-		ID:             uuid.New(), // Generate new UUID
+		ID:             uuid.New(),
 		OrganizationID: appointment.OrganizationID,
 		PatientID:      appointment.PatientID,
 		UserID:         appointment.UserID,
@@ -64,7 +64,6 @@ func (s *AppointmentService) FindByDateTime(dateTime time.Time) ([]contracts.App
 		return nil, err
 	}
 
-	// Convert entities to DTOs
 	result := make([]contracts.AppointmentDTO, len(appointments))
 	for i, a := range appointments {
 		result[i] = contracts.AppointmentDTO{
@@ -89,7 +88,6 @@ func (s *AppointmentService) GetAll() ([]contracts.AppointmentDTO, error) {
 		return nil, err
 	}
 
-	// Convert entities to DTOs
 	result := make([]contracts.AppointmentDTO, len(appointments))
 	for i, a := range appointments {
 		result[i] = contracts.AppointmentDTO{
