@@ -1,178 +1,97 @@
 package implementations
 
 import (
-	"crypto/aes"
-	"crypto/cipher"
-	"crypto/rand"
-	"encoding/base64"
+	"database/sql"
 	"errors"
 	"fmt"
-	"io"
 	"os"
 	"time"
 
-	"github.com/google/uuid"
+	"github.com/golang-jwt/jwt"
 	"github.com/joho/godotenv"
-	"gorm.io/gorm"
 )
 
-type AuthToken struct {
-	ClientID  string `gorm:"primaryKey"`
-	Secret    string
-	Expired   bool
-	ExpiresAt time.Time
-	CreatedAt time.Time
-	UpdatedAt time.Time
-}
-
 type AuthTokenService struct {
-	DB            *gorm.DB
-	EncryptionKey []byte // Alterado para []byte
+	db            *sql.DB
+	jwtSecret     []byte
+	fixedClientID string
+	fixedSecret   string
 }
 
-type AuthRequest struct {
-	ClientID string `json:"client_id,omitempty"`
-	Secret   string `json:"secret,omitempty"`
-}
+func NewAuthTokenService(db *sql.DB) (*AuthTokenService, error) {
 
-func NewAuthTokenService(db *gorm.DB) (*AuthTokenService, error) {
-	// Carrega variáveis do .env (opcional)
-	_ = godotenv.Load()
-
-	// Decodifica a chave de Base64
-	encodedKey := os.Getenv("ENCRYPTION_KEY")
-	if encodedKey == "" {
-		return nil, errors.New("ENCRYPTION_KEY environment variable not set")
+	if err := godotenv.Load(); err != nil {
+		return nil, fmt.Errorf("erro ao carregar .env: %w", err)
 	}
 
-	encryptionKey, err := base64.StdEncoding.DecodeString(encodedKey)
-	if err != nil {
-		return nil, fmt.Errorf("failed to decode ENCRYPTION_KEY: %w", err)
+	jwtSecret := os.Getenv("JWT_SECRET")
+	if len(jwtSecret) < 32 {
+		return nil, errors.New("JWT_SECRET should have 32+ characters")
 	}
 
-	if len(encryptionKey) != 32 {
-		return nil, fmt.Errorf("ENCRYPTION_KEY must decode to 32 bytes, got %d", len(encryptionKey))
-	}
-
-	// Cria tabela se não existir
-	err = db.AutoMigrate(&AuthToken{})
-	if err != nil {
-		return nil, fmt.Errorf("failed to migrate database: %w", err)
+	clientID := os.Getenv("AUTH_CLIENT_ID")
+	clientSecret := os.Getenv("AUTH_CLIENT_SECRET")
+	if clientID == "" || clientSecret == "" {
+		return nil, errors.New("credentials no configured")
 	}
 
 	return &AuthTokenService{
-		DB:            db,
-		EncryptionKey: encryptionKey,
+		db:            db,
+		jwtSecret:     []byte(jwtSecret),
+		fixedClientID: clientID,
+		fixedSecret:   clientSecret,
 	}, nil
 }
 
-// HandleTokenRequest lida com geração e validação de tokens
-func (s *AuthTokenService) HandleTokenRequest(req AuthRequest) (map[string]string, error) {
-	if req.ClientID == "" || req.Secret == "" {
-		return s.GenerateNewTokenPair()
-	}
+func (s *AuthTokenService) GenerateToken() (string, error) {
 
-	err := s.ValidateToken(req.ClientID, req.Secret)
+	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
+		"client_id": s.fixedClientID,
+		"exp":       time.Now().Add(10 * time.Minute).Unix(),
+	})
+
+	tokenString, err := token.SignedString(s.jwtSecret)
 	if err != nil {
-		return nil, fmt.Errorf("authentication failed: %w", err)
+		return "", fmt.Errorf("erro ao gerar token: %w", err)
 	}
 
-	return s.GenerateNewTokenPair()
+	_, err = s.db.Exec(
+		`INSERT INTO auth_tokens (client_id, jwt_token, expires_at) 
+		VALUES ($1, $2, $3) 
+		ON CONFLICT (client_id) DO UPDATE SET
+			jwt_token = EXCLUDED.jwt_token,
+			expires_at = EXCLUDED.expires_at`,
+		s.fixedClientID,
+		tokenString,
+		time.Now().Add(10*time.Minute),
+	)
+
+	if err != nil {
+		return "", fmt.Errorf("error to save on databasen: %w", err)
+	}
+
+	return tokenString, nil
 }
 
-// GenerateNewTokenPair gera novo par de credenciais
-func (s *AuthTokenService) GenerateNewTokenPair() (map[string]string, error) {
-	clientID := uuid.New().String()
-	token := uuid.New().String()
+func (s *AuthTokenService) ValidateToken(tokenString string) error {
 
-	encryptedClientID, err := s.EncryptData(clientID)
-	if err != nil {
-		return nil, fmt.Errorf("failed to encrypt client ID: %w", err)
+	var isValid bool
+	err := s.db.QueryRow(
+		`SELECT EXISTS (
+			SELECT 1 FROM auth_tokens 
+			WHERE jwt_token = $1 
+			AND expires_at > NOW()
+		)`,
+		tokenString,
+	).Scan(&isValid)
+
+	if err != nil || !isValid {
+		return errors.New("invalid token or expired")
 	}
 
-	encryptedToken, err := s.EncryptData(token)
-	if err != nil {
-		return nil, fmt.Errorf("failed to encrypt token: %w", err)
-	}
+	_, err = jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
+		return s.jwtSecret, nil
+	})
 
-	expiresAt := time.Now().Add(24 * time.Hour)
-
-	authToken := AuthToken{
-		ClientID:  encryptedClientID,
-		Secret:    encryptedToken,
-		Expired:   false,
-		ExpiresAt: expiresAt,
-		CreatedAt: time.Now(),
-		UpdatedAt: time.Now(),
-	}
-
-	result := s.DB.Create(&authToken)
-	if result.Error != nil {
-		return nil, fmt.Errorf("failed to store auth token: %w", result.Error)
-	}
-
-	return map[string]string{
-		"client_id":  clientID,
-		"token":      token,
-		"expires_at": expiresAt.Format(time.RFC3339),
-	}, nil
-}
-
-// EncryptData criptografa dados usando AES-GCM
-func (s *AuthTokenService) EncryptData(plainText string) (string, error) {
-	block, err := aes.NewCipher(s.EncryptionKey)
-	if err != nil {
-		return "", err
-	}
-
-	gcm, err := cipher.NewGCM(block)
-	if err != nil {
-		return "", err
-	}
-
-	nonce := make([]byte, gcm.NonceSize())
-	if _, err := io.ReadFull(rand.Reader, nonce); err != nil {
-		return "", err
-	}
-
-	cipherText := gcm.Seal(nonce, nonce, []byte(plainText), nil)
-	return base64.StdEncoding.EncodeToString(cipherText), nil
-}
-
-// ValidateToken valida um token existente
-func (s *AuthTokenService) ValidateToken(clientID, token string) error {
-	encryptedClientID, err := s.EncryptData(clientID)
-	if err != nil {
-		return fmt.Errorf("failed to encrypt client ID: %w", err)
-	}
-
-	var authToken AuthToken
-	result := s.DB.Where("client_id = ? AND expired = ?", encryptedClientID, false).First(&authToken)
-	if result.Error != nil {
-		return fmt.Errorf("invalid client ID or token: %w", result.Error)
-	}
-
-	if time.Now().After(authToken.ExpiresAt) {
-		return errors.New("token has expired")
-	}
-
-	encryptedToken, err := s.EncryptData(token)
-	if err != nil {
-		return fmt.Errorf("failed to encrypt token: %w", err)
-	}
-
-	if encryptedToken != authToken.Secret {
-		return errors.New("invalid token")
-	}
-
-	// Marca o token antigo como expirado
-	authToken.Expired = true
-	authToken.UpdatedAt = time.Now()
-	s.DB.Save(&authToken)
-
-	return nil
-}
-func (a *AuthTokenService) GetExpirationTime() time.Time {
-
-	return time.Now().Add(24 * time.Hour) // Example
+	return err
 }

@@ -3,7 +3,7 @@ package implementations
 import (
 	"fmt"
 	"medical-sas-api/domain/entities"
-	"medical-sas-api/services/contracts"
+	"time"
 
 	"github.com/google/uuid"
 	"gorm.io/gorm"
@@ -12,114 +12,111 @@ import (
 type LogServiceImpl struct {
 	DB *gorm.DB
 }
+type Log struct {
+	ID             uuid.UUID `gorm:"type:uuid;primaryKey"`
+	ServiceName    string    `gorm:"type:varchar(100)"`
+	StartDate      time.Time `gorm:"type:timestamptz"`
+	StartTimes     int       `gorm:"type:int4"`
+	DurationMs     int64     `gorm:"type:int8"`
+	Status         string    `gorm:"type:varchar(20)"`
+	LogDescription string    `gorm:"type:text"`
+	ErrorDetails   string    `gorm:"type:text"`
+	CreatedAt      time.Time `gorm:"type:timestamptz"`
+}
 
-var _ contracts.LogServiceContract = (*LogServiceImpl)(nil)
-
-func NewLogService(db *gorm.DB) contracts.LogServiceContract {
+func NewLogServiceImpl(db *gorm.DB) *LogServiceImpl {
 	return &LogServiceImpl{DB: db}
 }
 func (s *LogServiceImpl) CreateLog(log entities.Log) error {
 
-	result := s.DB.Exec(`
-        INSERT INTO service_logs 
-        (service_name, start_date, start_times_running, duration_ms, status, log_description, error_details, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`,
-		log.ServiceName,
-		log.StartDate,
-		log.StartTimes,
-		log.DurationMs,
-		log.Status,
-		log.LogDescription,
-		log.ErrorDetails,
-	)
+	if log.ServiceName == "" {
+		return fmt.Errorf("service name cannot be empty")
+	}
 
+	if log.ID == uuid.Nil {
+		log.ID = uuid.New()
+	}
+
+	if log.StartDate.IsZero() {
+		log.StartDate = time.Now()
+	}
+
+	statusStr := string(log.Status) // Conversão explícita
+	if statusStr == "" {
+		return fmt.Errorf("status cannot be empty")
+	}
+
+	validStatuses := map[string]bool{"success": true, "error": true, "pending": true}
+	if !validStatuses[statusStr] {
+		return fmt.Errorf("invalid status: %s", statusStr)
+	}
+
+	if len(log.LogDescription) > 10000 {
+		return fmt.Errorf("log description is too long")
+	}
+
+	if len(log.ErrorDetails) > 10000 {
+		return fmt.Errorf("error details are too long")
+	}
+
+	result := s.DB.Create(&log)
 	if result.Error != nil {
 		return fmt.Errorf("failed to create log: %v", result.Error)
 	}
-
 	if result.RowsAffected == 0 {
-		return fmt.Errorf("no rows were inserted")
+		return fmt.Errorf("no rows were affected")
 	}
 
 	return nil
 }
-func (s *LogServiceImpl) GetLogsByServiceName(serviceName string) ([]entities.Log, error) {
+func (s *LogServiceImpl) GetLogsByService(serviceName string) ([]entities.Log, error) {
 	var logs []entities.Log
-
-	result := s.DB.Raw(`
-        SELECT service_name, start_date, start_times_running, duration_ms, 
-               status, log_description, error_details, created_at
-        FROM service_logs 
-        WHERE service_name = ?`,
-		serviceName,
-	).Scan(&logs)
-
-	if result.Error != nil {
-		return nil, fmt.Errorf("failed to retrieve logs by service name: %v", result.Error)
-	}
-
-	return logs, nil
-}
-func (s *LogServiceImpl) GetLogsByStatus(status entities.LogLevel) ([]entities.Log, error) {
-	var logs []entities.Log
-
-	query := `
-        SELECT 
-            id,
-            service_name, 
-            start_date, 
-            start_times_running, 
-            duration_ms, 
-            status, 
-            log_description, 
-            error_details, 
-            created_at
-        FROM service_logs 
-        WHERE status = ?
-        ORDER BY created_at DESC
-    `
-
-	result := s.DB.Raw(query, status).Scan(&logs)
-
-	if result.Error != nil {
-		return nil, fmt.Errorf("failed to retrieve logs by status: %v", result.Error)
-	}
-
-	return logs, nil
-}
-func (s *LogServiceImpl) DeleteLogByID(id uuid.UUID) error {
-	query := `
-        DELETE FROM service_logs 
-        WHERE id = ?
-    `
-
-	result := s.DB.Exec(query, id)
-
-	if result.Error != nil {
-		return fmt.Errorf("failed to delete log: %v", result.Error)
-	}
-
-	if result.RowsAffected == 0 {
-		return fmt.Errorf("no log found with id %s", id)
-	}
-
-	return nil
-}
-
-func (s *LogServiceImpl) GetByServiceName(serviceName string) ([]entities.Log, error) {
-	var logs []entities.Log
-
-	result := s.DB.Raw(`
-        SELECT service_name, start_date, start_times_running, 
-               duration_ms, status, log_description, error_details, created_at
-        FROM service_logs 
-        WHERE service_name = ?`,
-		serviceName,
-	).Scan(&logs)
-
+	result := s.DB.Where("service_name = ?", serviceName).Find(&logs)
 	if result.Error != nil {
 		return nil, fmt.Errorf("failed to retrieve logs: %v", result.Error)
 	}
-
 	return logs, nil
+}
+func (s *LogServiceImpl) GetLogsByStatus(status string) ([]entities.Log, error) {
+	var logs []entities.Log
+	result := s.DB.Where("status = ?", status).
+		Order("created_at DESC").
+		Find(&logs)
+	if result.Error != nil {
+		return nil, fmt.Errorf("failed to retrieve logs: %v", result.Error)
+	}
+	return logs, nil
+}
+func (s *LogServiceImpl) GetLogsByServiceName(serviceName string) ([]entities.Log, error) {
+	return s.GetLogsByService(serviceName)
+}
+func (s *LogServiceImpl) GetLogByID(id uint) (*entities.Log, error) {
+	var log entities.Log
+	result := s.DB.First(&log, id)
+	if result.Error != nil {
+		return nil, fmt.Errorf("failed to retrieve log: %v", result.Error)
+	}
+	return &log, nil
+}
+func (s *LogServiceImpl) UpdateLog(log *entities.Log) error {
+	result := s.DB.Save(log)
+	if result.Error != nil {
+		return fmt.Errorf("failed to update log: %v", result.Error)
+	}
+	return nil
+}
+func (s *LogServiceImpl) DeleteLogByID(id uint) error {
+	if id == 0 {
+		return fmt.Errorf("ID cannot be zero")
+	}
+
+	result := s.DB.Delete(&entities.Log{}, id)
+	if result.Error != nil {
+		return fmt.Errorf("failed to delete log: %v", result.Error)
+	}
+	if result.RowsAffected == 0 {
+		return fmt.Errorf("log not found with ID: %d", id)
+	}
+
+	return nil
 }

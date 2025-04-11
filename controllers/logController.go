@@ -4,6 +4,7 @@ import (
 	"medical-sas-api/domain/entities"
 	"medical-sas-api/services/contracts"
 	"net/http"
+	"strconv"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
@@ -33,160 +34,181 @@ func NewLogController(logService contracts.LogServiceContract) *LogController {
 func (lc *LogController) CreateLog(c *fiber.Ctx) error {
 	var log entities.Log
 
-	// Parse request body into Log entity
 	if err := c.BodyParser(&log); err != nil {
 		return c.Status(http.StatusBadRequest).JSON(fiber.Map{
 			"error": "Invalid request payload",
 		})
 	}
 
-	// Authentication check
-	if c.Get("Authorization") == "" {
+	// Authentication & Authorization
+	if !lc.isAuthenticated(c) {
 		return c.Status(http.StatusUnauthorized).JSON(fiber.Map{
 			"error": "Unauthorized",
 		})
 	}
 
-	// Authorization check
-	if !lc.isAuthorized(c) {
-		return c.Status(http.StatusForbidden).JSON(fiber.Map{
-			"error": "Forbidden",
-		})
-	}
-
-	// Call the service to create a log
 	if err := lc.LogService.CreateLog(log); err != nil {
 		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{
-			"error": "Failed to create log",
+			"error": "Failed to create log: " + err.Error(),
 		})
 	}
 
 	return c.Status(http.StatusCreated).JSON(fiber.Map{
 		"message": "Log created successfully",
+		"data":    log,
 	})
 }
 
-// GetLogsByServiceName retrieves logs by service name
-// @Summary Get Logs by Service Name
+// GetLogsByService retrieves logs by service name
+// @Summary Get Logs by Service
 // @Description Retrieve logs filtered by service name
 // @Tags Logs
 // @Accept json
 // @Produce json
 // @Param serviceName path string true "Service Name"
 // @Success 200 {array} entities.Log
+// @Failure 400 {object} fiber.Map
 // @Failure 401 {object} fiber.Map
-// @Failure 403 {object} fiber.Map
 // @Failure 500 {object} fiber.Map
 // @Router /logs/service/{serviceName} [get]
-func (lc *LogController) GetLogsByServiceName(c *fiber.Ctx) error {
+func (lc *LogController) GetLogsByService(c *fiber.Ctx) error {
 	serviceName := c.Params("serviceName")
+	if serviceName == "" {
+		return c.Status(http.StatusBadRequest).JSON(fiber.Map{
+			"error": "Service name is required",
+		})
+	}
 
-	// Authentication check
-	if c.Get("Authorization") == "" {
+	if !lc.isAuthenticated(c) {
 		return c.Status(http.StatusUnauthorized).JSON(fiber.Map{
 			"error": "Unauthorized",
 		})
 	}
 
-	// Authorization check
-	if !lc.isAuthorized(c) {
-		return c.Status(http.StatusForbidden).JSON(fiber.Map{
-			"error": "Forbidden",
-		})
-	}
-
-	logs, err := lc.LogService.GetLogsByServiceName(serviceName)
+	logs, err := lc.LogService.GetLogsByService(serviceName)
 	if err != nil {
 		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{
-			"error": "Failed to retrieve logs",
+			"error": "Failed to retrieve logs: " + err.Error(),
 		})
 	}
 
 	return c.Status(http.StatusOK).JSON(logs)
 }
 
-// GetLogsByStatus retrieves logs by status level
+// GetLogsByStatus retrieves logs by status
 // @Summary Get Logs by Status
-// @Description Retrieve logs filtered by status level
+// @Description Retrieve logs filtered by status
 // @Tags Logs
 // @Accept json
 // @Produce json
-// @Param status path string true "Log Status Level"
+// @Param status path string true "Status"
 // @Success 200 {array} entities.Log
+// @Failure 400 {object} fiber.Map
 // @Failure 401 {object} fiber.Map
-// @Failure 403 {object} fiber.Map
 // @Failure 500 {object} fiber.Map
 // @Router /logs/status/{status} [get]
 func (lc *LogController) GetLogsByStatus(c *fiber.Ctx) error {
-	status := entities.LogLevel(c.Params("status"))
-
-	// Authentication check
-	if c.Get("Authorization") == "" {
-		return c.Status(http.StatusUnauthorized).JSON(fiber.Map{
-			"error": "Unauthorized",
+	status := c.Params("status")
+	if status == "" {
+		return c.Status(http.StatusBadRequest).JSON(fiber.Map{
+			"error": "Status is required",
 		})
 	}
 
-	// Authorization check
-	if !lc.isAuthorized(c) {
-		return c.Status(http.StatusForbidden).JSON(fiber.Map{
-			"error": "Forbidden",
+	if !lc.isAuthenticated(c) {
+		return c.Status(http.StatusUnauthorized).JSON(fiber.Map{
+			"error": "Unauthorized",
 		})
 	}
 
 	logs, err := lc.LogService.GetLogsByStatus(status)
 	if err != nil {
 		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{
-			"error": "Failed to retrieve logs",
+			"error": "Failed to retrieve logs: " + err.Error(),
 		})
 	}
 
 	return c.Status(http.StatusOK).JSON(logs)
 }
 
-// DeleteLogByID deletes a log entry by its ID
-// @Summary Delete Log by ID
-// @Description Delete a log entry by its ID
+// GetLogByID retrieves a specific log by ID
+// @Summary Get Log by ID
+// @Description Retrieve a specific log by its ID
 // @Tags Logs
 // @Accept json
 // @Produce json
-// @Param id path string true "Log ID"
-// @Success 200 {object} fiber.Map
+// @Param id path uint true "Log ID"
+// @Success 200 {object} entities.Log
+// @Failure 400 {object} fiber.Map
 // @Failure 401 {object} fiber.Map
-// @Failure 403 {object} fiber.Map
 // @Failure 404 {object} fiber.Map
 // @Failure 500 {object} fiber.Map
-// @Router /logs/{id} [delete]
-func (lc *LogController) DeleteLogByID(c *fiber.Ctx) error {
-	id, err := uuid.Parse(c.Params("id"))
+// @Router /logs/{id} [get]
+func (lc *LogController) GetLogByID(c *fiber.Ctx) error {
+	id, err := strconv.ParseUint(c.Params("id"), 10, 32)
 	if err != nil {
 		return c.Status(http.StatusBadRequest).JSON(fiber.Map{
 			"error": "Invalid log ID",
 		})
 	}
 
-	// Authentication check
-	if c.Get("Authorization") == "" {
+	if !lc.isAuthenticated(c) {
 		return c.Status(http.StatusUnauthorized).JSON(fiber.Map{
 			"error": "Unauthorized",
 		})
 	}
 
-	// Authorization check
-	if !lc.isAuthorized(c) {
-		return c.Status(http.StatusForbidden).JSON(fiber.Map{
-			"error": "Forbidden",
-		})
-	}
-
-	if err := lc.LogService.DeleteLogByID(id); err != nil {
-		if err.Error() == "no log found with id "+id.String() {
+	log, err := lc.LogService.GetLogByID(uint(id))
+	if err != nil {
+		if err.Error() == "record not found" {
 			return c.Status(http.StatusNotFound).JSON(fiber.Map{
 				"error": "Log not found",
 			})
 		}
 		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{
-			"error": "Failed to delete log",
+			"error": "Failed to retrieve log: " + err.Error(),
+		})
+	}
+
+	return c.Status(http.StatusOK).JSON(log)
+}
+
+// DeleteLogByID deletes a log by ID
+// @Summary Delete Log by ID
+// @Description Delete a specific log by its ID
+// @Tags Logs
+// @Accept json
+// @Produce json
+// @Param id path uint true "Log ID"
+// @Success 200 {object} fiber.Map
+// @Failure 400 {object} fiber.Map
+// @Failure 401 {object} fiber.Map
+// @Failure 404 {object} fiber.Map
+// @Failure 500 {object} fiber.Map
+// @Router /logs/{id} [delete]
+func (lc *LogController) DeleteLogByID(c *fiber.Ctx) error {
+	id, err := strconv.ParseUint(c.Params("id"), 10, 32)
+	if err != nil {
+		return c.Status(http.StatusBadRequest).JSON(fiber.Map{
+			"error": "Invalid log ID",
+		})
+	}
+
+	if !lc.isAuthenticated(c) {
+		return c.Status(http.StatusUnauthorized).JSON(fiber.Map{
+			"error": "Unauthorized",
+		})
+	}
+
+	err = lc.LogService.DeleteLogByID(uint(id))
+	if err != nil {
+		if err.Error() == "log not found with ID" {
+			return c.Status(http.StatusNotFound).JSON(fiber.Map{
+				"error": "Log not found",
+			})
+		}
+		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{
+			"error": "Failed to delete log: " + err.Error(),
 		})
 	}
 
@@ -195,9 +217,63 @@ func (lc *LogController) DeleteLogByID(c *fiber.Ctx) error {
 	})
 }
 
-// Helper method for authorization logic
-func (lc *LogController) isAuthorized(c *fiber.Ctx) bool {
-	// Implement your authorization logic here
-	// Example: Check user roles or permissions
-	return true
+// UpdateLog updates an existing log
+// @Summary Update Log
+// @Description Update an existing log entry
+// @Tags Logs
+// @Accept json
+// @Produce json
+// @Param id path uint true "Log ID"
+// @Param log body entities.Log true "Log Data"
+// @Success 200 {object} entities.Log
+// @Failure 400 {object} fiber.Map
+// @Failure 401 {object} fiber.Map
+// @Failure 404 {object} fiber.Map
+// @Failure 500 {object} fiber.Map
+// @Router /logs/{id} [put]
+func (lc *LogController) UpdateLog(c *fiber.Ctx) error {
+	// Parse o UUID do parâmetro da rota
+	id, err := uuid.Parse(c.Params("id"))
+	if err != nil {
+		return c.Status(http.StatusBadRequest).JSON(fiber.Map{
+			"error": "ID inválido - deve ser um UUID válido",
+		})
+	}
+
+	var log entities.Log
+	if err := c.BodyParser(&log); err != nil {
+		return c.Status(http.StatusBadRequest).JSON(fiber.Map{
+			"error": "Corpo da requisição inválido",
+		})
+	}
+
+	// Verificação de autenticação
+	if !lc.isAuthenticated(c) {
+		return c.Status(http.StatusUnauthorized).JSON(fiber.Map{
+			"error": "Não autorizado",
+		})
+	}
+
+	// Atribui o UUID parseado
+	log.ID = id
+
+	if err := lc.LogService.UpdateLog(&log); err != nil {
+		if err.Error() == "record not found" {
+			return c.Status(http.StatusNotFound).JSON(fiber.Map{
+				"error": "Log não encontrado",
+			})
+		}
+		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{
+			"error": "Falha ao atualizar o log: " + err.Error(),
+		})
+	}
+
+	return c.Status(http.StatusOK).JSON(log)
+}
+
+// isAuthenticated checks if the request is properly authenticated
+func (lc *LogController) isAuthenticated(c *fiber.Ctx) bool {
+	// Implement your actual authentication logic here
+	// This is just a placeholder
+	return c.Get("Authorization") != ""
 }

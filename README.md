@@ -138,8 +138,3 @@ lester@dt100:~/Documents/repositories/azure/Medical-SAS-BackEnd/medical-sas-api$
 
 ![image](https://github.com/user-attachments/assets/cf2d0bac-2f59-48ee-9347-40ac0a3c835a)
 
-### Documentation links:
-https://docs.stripe.com/api?lang=curl
-https://docs.stripe.com/billing/quickstart?lang=go&client=react
-
-
