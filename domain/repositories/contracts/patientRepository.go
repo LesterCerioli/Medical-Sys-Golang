@@ -17,6 +17,8 @@ type PatientRepository interface {
 
 	GetByCPF(cpf string) (*entities.Patient, error)
 
+	GetBySSN(ssn string) (*entities.Patient, error)
+
 	GetByName(name string) ([]entities.Patient, error)
 
 	GetByDOB(dob time.Time) ([]entities.Patient, error)
