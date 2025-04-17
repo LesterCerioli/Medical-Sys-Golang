@@ -45,6 +45,7 @@ func initializeRoutes(app *fiber.App, services *initializers.Services) {
 	patients := api.Group("/patients")
 	patients.Post("/", patientController.CreatePatient)      // POST /api/v1/patients
 	patients.Get("/:cpf", patientController.GetPatientByCPF) // GET /api/v1/patients/:cpf
+	patients.Get("/:ssn", patientController.GetPatientBySSN) // GET /api/v1/patients/:ssn
 
 	// Appointment routes
 	appointments := api.Group("/appointments")

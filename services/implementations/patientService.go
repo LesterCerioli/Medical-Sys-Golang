@@ -23,6 +23,7 @@ func (s *PatientService) Create(patient contracts.PatientDTO) (uuid.UUID, error)
 		ID:             patient.ID,
 		OrganizationID: patient.OrganizationID,
 		CPF:            patient.CPF,
+		SSN:            patient.SSN,
 		Name:           patient.Name,
 		DOB:            patient.DOB,
 		Gender:         patient.Gender,
@@ -47,6 +48,13 @@ func (s *PatientService) GetByName(name string) ([]contracts.PatientDTO, error) 
 func (s *PatientService) GetByCPF(cpf string) ([]contracts.PatientDTO, error) {
 	var patients []entities.Patient
 	if err := s.DB.Where("cpf = ?", cpf).Find(&patients).Error; err != nil {
+		return nil, err
+	}
+	return mapPatientsToDTOs(patients), nil
+}
+func (s *PatientService) GetBySSN(ssn string) ([]contracts.PatientDTO, error) {
+	var patients []entities.Patient
+	if err := s.DB.Where("ssn = ?", ssn).Find(&patients).Error; err != nil {
 		return nil, err
 	}
 	return mapPatientsToDTOs(patients), nil
