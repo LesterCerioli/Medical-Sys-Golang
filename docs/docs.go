@@ -398,6 +398,54 @@ const docTemplate = `{
                 }
             }
         },
+        "/patients/{ssn}": {
+            "get": {
+                "description": "Retrieve a patient's details using their SSN",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Patients"
+                ],
+                "summary": "Get patient by SSN",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Patient SSN (without formatting)",
+                        "name": "ssn",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Patient details",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "404": {
+                        "description": "Patient not found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+
+        },
         "/auth/token": {
             "post": {
                 "description": "Generate a new client_id and a new token",
@@ -553,6 +601,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "cpf": {
+                    "type": "string"
+                },
+                "ssn": {
                     "type": "string"
                 },
                 "dob": {
