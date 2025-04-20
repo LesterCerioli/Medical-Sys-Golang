@@ -446,6 +446,124 @@ const docTemplate = `{
             }
 
         },
+        "/appointments": {
+            "post": {
+                "description": "Creates a new appointment in the system",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Appointments"
+                ],
+                "summary": "Create a new appointment",
+                "parameters": [
+                    {
+                        "description": "Appointment details",
+                        "name": "appointment",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/contracts.AppointmentDTO"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Appointment created successfully",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string"
+                                },
+                                "id": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "error": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "error": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/appointments/{id}": {
+            "get": {
+                "description": "Retrieves the details of an appointment using its ID",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Appointments"
+                ],
+                "summary": "Retrieve appointment by ID",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Appointment ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Details of the appointment",
+                        "schema": {
+                            "$ref": "#/definitions/contracts.AppointmentDTO"
+                        }
+                    },
+                    "404": {
+                        "description": "Appointment not found",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "error": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "error": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/auth/token": {
             "post": {
                 "description": "Generate a new client_id and a new token",
@@ -960,6 +1078,34 @@ const docTemplate = `{
                 "date_of_birth": {
                     "type": "string",
                     "format": "date"
+                },
+                "npi": {
+                    "type": "string"
+
+                },
+                "dea_registration": {
+                    "type": "string"
+
+                },
+                "dea_issue_date": {
+                    "type": "string",
+                    "format": "date"
+                },
+                "internal_id": {
+                    "type": "string"
+                    
+                },
+                "dea_expiration_date": {
+                    "type": "string",
+                    "format": "date"
+                },
+                "ssn": {
+                    "type": "string",
+                    "format": "string"
+                },
+                "ein": {
+                    "type": "string",
+                    "format": "string"
                 }
             }
         },
