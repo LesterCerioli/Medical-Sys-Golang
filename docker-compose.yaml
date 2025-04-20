@@ -1,17 +1,29 @@
-version: '3.7'
-
+version: '3.8'
 services:
-  elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.2
-    container_name: elasticsearch
-    environment:
-      - discovery.type=single-node
+  api:
+    build: .
     ports:
-      - "9200:9200"
-      - "9300:9300"
+      - "3033:3033"
+    environment:
+      DB_HOST: db  # Nome do serviço do PostgreSQL
+      DB_PORT: 5432
+      DB_USER: sandoval
+      DB_PASSWORD: salessa
+      DB_NAME: medical_db
+    depends_on:
+      - db
+
+  db:
+    image: postgres:14  # Ou a versão que você está usando
+    restart: always
+    environment:
+      POSTGRES_USER: sandoval
+      POSTGRES_PASSWORD: salessa
+      POSTGRES_DB: medical_db
     volumes:
-      - esdata:/usr/share/elasticsearch/data
+      - pg_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"  # Opcional - só se precisar acessar de fora do Docker
 
 volumes:
-  esdata:
-    driver: local
+  pg_data:

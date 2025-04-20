@@ -21,6 +21,7 @@ func initializeRoutes(app *fiber.App, services *initializers.Services) {
 	patientController := controllers.NewPatientController(services.PatientService)
 	appointmentController := controllers.NewAppointmentController(services.AppointmentService)
 	authController := controllers.NewAuthController(services.AuthTokenService)
+	doctorController := controllers.NewDoctorController(services.DoctorService)
 
 	// API v1 grouping
 	api := app.Group("/api/v1")
@@ -50,6 +51,15 @@ func initializeRoutes(app *fiber.App, services *initializers.Services) {
 	// Appointment routes
 	appointments := api.Group("/appointments")
 	appointments.Post("/", appointmentController.CreateAppointment) // POST /api/v1/appointments
+
+	// Doctor routes
+	doctors := api.Group("/doctors")
+	doctors.Post("/", doctorController.CreateDoctor)                             // POST /api/v1/doctors
+	doctors.Get("/", doctorController.GetDoctorList)                             // GET /api/v1/doctors (lista todos)
+	doctors.Get("/name/:name", doctorController.GetDoctorsByName)                // GET /api/v1/doctors/name/:name
+	doctors.Get("/crm/:crm", doctorController.GetDoctorsByCRM)                   // GET /api/v1/doctors/crm/:crm
+	doctors.Get("/cpf/:cpf", doctorController.GetDoctorByCPF)                    // GET /api/v1/doctors/cpf/:cpf
+	doctors.Get("/specialty/:specialty", doctorController.GetDoctorsBySpecialty) // GET /api/v1/doctors/specialty/:specialty
 
 	// Swagger documentation
 	app.Get("/swagger/*", swagger.HandlerDefault) // /swagger/index.html
