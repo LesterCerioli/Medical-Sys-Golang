@@ -29,11 +29,11 @@ COPY --from=builder /app/app .
 EXPOSE 3033
 
 # Placeholder for environment variables
-ENV DB_HOST=dpg-cv7mrqaj1k6c739g604g-a.oregon-postgres.render.com
+ENV DB_HOST=localhost
 ENV DB_PORT=5432
 ENV DB_USER=sandoval
-ENV DB_PASSWORD=joMuG4Dx1CfooedaEraYMMIBD7yV2wVY
-ENV DB_NAME=medical_db_6jt7
+ENV DB_PASSWORD=salessa
+ENV DB_NAME=medical_db
 ENV DB_TIMEZONE=UTC
 
 # Entry point
