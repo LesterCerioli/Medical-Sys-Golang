@@ -6,12 +6,10 @@ import (
 	"github.com/gofiber/fiber/v2"
 )
 
-// OrganizationController é o controlador para organizações
 type OrganizationController struct {
 	Service contracts.OrganizationServiceContract
 }
 
-// NewOrganizationController cria uma nova instância do OrganizationController
 func NewOrganizationController(service contracts.OrganizationServiceContract) *OrganizationController {
 	return &OrganizationController{
 		Service: service,

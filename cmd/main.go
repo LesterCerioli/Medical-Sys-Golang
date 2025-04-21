@@ -50,7 +50,9 @@ func initializeRoutes(app *fiber.App, services *initializers.Services) {
 
 	// Appointment routes
 	appointments := api.Group("/appointments")
-	appointments.Post("/", appointmentController.CreateAppointment) // POST /api/v1/appointments
+	appointments.Post("/", appointmentController.CreateAppointment)
+	appointments.Get("/", appointmentController.GetAllAppointments)
+	appointments.Get("/search", appointmentController.GetAppointmentsByDateTime)
 
 	// Doctor routes
 	doctors := api.Group("/doctors")

@@ -3,6 +3,7 @@ package controllers
 import (
 	"medical-sas-api/services/contracts"
 	"net/http"
+	"time"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -31,22 +32,18 @@ func NewAppointmentController(appointmentService contracts.AppointmentServiceCon
 func (ac *AppointmentController) CreateAppointment(c *fiber.Ctx) error {
 	var appointment contracts.AppointmentDTO
 
-	// Parse request body into AppointmentDTO
 	if err := c.BodyParser(&appointment); err != nil {
 		return c.Status(http.StatusBadRequest).JSON(fiber.Map{"error": "Invalid request payload"})
 	}
 
-	// Simulate authentication check
 	if c.Get("Authorization") == "" {
 		return c.Status(http.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
 	}
 
-	// Simulate authorization check
 	if !ac.isAuthorized(c) {
 		return c.Status(http.StatusForbidden).JSON(fiber.Map{"error": "Forbidden"})
 	}
 
-	// Call the service to create an appointment
 	id, err := ac.AppointmentService.Create(appointment)
 	if err != nil {
 		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to create appointment"})
@@ -55,19 +52,73 @@ func (ac *AppointmentController) CreateAppointment(c *fiber.Ctx) error {
 	return c.Status(http.StatusCreated).JSON(fiber.Map{"message": "Appointment created successfully", "id": id})
 }
 
-// GetAppointmentByID retrieves an appointment by its ID
-// @Summary Get Appointment by ID
-// @Description Retrieve an appointment by its ID
+// GetAppointmentsByDateTime retrieves appointments by date and time
+// @Summary Get Appointments by DateTime
+// @Description Retrieve appointments for a specific date and time
 // @Tags Appointments
 // @Accept json
 // @Produce json
-// @Param id path string true "Appointment ID"
-// @Success 200 {object} contracts.AppointmentDTO
+// @Param datetime query string true "Date and time in RFC3339 format"
+// @Success 200 {array} contracts.AppointmentDTO
+// @Failure 400 {object} fiber.Map
 // @Failure 401 {object} fiber.Map
 // @Failure 403 {object} fiber.Map
-// @Failure 404 {object} fiber.Map
 // @Failure 500 {object} fiber.Map
-// @Router /appointments/{id} [get]
+// @Router /appointments [get]
+func (ac *AppointmentController) GetAppointmentsByDateTime(c *fiber.Ctx) error {
+	if c.Get("Authorization") == "" {
+		return c.Status(http.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
+	}
+
+	if !ac.isAuthorized(c) {
+		return c.Status(http.StatusForbidden).JSON(fiber.Map{"error": "Forbidden"})
+	}
+
+	datetimeStr := c.Query("datetime")
+	if datetimeStr == "" {
+		return c.Status(http.StatusBadRequest).JSON(fiber.Map{"error": "datetime parameter is required"})
+	}
+
+	datetime, err := time.Parse(time.RFC3339, datetimeStr)
+	if err != nil {
+		return c.Status(http.StatusBadRequest).JSON(fiber.Map{"error": "Invalid datetime format, use RFC3339"})
+	}
+
+	appointments, err := ac.AppointmentService.FindByDateTime(datetime)
+	if err != nil {
+		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to retrieve appointments"})
+	}
+
+	return c.Status(http.StatusOK).JSON(appointments)
+}
+
+// GetAllAppointments retrieves all appointments
+// @Summary List All Appointments
+// @Description Retrieve all appointments in the system
+// @Tags Appointments
+// @Accept json
+// @Produce json
+// @Success 200 {array} contracts.AppointmentDTO
+// @Failure 401 {object} fiber.Map
+// @Failure 403 {object} fiber.Map
+// @Failure 500 {object} fiber.Map
+// @Router /appointments [get]  // Rota principal para lista completa
+func (ac *AppointmentController) GetAllAppointments(c *fiber.Ctx) error {
+	if c.Get("Authorization") == "" {
+		return c.Status(http.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
+	}
+
+	if !ac.isAuthorized(c) {
+		return c.Status(http.StatusForbidden).JSON(fiber.Map{"error": "Forbidden"})
+	}
+
+	appointments, err := ac.AppointmentService.GetAll()
+	if err != nil {
+		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to retrieve appointments"})
+	}
+
+	return c.Status(http.StatusOK).JSON(appointments)
+}
 
 // Helper method to simulate authorization logic
 func (ac *AppointmentController) isAuthorized(c *fiber.Ctx) bool {
