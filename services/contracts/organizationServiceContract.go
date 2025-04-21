@@ -21,4 +21,6 @@ type OrganizationServiceContract interface {
 	Delete(id uuid.UUID) error
 
 	GetByCNPJ(cnpj string) ([]OrganizationDTO, error)
+
+	GetByEIN(ein string) ([]OrganizationDTO, error)
 }

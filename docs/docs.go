@@ -444,7 +444,6 @@ const docTemplate = `{
                     }
                 }
             }
-
         },
         "/appointments": {
             "post": {
@@ -541,6 +540,65 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "Appointment not found",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "error": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "error": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/appointments/list": {
+            "get": {
+                "description": "Retrieves all appointments in the system without any filtering",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Appointments"
+                ],
+                "summary": "Get all appointments (unfiltered)",
+                "responses": {
+                    "200": {
+                        "description": "List of all appointments",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/contracts.AppointmentDTO"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "error": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "type": "object",
                             "properties": {
@@ -744,7 +802,7 @@ const docTemplate = `{
                             }
                         }
                     },
-                     "400": {
+                    "400": {
                         "description": "Bad Request",
                         "schema": {
                             "type": "object",
@@ -763,17 +821,15 @@ const docTemplate = `{
                         }
                     }
                 }
-
-                
             }
         },
-         "/doctors/name/{name}": {
+        "/doctors/name/{name}": {
             "get": {
-                 "description": "Get doctors by full name (partial match)",
-                  "consumes": [
+                "description": "Get doctors by full name (partial match)",
+                "consumes": [
                     "application/json"
                 ],
-                 "produces": [
+                "produces": [
                     "application/json"
                 ],
                 "tags": [
@@ -799,7 +855,7 @@ const docTemplate = `{
                             }
                         }
                     },
-                     "404": {
+                    "404": {
                         "description": "Not Found",
                         "schema": {
                             "type": "object",
@@ -852,7 +908,7 @@ const docTemplate = `{
                             }
                         }
                     },
-                     "404": {
+                    "404": {
                         "description": "Not Found",
                         "schema": {
                             "type": "object",
@@ -861,7 +917,7 @@ const docTemplate = `{
                             }
                         }
                     },
-                     "500": {
+                    "500": {
                         "description": "Internal Server Error",
                         "schema": {
                             "type": "object",
@@ -873,7 +929,7 @@ const docTemplate = `{
                 }
             }
         },
-         "/doctors/cpf/{cpf}": {
+        "/doctors/cpf/{cpf}": {
             "get": {
                 "description": "Get doctor by CPF number",
                 "consumes": [
@@ -905,7 +961,7 @@ const docTemplate = `{
                             }
                         }
                     },
-                     "404": {
+                    "404": {
                         "description": "Not Found",
                         "schema": {
                             "type": "object",
@@ -958,7 +1014,7 @@ const docTemplate = `{
                             }
                         }
                     },
-                     "404": {
+                    "404": {
                         "description": "Not Found",
                         "schema": {
                             "type": "object",
@@ -967,7 +1023,7 @@ const docTemplate = `{
                             }
                         }
                     },
-                     "500": {
+                    "500": {
                         "description": "Internal Server Error",
                         "schema": {
                             "type": "object",
@@ -978,8 +1034,238 @@ const docTemplate = `{
                     }
                 }
             }
-        }
+        },
+        "/organizations": {
+            "post": {
+                "description": "Create a new organization in the system",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Organizations"
+                ],
+                "summary": "Create Organization",
+                "parameters": [
+                    {
+                        "description": "Organization Data",
+                        "name": "organization",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/contracts.OrganizationDTO"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Organization created successfully",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string"
+                                },
+                                "id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request body or missing required fields",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "error": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "error": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/ein/{ein}": {
+            "get": {
+                "description": "Get organizations by EIN",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Organizations"
+                ],
+                "summary": "Get organizations by EIN",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "EIN number",
+                        "name": "ein",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/contracts.OrganizationDTO"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/organizations/name/{name}": {
+            "get": {
+                "description": "Get organizations by NAME",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Organizations"
+                ],
+                "summary": "Get organizations by NAME",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "NAME ORGANIZATION",
+                        "name": "name",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/contracts.OrganizationDTO"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/organizations/cnpj/{cnpj}": {
+            "get": {
+                "description": "Get organizations by CNPJ",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Organizations"
+                ],
+                "summary": "Get organizations by CNPJ",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "CNPJ ORGANIZATION",
+                        "name": "cnpj",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/contracts.OrganizationDTO"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
 
+                }
+
+            }
+        }
     },
     "definitions": {
         "entities.Log": {
@@ -1081,11 +1367,9 @@ const docTemplate = `{
                 },
                 "npi": {
                     "type": "string"
-
                 },
                 "dea_registration": {
                     "type": "string"
-
                 },
                 "dea_issue_date": {
                     "type": "string",
@@ -1093,19 +1377,87 @@ const docTemplate = `{
                 },
                 "internal_id": {
                     "type": "string"
-                    
                 },
                 "dea_expiration_date": {
                     "type": "string",
                     "format": "date"
                 },
                 "ssn": {
-                    "type": "string",
-                    "format": "string"
+                    "type": "string"
                 },
                 "ein": {
+                    "type": "string"
+                }
+            }
+        },
+        "contracts.AppointmentDTO": {
+            "type": "object",
+            "properties": {
+                "id": {
                     "type": "string",
-                    "format": "string"
+                    "format": "uuid"
+                },
+                "organization_id": {
+                    "type": "string"
+                },
+                "patient_id": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "string"
+                },
+                "date_time": {
+                    "type": "string",
+                    "format": "date"
+                },
+                "notes": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                },
+                "created_at": {
+                    "type": "string",
+                    "format": "date"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "format": "date"
+                }
+            }
+        },
+        "contracts.OrganizationDTO": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "format": "uuid"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "ein": {
+                    "type": "string"
+                },
+                "cnpj": {
+                    "type": "string"
+                },
+                "address": {
+                    "type": "string"
+                },
+                "phone": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "format": "date-time"
                 }
             }
         },

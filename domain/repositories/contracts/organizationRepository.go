@@ -19,6 +19,8 @@ type OrganizationRepository interface {
 
 	GetByCNPJ(ctx context.Context, cnpj string) (*entities.Organization, error)
 
+	GetByEIN(ctx context.Context, ein string) (*entities.Organization, error)
+
 	Update(ctx context.Context, organization entities.Organization) error
 
 	Delete(ctx context.Context, id uuid.UUID) error
