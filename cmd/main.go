@@ -36,6 +36,7 @@ func initializeRoutes(app *fiber.App, services *initializers.Services) {
 	org.Post("/", organizationController.CreateOrganization) // POST /api/v1/organizations
 	org.Get("/cnpj/:cnpj", organizationController.GetByCNPJ) // GET /api/v1/organizations/cnpj/:cnpj
 	org.Get("/name/:name", organizationController.GetByName) // GET /api/v1/organizations/name/:name
+	org.Get("/ein/:ein", organizationController.GetByEIN)    // GET /api/v1/organizations/ein/:ein
 
 	// User routes
 	users := api.Group("/users")

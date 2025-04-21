@@ -95,6 +95,46 @@ func (controller *OrganizationController) GetByCNPJ(c *fiber.Ctx) error {
 	})
 }
 
+// GetByEIN retrieves an organization by its EIN
+// @Summary Get Organization by EIN
+// @Description Retrieve an organization by its EIN
+// @Tags Organizations
+// @Accept json
+// @Produce json
+// @Param cnpj path string true "EIN"
+// @Success 200 {array} contracts.OrganizationDTO
+// @Failure 400 {object} fiber.Map
+// @Failure 404 {object} fiber.Map
+// @Failure 500 {object} fiber.Map
+// @Router /organizations/ein/{ein} [get]
+func (controller *OrganizationController) GetByEIN(c *fiber.Ctx) error {
+	ein := c.Params("ein")
+
+	if ein == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "EIN parameter is required",
+		})
+	}
+
+	orgs, err := controller.Service.GetByEIN(ein)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "Failed to retrieve organization by EIN",
+		})
+	}
+
+	if len(orgs) == 0 {
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
+			"message": "No organization found with the provided EIN",
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{
+		"message": "Organizations retrieved successfully",
+		"data":    orgs,
+	})
+}
+
 // GetByName retrieves organizations by name
 // @Summary Get Organization by Name
 // @Description Retrieve organizations by their name
