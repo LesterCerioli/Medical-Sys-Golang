@@ -2,6 +2,7 @@ package entities
 
 import (
 	"errors"
+
 	"regexp"
 	"strings"
 	"time"
