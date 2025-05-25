@@ -1,198 +1,873 @@
-swagger: "2.0"
-info:
-  title: "Medical SAS API"
-  description: "API for managing medical services, including authentication, patients, and appointments."
-  version: "1.0.1"
-  contact: {}
-paths:
-  /patients:
-    post:
-      tags:
-        - Patients
-      summary: "Create a new patient"
-      description: "Creates a new patient in the system."
-      consumes:
-        - application/json
-      produces:
-        - application/json
-      parameters:
-        - in: body
-          name: patient
-          description: "Patient information."
-          required: true
-          schema:
-            $ref: '#/definitions/controllers.CreatePatientRequest'
-      responses:
-        "201":
-          description: "Details of the created patient."
-          schema:
-            type: object
-            additionalProperties: true
-        "400":
-          description: "Invalid input."
-          schema:
-            type: object
-            additionalProperties: true
-        "500":
-          description: "Internal server error."
-          schema:
-            type: object
-            additionalProperties: true
-  /patients/{cpf}:
-    get:
-      tags:
-        - Patients
-      summary: "Get patient by CPF"
-      description: "Retrieve a patient's details using their CPF."
-      consumes:
-        - application/json
-      produces:
-        - application/json
-      parameters:
-        - in: path
-          name: cpf
-          description: "Patient CPF (without formatting)."
-          required: true
-          type: string
-      responses:
-        "200":
-          description: "Details of the patient."
-          schema:
-            type: object
-            additionalProperties: true
-        "404":
-          description: "Patient not found."
-          schema:
-            type: object
-            additionalProperties: true
-        "500":
-          description: "Internal server error."
-          schema:
-            type: object
-            additionalProperties: true
-  /appointments:
-    post:
-      tags:
-        - Appointments
-      summary: "Create a new appointment"
-      description: "Creates a new appointment in the system."
-      consumes:
-        - application/json
-      produces:
-        - application/json
-      parameters:
-        - in: body
-          name: appointment
-          description: "Appointment details."
-          required: true
-          schema:
-            $ref: '#/definitions/contracts.AppointmentDTO'
-      responses:
-        "201":
-          description: "Appointment created successfully."
-          schema:
-            type: object
-            properties:
-              message:
-                type: string
-              id:
-                type: string
-        "400":
-          description: "Invalid input."
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-        "500":
-          description: "Internal server error."
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-  /appointments/{id}:
-    get:
-      tags:
-        - Appointments
-      summary: "Get appointment by ID"
-      description: "Retrieve the details of an appointment using its ID."
-      consumes:
-        - application/json
-      produces:
-        - application/json
-      parameters:
-        - in: path
-          name: id
-          description: "Appointment ID."
-          required: true
-          type: string
-      responses:
-        "200":
-          description: "Details of the appointment."
-          schema:
-            $ref: '#/definitions/contracts.AppointmentDTO'
-        "404":
-          description: "Appointment not found."
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-        "500":
-          description: "Internal server error."
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-
+basePath: /api/v1
 definitions:
-  controllers.CreatePatientRequest:
-    type: object
+  controllers.ErrorResponse:
     properties:
-      name:
+      details:
+        example: Detailed error information
         type: string
-        description: "The patient's full name."
-      cpf:
+      error:
+        example: Error message
         type: string
-        description: "The CPF of the patient."
-      dob:
-        type: string
-        format: date
-        description: "Date of birth of the patient."
-      gender:
-        type: string
-        enum:
-          - Male
-          - Female
-          - Other
-        description: "Gender of the patient."
-      address:
-        type: string
-        description: "The address of the patient."
-      contact:
-        type: string
-        description: "The contact information of the patient."
-      organization_id:
-        type: string
-        format: uuid
-        description: "The ID of the organization the patient is associated with."
-  contracts.AppointmentDTO:
     type: object
+  controllers.TokenResponse:
     properties:
+      expires_at:
+        example: "2023-01-01T12:00:00Z"
+        type: string
+      token:
+        example: your_jwt_token
+        type: string
+    type: object
+  controllers.ValidateTokenRequest:
+    properties:
+      token:
+        example: jwt_token_to_validate
+        type: string
+    required:
+    - token
+    type: object
+  controllers.ValidateTokenResponse:
+    properties:
+      message:
+        example: Token is valid
+        type: string
+    type: object
+  fiber.Map:
+    additionalProperties: true
+    type: object
+  medical-sas-api_domain_entities.Log:
+    properties:
+      duration_ms:
+        type: integer
+      error_details:
+        type: string
       id:
         type: string
-      date:
+      log_description:
         type: string
-        format: date-time
-        description: "The date and time of the appointment."
+      service_name:
+        type: string
+      start_date:
+        type: string
+      start_times_running:
+        type: integer
+      status:
+        $ref: '#/definitions/medical-sas-api_domain_entities.LogLevel'
+    type: object
+  medical-sas-api_domain_entities.LogLevel:
+    enum:
+    - success
+    - failure
+    type: string
+    x-enum-varnames:
+    - LogLevelSuccess
+    - LogLevelFailure
+  medical-sas-api_services_contracts.AppointmentDTO:
+    properties:
+      created_at:
+        type: string
+      date_time:
+        type: string
+      id:
+        type: string
+      notes:
+        type: string
+      organization_id:
+        type: string
       patient_id:
         type: string
-        description: "The ID of the patient for the appointment."
-      doctor_id:
+      status:
         type: string
-        description: "The ID of the doctor for the appointment."
-      description:
+      updated_at:
         type: string
-        description: "A brief description or purpose of the appointment."
+      user_id:
+        type: string
+    required:
+    - date_time
+    - organization_id
+    - patient_id
+    - user_id
+    type: object
+  medical-sas-api_services_contracts.OrganizationDTO:
+    properties:
+      address:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  medical-sas-api_services_contracts.PatientDTO:
+    properties:
+      address:
+        type: string
+      contact:
+        type: string
+      cpf:
+        type: string
+      created_at:
+        type: string
+      dob:
+        type: string
+      gender:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      organization_id:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  medical-sas-api_services_contracts.UserDTO:
+    properties:
+      created_at:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      organization_id:
+        type: string
+      role:
+        description: e.g., Admin, Doctor, Nurse
+        type: string
+      updated_at:
+        type: string
+    type: object
+host: localhost:3033
+info:
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
+  description: Type "Bearer" followed by a space and JWT token.
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: Medical SAS API
+  version: "1.0"
+paths:
+  /appointments:
+    post:
+      consumes:
+      - application/json
+      description: Create a new appointment in the system
+      parameters:
+      - description: Appointment Data
+        in: body
+        name: appointment
+        required: true
+        schema:
+          $ref: '#/definitions/medical-sas-api_services_contracts.AppointmentDTO'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Appointment created successfully
+          schema:
+            $ref: '#/definitions/fiber.Map'
+        "400":
+          description: Invalid request payload
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "401":
+          description: Unauthorized - Invalid or missing JWT token
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "403":
+          description: Forbidden - User does not have access
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "500":
+          description: Failed to create appointment
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create Appointment
+      tags:
+      - Appointments
+  /auth/token:
+    post:
+      description: Generates a new JWT token for client application authentication.
+        No request body is required.
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Successfully generated token
+          schema:
+            $ref: '#/definitions/controllers.TokenResponse'
+        "500":
+          description: Failed to generate token
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+      summary: Generate Authentication Token
+      tags:
+      - Auth
+  /auth/validate:
+    post:
+      consumes:
+      - application/json
+      description: Validates a JWT token. Expects a JSON request body with the token.
+      parameters:
+      - description: Token to validate
+        in: body
+        name: token
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.ValidateTokenRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Token is valid
+          schema:
+            $ref: '#/definitions/controllers.ValidateTokenResponse'
+        "400":
+          description: Invalid request body
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "401":
+          description: Invalid or expired token
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+      summary: Validate Authentication Token
+      tags:
+      - Auth
+  /logs:
+    post:
+      consumes:
+      - application/json
+      description: Create a new log entry in the system
+      parameters:
+      - description: Log Data
+        in: body
+        name: log
+        required: true
+        schema:
+          $ref: '#/definitions/medical-sas-api_domain_entities.Log'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Log created successfully
+          schema:
+            $ref: '#/definitions/fiber.Map'
+        "400":
+          description: Invalid request payload
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "401":
+          description: Unauthorized - Invalid or missing JWT token
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "403":
+          description: Forbidden - User does not have access
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "500":
+          description: Failed to create log
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create Log
+      tags:
+      - Logs
+  /logs/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a specific log by its ID
+      parameters:
+      - description: Log ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Log deleted successfully
+          schema:
+            $ref: '#/definitions/fiber.Map'
+        "400":
+          description: Invalid log ID
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "401":
+          description: Unauthorized - Invalid or missing JWT token
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "403":
+          description: Forbidden - User does not have access
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "404":
+          description: Log not found
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "500":
+          description: Failed to delete log
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete Log by ID
+      tags:
+      - Logs
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a specific log by its ID
+      parameters:
+      - description: Log ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Log retrieved successfully
+          schema:
+            $ref: '#/definitions/medical-sas-api_domain_entities.Log'
+        "400":
+          description: Invalid log ID
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "401":
+          description: Unauthorized - Invalid or missing JWT token
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "403":
+          description: Forbidden - User does not have access
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "404":
+          description: Log not found
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "500":
+          description: Failed to retrieve log
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get Log by ID
+      tags:
+      - Logs
+    put:
+      consumes:
+      - application/json
+      description: Update an existing log entry
+      parameters:
+      - description: Log ID (UUID)
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Log Data
+        in: body
+        name: log
+        required: true
+        schema:
+          $ref: '#/definitions/medical-sas-api_domain_entities.Log'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Log updated successfully
+          schema:
+            $ref: '#/definitions/medical-sas-api_domain_entities.Log'
+        "400":
+          description: Invalid log ID or request body
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "401":
+          description: Unauthorized - Invalid or missing JWT token
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "403":
+          description: Forbidden - User does not have access
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "404":
+          description: Log not found
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "500":
+          description: Failed to update log
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update Log
+      tags:
+      - Logs
+  /logs/service/{serviceName}:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve logs filtered by service name
+      parameters:
+      - description: Service Name
+        in: path
+        name: serviceName
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Logs retrieved successfully
+          schema:
+            items:
+              $ref: '#/definitions/medical-sas-api_domain_entities.Log'
+            type: array
+        "400":
+          description: Service name is required
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "401":
+          description: Unauthorized - Invalid or missing JWT token
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "403":
+          description: Forbidden - User does not have access
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "500":
+          description: Failed to retrieve logs
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get Logs by Service
+      tags:
+      - Logs
+  /logs/status/{status}:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve logs filtered by status
+      parameters:
+      - description: Status
+        in: path
+        name: status
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Logs retrieved successfully
+          schema:
+            items:
+              $ref: '#/definitions/medical-sas-api_domain_entities.Log'
+            type: array
+        "400":
+          description: Status is required
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "401":
+          description: Unauthorized - Invalid or missing JWT token
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "403":
+          description: Forbidden - User does not have access
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "500":
+          description: Failed to retrieve logs
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get Logs by Status
+      tags:
+      - Logs
+  /organizations:
+    post:
+      consumes:
+      - application/json
+      description: Create a new organization in the system
+      parameters:
+      - description: Organization Data
+        in: body
+        name: organization
+        required: true
+        schema:
+          $ref: '#/definitions/medical-sas-api_services_contracts.OrganizationDTO'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Organization created successfully
+          schema:
+            $ref: '#/definitions/fiber.Map'
+        "400":
+          description: Invalid request body or missing fields
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "401":
+          description: Unauthorized - Invalid or missing JWT token
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "500":
+          description: Failed to create organization
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create Organization
+      tags:
+      - Organizations
+  /organizations/cnpj/{cnpj}:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve an organization by its CNPJ
+      parameters:
+      - description: CNPJ
+        in: path
+        name: cnpj
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Organizations retrieved successfully
+          schema:
+            $ref: '#/definitions/fiber.Map'
+        "400":
+          description: CNPJ parameter is required
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "401":
+          description: Unauthorized - Invalid or missing JWT token
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "404":
+          description: No organization found with the provided CNPJ
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "500":
+          description: Failed to retrieve organization by CNPJ
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get Organization by CNPJ
+      tags:
+      - Organizations
+  /organizations/name/{name}:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve organizations by their name
+      parameters:
+      - description: Organization Name
+        in: path
+        name: name
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Organizations retrieved successfully
+          schema:
+            $ref: '#/definitions/fiber.Map'
+        "400":
+          description: Name parameter is required
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "401":
+          description: Unauthorized - Invalid or missing JWT token
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "404":
+          description: No organization found with the provided name
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "500":
+          description: Failed to retrieve organization by name
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get Organization by Name
+      tags:
+      - Organizations
+  /patients:
+    post:
+      consumes:
+      - application/json
+      description: Create a new patient in the system
+      parameters:
+      - description: Patient Data
+        in: body
+        name: patient
+        required: true
+        schema:
+          $ref: '#/definitions/medical-sas-api_services_contracts.PatientDTO'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Patient created successfully
+          schema:
+            $ref: '#/definitions/fiber.Map'
+        "400":
+          description: Invalid request payload
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "401":
+          description: Unauthorized - Invalid or missing JWT token
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "403":
+          description: Forbidden - User does not have access
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "500":
+          description: Failed to create patient
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create Patient
+      tags:
+      - Patients
+  /patients/{cpf}:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a patient by CPF
+      parameters:
+      - description: CPF
+        in: path
+        name: cpf
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Patient retrieved successfully" // Assuming GetByCPF returns
+            a single patient or first match
+          schema:
+            $ref: '#/definitions/medical-sas-api_services_contracts.PatientDTO'
+        "400":
+          description: CPF parameter is required
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "401":
+          description: Unauthorized - Invalid or missing JWT token
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "403":
+          description: Forbidden - User does not have access
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "404":
+          description: Patient not found
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "500":
+          description: Failed to retrieve patient
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get Patient by CPF
+      tags:
+      - Patients
+  /users:
+    post:
+      consumes:
+      - application/json
+      description: Create a new user in the system
+      parameters:
+      - description: User Data
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/medical-sas-api_services_contracts.UserDTO'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: User created successfully
+          schema:
+            $ref: '#/definitions/fiber.Map'
+        "400":
+          description: Invalid request payload or missing fields
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "401":
+          description: Unauthorized - Invalid or missing JWT token
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "403":
+          description: Forbidden - User does not have access
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "500":
+          description: Failed to create user
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create User
+      tags:
+      - Users
+  /users/dates:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve users by creation and update dates
+      parameters:
+      - description: Created At (YYYY-MM-DD)
+        format: date
+        in: query
+        name: created_at
+        required: true
+        type: string
+      - description: Updated At (YYYY-MM-DD)
+        format: date
+        in: query
+        name: updated_at
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Users retrieved successfully by dates
+          schema:
+            $ref: '#/definitions/fiber.Map'
+        "400":
+          description: Invalid date format. Use YYYY-MM-DD
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "401":
+          description: Unauthorized - Invalid or missing JWT token
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "403":
+          description: Forbidden - User does not have access
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "500":
+          description: Error fetching users by dates
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get Users by CreatedAt and UpdatedAt
+      tags:
+      - Users
+  /users/email/{email}:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve users by their email
+      parameters:
+      - description: User Email
+        in: path
+        name: email
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Users retrieved successfully
+          schema:
+            items:
+              $ref: '#/definitions/medical-sas-api_services_contracts.UserDTO'
+            type: array
+        "400":
+          description: Email parameter is required
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "401":
+          description: Unauthorized - Invalid or missing JWT token
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "403":
+          description: Forbidden - User does not have access
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "404":
+          description: No users found with the provided email
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "500":
+          description: Failed to retrieve users by email
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get User by Email
+      tags:
+      - Users
+  /users/name/{name}:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve users by their name
+      parameters:
+      - description: User Name
+        in: path
+        name: name
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Users retrieved successfully
+          schema:
+            items:
+              $ref: '#/definitions/medical-sas-api_services_contracts.UserDTO'
+            type: array
+        "400":
+          description: Name parameter is required
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "401":
+          description: Unauthorized - Invalid or missing JWT token
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "403":
+          description: Forbidden - User does not have access
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "404":
+          description: No users found with the provided name
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "500":
+          description: Failed to retrieve users by name
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get User by Name
+      tags:
+      - Users
+swagger: "2.0"

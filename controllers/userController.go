@@ -26,26 +26,27 @@ func NewUserController(service contracts.UserServiceContract) *UserController {
 // @Accept json
 // @Produce json
 // @Param user body contracts.UserDTO true "User Data"
-// @Success 201 {object} fiber.Map
-// @Failure 400 {object} fiber.Map
-// @Failure 401 {object} fiber.Map
-// @Failure 403 {object} fiber.Map
-// @Failure 500 {object} fiber.Map
+// @Success 201 {object} fiber.Map "User created successfully"
+// @Failure 400 {object} ErrorResponse "Invalid request payload or missing fields"
+// @Failure 401 {object} ErrorResponse "Unauthorized - Invalid or missing JWT token"
+// @Failure 403 {object} ErrorResponse "Forbidden - User does not have access"
+// @Failure 500 {object} ErrorResponse "Failed to create user"
+// @Security BearerAuth
 // @Router /users [post]
-// POST /users - Criação de usuário
 func (controller *UserController) CreateUser(c *fiber.Ctx) error {
 	var req contracts.UserDTO
+	var req contracts.UserDTO
 	if err := c.BodyParser(&req); err != nil {
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Invalid request payload"})
+		return c.Status(fiber.StatusBadRequest).JSON(ErrorResponse{Error: "Invalid request payload"})
 	}
 
 	if req.OrganizationID == uuid.Nil || req.Name == "" || req.Email == "" || req.Role == "" {
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Missing required fields"})
+		return c.Status(fiber.StatusBadRequest).JSON(ErrorResponse{Error: "Missing required fields"})
 	}
 
 	userID, err := controller.UserService.Create(req)
 	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		return c.Status(fiber.StatusInternalServerError).JSON(ErrorResponse{Error: "Failed to create user", Details: err.Error()})
 	}
 
 	return c.Status(fiber.StatusCreated).JSON(fiber.Map{"id": userID, "message": "User created successfully"})
@@ -58,23 +59,27 @@ func (controller *UserController) CreateUser(c *fiber.Ctx) error {
 // @Accept json
 // @Produce json
 // @Param email path string true "User Email"
-// @Success 200 {array} contracts.UserDTO
-// @Failure 401 {object} fiber.Map
-// @Failure 403 {object} fiber.Map
-// @Failure 404 {object} fiber.Map
-// @Failure 500 {object} fiber.Map
+// @Success 200 {array} contracts.UserDTO "Users retrieved successfully"
+// @Failure 400 {object} ErrorResponse "Email parameter is required"
+// @Failure 401 {object} ErrorResponse "Unauthorized - Invalid or missing JWT token"
+// @Failure 403 {object} ErrorResponse "Forbidden - User does not have access"
+// @Failure 404 {object} ErrorResponse "No users found with the provided email"
+// @Failure 500 {object} ErrorResponse "Failed to retrieve users by email"
+// @Security BearerAuth
 // @Router /users/email/{email} [get]
-// GET /users/email/:email - Buscar usuário por email
 func (controller *UserController) GetByEmail(c *fiber.Ctx) error {
 	email := c.Params("email")
+	if email == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(ErrorResponse{Error: "Email parameter is required"})
+	}
 
 	users, err := controller.UserService.GetByEmail(email)
 	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		return c.Status(fiber.StatusInternalServerError).JSON(ErrorResponse{Error: "Failed to retrieve users by email", Details: err.Error()})
 	}
 
 	if len(users) == 0 {
-		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": "No users found with the provided email"})
+		return c.Status(fiber.StatusNotFound).JSON(ErrorResponse{Error: "No users found with the provided email"})
 	}
 
 	return c.Status(fiber.StatusOK).JSON(users)
@@ -87,23 +92,27 @@ func (controller *UserController) GetByEmail(c *fiber.Ctx) error {
 // @Accept json
 // @Produce json
 // @Param name path string true "User Name"
-// @Success 200 {array} contracts.UserDTO
-// @Failure 401 {object} fiber.Map
-// @Failure 403 {object} fiber.Map
-// @Failure 404 {object} fiber.Map
-// @Failure 500 {object} fiber.Map
+// @Success 200 {array} contracts.UserDTO "Users retrieved successfully"
+// @Failure 400 {object} ErrorResponse "Name parameter is required"
+// @Failure 401 {object} ErrorResponse "Unauthorized - Invalid or missing JWT token"
+// @Failure 403 {object} ErrorResponse "Forbidden - User does not have access"
+// @Failure 404 {object} ErrorResponse "No users found with the provided name"
+// @Failure 500 {object} ErrorResponse "Failed to retrieve users by name"
+// @Security BearerAuth
 // @Router /users/name/{name} [get]
-// GET /users/name/:name - Buscar usuário por nome
 func (controller *UserController) GetByName(c *fiber.Ctx) error {
 	name := c.Params("name")
+	if name == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(ErrorResponse{Error: "Name parameter is required"})
+	}
 
 	users, err := controller.UserService.GetByName(name)
 	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+		return c.Status(fiber.StatusInternalServerError).JSON(ErrorResponse{Error: "Failed to retrieve users by name", Details: err.Error()})
 	}
 
 	if len(users) == 0 {
-		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": "No users found with the provided name"})
+		return c.Status(fiber.StatusNotFound).JSON(ErrorResponse{Error: "No users found with the provided name"})
 	}
 
 	return c.Status(fiber.StatusOK).JSON(users)
@@ -115,34 +124,38 @@ func (controller *UserController) GetByName(c *fiber.Ctx) error {
 // @Tags Users
 // @Accept json
 // @Produce json
-// @Param created_at query string true "Created At (YYYY-MM-DD)"
-// @Param updated_at query string true "Updated At (YYYY-MM-DD)"
-// @Success 200 {object} fiber.Map
-// @Failure 400 {object} fiber.Map
-// @Failure 401 {object} fiber.Map
-// @Failure 403 {object} fiber.Map
-// @Failure 500 {object} fiber.Map
+// @Param created_at query string true "Created At (YYYY-MM-DD)" Format(date)
+// @Param updated_at query string true "Updated At (YYYY-MM-DD)" Format(date)
+// @Success 200 {object} fiber.Map "Users retrieved successfully by dates"
+// @Failure 400 {object} ErrorResponse "Invalid date format. Use YYYY-MM-DD"
+// @Failure 401 {object} ErrorResponse "Unauthorized - Invalid or missing JWT token"
+// @Failure 403 {object} ErrorResponse "Forbidden - User does not have access"
+// @Failure 500 {object} ErrorResponse "Error fetching users by dates"
+// @Security BearerAuth
 // @Router /users/dates [get]
-// GET /users/dates?created_at=YYYY-MM-DD&updated_at=YYYY-MM-DD - Buscar usuários por data de criação e atualização
 func (controller *UserController) GetByCreatedAtAndUpdatedAt(c *fiber.Ctx) error {
 	createdAtStr := c.Query("created_at")
 	updatedAtStr := c.Query("updated_at")
+
+	if createdAtStr == "" || updatedAtStr == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(ErrorResponse{Error: "created_at and updated_at query parameters are required"})
+	}
 
 	createdAt, err1 := time.Parse("2006-01-02", createdAtStr)
 	updatedAt, err2 := time.Parse("2006-01-02", updatedAtStr)
 
 	if err1 != nil || err2 != nil {
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Invalid date format. Use YYYY-MM-DD"})
+		return c.Status(fiber.StatusBadRequest).JSON(ErrorResponse{Error: "Invalid date format. Use YYYY-MM-DD"})
 	}
 
 	usersCreated, err := controller.UserService.GetByCreatedAt(createdAt)
 	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error fetching users by created_at"})
+		return c.Status(fiber.StatusInternalServerError).JSON(ErrorResponse{Error: "Error fetching users by created_at", Details: err.Error()})
 	}
 
 	usersUpdated, err := controller.UserService.GetByUpdatedAt(updatedAt)
 	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Error fetching users by updated_at"})
+		return c.Status(fiber.StatusInternalServerError).JSON(ErrorResponse{Error: "Error fetching users by updated_at", Details: err.Error()})
 	}
 
 	return c.Status(fiber.StatusOK).JSON(fiber.Map{

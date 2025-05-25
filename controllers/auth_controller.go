@@ -17,59 +17,62 @@ func NewAuthController(authService *implementations.AuthTokenService) *AuthContr
 }
 
 // GenerateTokenHandler handles token generation requests
-// @Summary Generate Token
-// @Description Generates a new JWT token
+// @Summary Generate Authentication Token
+// @Description Generates a new JWT token for client application authentication. No request body is required.
 // @Tags Auth
-// @Accept json
 // @Produce json
-// @Success 201 {object} fiber.Map
-// @Failure 500 {object} fiber.Map
+// @Success 201 {object} TokenResponse "Successfully generated token"
+// @Failure 500 {object} ErrorResponse "Failed to generate token"
 // @Router /auth/token [post]
 func (a *AuthController) GenerateTokenHandler(c *fiber.Ctx) error {
 	token, err := a.authService.GenerateToken()
 	if err != nil {
-		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{
-			"error":   "Failed to generate token",
-			"details": err.Error(),
+		return c.Status(http.StatusInternalServerError).JSON(ErrorResponse{
+			Error:   "Failed to generate token",
+			Details: err.Error(),
 		})
 	}
 
-	return c.Status(http.StatusCreated).JSON(fiber.Map{
-		"token":      token,
-		"expires_at": time.Now().Add(10 * time.Minute).Format(time.RFC3339),
+	return c.Status(http.StatusCreated).JSON(TokenResponse{
+		Token:     token,
+		ExpiresAt: time.Now().Add(10 * time.Minute).Format(time.RFC3339),
 	})
 }
 
 // ValidateTokenHandler handles token validation requests
-// @Summary Validate Token
-// @Description Validates a JWT token
+// @Summary Validate Authentication Token
+// @Description Validates a JWT token. Expects a JSON request body with the token.
 // @Tags Auth
 // @Accept json
 // @Produce json
-// @Param token body string true "JWT Token"
-// @Success 200 {object} fiber.Map
-// @Failure 400 {object} fiber.Map
-// @Failure 401 {object} fiber.Map
+// @Param token body ValidateTokenRequest true "Token to validate"
+// @Success 200 {object} ValidateTokenResponse "Token is valid"
+// @Failure 400 {object} ErrorResponse "Invalid request body"
+// @Failure 401 {object} ErrorResponse "Invalid or expired token"
 // @Router /auth/validate [post]
 func (a *AuthController) ValidateTokenHandler(c *fiber.Ctx) error {
-	var request struct {
-		Token string `json:"token"`
-	}
+	var request ValidateTokenRequest // Use the defined struct
 
 	if err := c.BodyParser(&request); err != nil {
-		return c.Status(http.StatusBadRequest).JSON(fiber.Map{
-			"error": "Invalid request body",
+		return c.Status(http.StatusBadRequest).JSON(ErrorResponse{
+			Error: "Invalid request body",
+		})
+	}
+
+	if request.Token == "" { // Add basic validation for the token itself
+		return c.Status(http.StatusBadRequest).JSON(ErrorResponse{
+			Error: "Token cannot be empty in request body",
 		})
 	}
 
 	if err := a.authService.ValidateToken(request.Token); err != nil {
-		return c.Status(http.StatusUnauthorized).JSON(fiber.Map{
-			"error":   "Invalid token",
-			"details": err.Error(),
+		return c.Status(http.StatusUnauthorized).JSON(ErrorResponse{
+			Error:   "Invalid token",
+			Details: err.Error(),
 		})
 	}
 
-	return c.JSON(fiber.Map{
-		"message": "Token is valid",
+	return c.Status(http.StatusOK).JSON(ValidateTokenResponse{ // Use StatusOK for 200
+		Message: "Token is valid",
 	})
 }

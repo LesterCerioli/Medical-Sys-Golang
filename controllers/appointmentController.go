@@ -22,11 +22,12 @@ func NewAppointmentController(appointmentService contracts.AppointmentServiceCon
 // @Accept json
 // @Produce json
 // @Param appointment body contracts.AppointmentDTO true "Appointment Data"
-// @Success 201 {object} fiber.Map
-// @Failure 400 {object} fiber.Map
-// @Failure 401 {object} fiber.Map
-// @Failure 403 {object} fiber.Map
-// @Failure 500 {object} fiber.Map
+// @Success 201 {object} fiber.Map "Appointment created successfully"
+// @Failure 400 {object} ErrorResponse "Invalid request payload"
+// @Failure 401 {object} ErrorResponse "Unauthorized - Invalid or missing JWT token"
+// @Failure 403 {object} ErrorResponse "Forbidden - User does not have access"
+// @Failure 500 {object} ErrorResponse "Failed to create appointment"
+// @Security BearerAuth
 // @Router /appointments [post]
 func (ac *AppointmentController) CreateAppointment(c *fiber.Ctx) error {
 	var appointment contracts.AppointmentDTO
@@ -36,20 +37,22 @@ func (ac *AppointmentController) CreateAppointment(c *fiber.Ctx) error {
 		return c.Status(http.StatusBadRequest).JSON(fiber.Map{"error": "Invalid request payload"})
 	}
 
-	// Simulate authentication check
-	if c.Get("Authorization") == "" {
-		return c.Status(http.StatusUnauthorized).JSON(fiber.Map{"error": "Unauthorized"})
+	// Parse request body into AppointmentDTO
+	if err := c.BodyParser(&appointment); err != nil {
+		return c.Status(http.StatusBadRequest).JSON(ErrorResponse{Error: "Invalid request payload"})
 	}
 
-	// Simulate authorization check
-	if !ac.isAuthorized(c) {
-		return c.Status(http.StatusForbidden).JSON(fiber.Map{"error": "Forbidden"})
+	// NOTE: Actual authentication is handled by JWT middleware.
+	// The c.Get("Authorization") check below is redundant if middleware is active.
+	// Simulate authorization check (this would typically use claims from JWT)
+	if !ac.isAuthorized(c) { // This is a placeholder for real authorization logic
+		return c.Status(http.StatusForbidden).JSON(ErrorResponse{Error: "Forbidden - User does not have access to perform this action"})
 	}
 
 	// Call the service to create an appointment
 	id, err := ac.AppointmentService.Create(appointment)
 	if err != nil {
-		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to create appointment"})
+		return c.Status(http.StatusInternalServerError).JSON(ErrorResponse{Error: "Failed to create appointment", Details: err.Error()})
 	}
 
 	return c.Status(http.StatusCreated).JSON(fiber.Map{"message": "Appointment created successfully", "id": id})
@@ -57,16 +60,17 @@ func (ac *AppointmentController) CreateAppointment(c *fiber.Ctx) error {
 
 // GetAppointmentByID retrieves an appointment by its ID
 // @Summary Get Appointment by ID
-// @Description Retrieve an appointment by its ID
+// @Description Retrieve an appointment by its ID. (This endpoint is currently commented out in the code)
 // @Tags Appointments
 // @Accept json
 // @Produce json
 // @Param id path string true "Appointment ID"
 // @Success 200 {object} contracts.AppointmentDTO
-// @Failure 401 {object} fiber.Map
-// @Failure 403 {object} fiber.Map
-// @Failure 404 {object} fiber.Map
-// @Failure 500 {object} fiber.Map
+// @Failure 401 {object} ErrorResponse "Unauthorized - Invalid or missing JWT token"
+// @Failure 403 {object} ErrorResponse "Forbidden - User does not have access"
+// @Failure 404 {object} ErrorResponse "Appointment not found"
+// @Failure 500 {object} ErrorResponse "Failed to retrieve appointment"
+// @Security BearerAuth
 // @Router /appointments/{id} [get]
 
 // Helper method to simulate authorization logic

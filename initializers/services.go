@@ -4,6 +4,7 @@ import (
 	"log"
 	"medical-sas-api/services/contracts"
 	"medical-sas-api/services/implementations"
+	"os" // Added for os.Getenv
 
 	"gorm.io/gorm"
 )
@@ -47,10 +48,18 @@ func InitServices(db *gorm.DB) *Services {
 	subscriptionService := implementations.NewSubscriptionService(db)
 	log.Println("SubscriptionService initialized successfully.")
 
-	authTokenService, err := implementations.NewAuthTokenService(sqlDB)
+	// Load AuthTokenService configuration from environment variables
+	jwtSecretKey := os.Getenv("JWT_SECRET")
+	authClientID := os.Getenv("AUTH_CLIENT_ID")
+	authClientSecret := os.Getenv("AUTH_CLIENT_SECRET")
+
+	// Note: NewAuthTokenService itself will validate these values (e.g., jwtSecretKey length, presence of ID/secret)
+	// and return an error if they are not satisfactory.
+	authTokenService, err := implementations.NewAuthTokenService(sqlDB, jwtSecretKey, authClientID, authClientSecret)
 	if err != nil {
 		log.Fatalf("Failed to initialize AuthTokenService: %v", err)
 	}
+	log.Println("AuthTokenService initialized successfully.")
 
 	log.Println("All services initialized successfully.")
 
