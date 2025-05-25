@@ -51,6 +51,44 @@
 3. **Reuso e Testabilidade:**:
   - DTOs e contratos de repositório podem ser facilmente mockados em testes.
 
+## API Authentication
+
+Client applications need to obtain a JWT token to access protected API endpoints. Follow these steps:
+
+1.  **Obtain a JWT Token**:
+    *   Send a `POST` request to the endpoint: `/api/v1/auth/token`.
+    *   No request body is required for this endpoint.
+    *   The response will be a JSON object containing the JWT token in the `token` field. Example:
+        ```json
+        {
+          "token": "<your_jwt_token>"
+        }
+        ```
+
+2.  **Include the Token in Requests**:
+    *   For all subsequent requests to protected API endpoints, include the obtained JWT token in the `Authorization` header.
+    *   The token must be prefixed with `Bearer `. Example:
+        `Authorization: Bearer <your_jwt_token>`
+
+## Autenticação API
+
+As aplicações cliente precisam obter um token JWT para acessar os endpoints protegidos da API. Siga estes passos:
+
+1.  **Obtenha um Token JWT**:
+    *   Envie uma requisição `POST` para o endpoint: `/api/v1/auth/token`.
+    *   Nenhum corpo de requisição é necessário para este endpoint.
+    *   A resposta será um objeto JSON contendo o token JWT no campo `token`. Exemplo:
+        ```json
+        {
+          "token": "<seu_token_jwt>"
+        }
+        ```
+
+2.  **Inclua o Token nas Requisições**:
+    *   Para todas as requisições subsequentes para os endpoints protegidos da API, inclua o token JWT obtido no cabeçalho `Authorization`.
+    *   O token deve ser prefixado com `Bearer `. Exemplo:
+        `Authorization: Bearer <seu_token_jwt>`
+
 ---
 
 
