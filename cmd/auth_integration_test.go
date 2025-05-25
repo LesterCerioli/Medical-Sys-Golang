@@ -119,10 +119,11 @@ func initializeTestRoutes(testApp *fiber.App, services *initializers.Services) {
 			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Missing or malformed JWT"})
 		}
 		tokenString := authHeader[len(bearerSchema):]
-		_, err := services.AuthTokenService.ValidateToken(tokenString)
+		err := services.AuthTokenService.ValidateToken(tokenString) // Corrected: Expect only error
 		if err != nil {
 			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Invalid or expired JWT"})
 		}
+		// No claims returned to set in c.Locals, matching the change in main.go
 		return c.Next()
 	}
 	api.Use(jwtMiddleware)

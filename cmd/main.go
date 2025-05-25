@@ -69,13 +69,15 @@ func initializeRoutes(app *fiber.App, services *initializers.Services) {
 		}
 		tokenString := authHeader[len(bearerSchema):]
 
-		claims, err := services.AuthTokenService.ValidateToken(tokenString)
+		err := services.AuthTokenService.ValidateToken(tokenString) // Corrected: Expect only error
 		if err != nil {
 			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Invalid or expired JWT"})
 		}
 
-		// Store claims in context for downstream handlers if needed
-		c.Locals("userClaims", claims)
+		// Claims are no longer returned by ValidateToken.
+		// If claims are needed, they must be parsed here separately after validation.
+		// For now, removing the c.Locals("userClaims", claims) line.
+		// If specific claims are needed by handlers, this middleware or AuthTokenService.ValidateToken would need adjustment.
 		return c.Next()
 	}
 
