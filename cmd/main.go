@@ -26,6 +26,44 @@ func initializeRoutes(app *fiber.App, services *initializers.Services) {
 	// API v1 grouping
 	api := app.Group("/api/v1")
 
+	// JWT Middleware
+	jwtMiddleware := func(c *fiber.Ctx) error {
+		// Exclude specific paths from JWT authentication
+		excludedPaths := []string{
+			"/api/v1/auth/token",
+			"/api/v1/auth/validate",
+		}
+		for _, p := range excludedPaths {
+			if c.Path() == p {
+				return c.Next()
+			}
+		}
+
+		authHeader := c.Get("Authorization")
+		if authHeader == "" {
+			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Missing or malformed JWT"})
+		}
+
+		// Expecting "Bearer <token>"
+		const bearerSchema = "Bearer "
+		if len(authHeader) <= len(bearerSchema) || authHeader[:len(bearerSchema)] != bearerSchema {
+			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Missing or malformed JWT"})
+		}
+		tokenString := authHeader[len(bearerSchema):]
+
+		claims, err := services.AuthTokenService.ValidateToken(tokenString)
+		if err != nil {
+			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Invalid or expired JWT"})
+		}
+
+		// Store claims in context for downstream handlers if needed
+		c.Locals("userClaims", claims)
+		return c.Next()
+	}
+
+	// Apply JWT middleware to the /api/v1 group
+	api.Use(jwtMiddleware)
+
 	// Auth routes
 	auth := api.Group("/auth")
 	auth.Post("/token", authController.GenerateTokenHandler)    // POST /api/v1/auth/token
@@ -67,6 +105,9 @@ func initializeRoutes(app *fiber.App, services *initializers.Services) {
 	doctors.Get("/specialty/:specialty", doctorController.GetDoctorsBySpecialty) // GET /api/v1/doctors/specialty/:specialty
 
 	// Swagger documentation
+	// These routes should be defined BEFORE the api group if they are under a common prefix like /api
+	// and you want to exclude them from a group-level middleware.
+	// However, since /swagger/* and /docs are at the app root, they are not affected by api.Use(jwtMiddleware).
 	app.Get("/swagger/*", swagger.HandlerDefault) // /swagger/index.html
 	app.Get("/docs", func(c *fiber.Ctx) error {   // Redirect to Swagger UI
 		return c.Redirect("/swagger/index.html")
