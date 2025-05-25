@@ -249,5 +249,3 @@ func TestAuthIntegration_ValidateTokenEndpoint_MalformedBody(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, http.StatusBadRequest, resp.StatusCode, "Expected status 400 Bad Request for malformed body")
 }
-
-```

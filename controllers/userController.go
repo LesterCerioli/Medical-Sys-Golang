@@ -35,7 +35,6 @@ func NewUserController(service contracts.UserServiceContract) *UserController {
 // @Router /users [post]
 func (controller *UserController) CreateUser(c *fiber.Ctx) error {
 	var req contracts.UserDTO
-	var req contracts.UserDTO
 	if err := c.BodyParser(&req); err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(ErrorResponse{Error: "Invalid request payload"})
 	}

@@ -34,8 +34,6 @@ func NewOrganizationController(service contracts.OrganizationServiceContract) *O
 func (controller *OrganizationController) CreateOrganization(c *fiber.Ctx) error {
 	var req contracts.OrganizationDTO
 
-	var req contracts.OrganizationDTO
-
 	if err := c.BodyParser(&req); err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(ErrorResponse{Error: "Invalid request body"})
 	}
@@ -72,8 +70,6 @@ func (controller *OrganizationController) CreateOrganization(c *fiber.Ctx) error
 func (controller *OrganizationController) GetByCNPJ(c *fiber.Ctx) error {
 	cnpj := c.Params("cnpj")
 
-	cnpj := c.Params("cnpj")
-
 	if cnpj == "" {
 		return c.Status(fiber.StatusBadRequest).JSON(ErrorResponse{Error: "CNPJ parameter is required"})
 	}
@@ -108,8 +104,6 @@ func (controller *OrganizationController) GetByCNPJ(c *fiber.Ctx) error {
 // @Security BearerAuth
 // @Router /organizations/name/{name} [get]
 func (controller *OrganizationController) GetByName(c *fiber.Ctx) error {
-	name := c.Params("name")
-
 	name := c.Params("name")
 
 	if name == "" {

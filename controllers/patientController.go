@@ -32,8 +32,6 @@ func NewPatientController(patientService contracts.PatientContractService) *Pati
 func (pc *PatientController) CreatePatient(c *fiber.Ctx) error {
 	var patient contracts.PatientDTO
 
-	var patient contracts.PatientDTO
-
 	// Parse request body into PatientDTO
 	if err := c.BodyParser(&patient); err != nil {
 		return c.Status(http.StatusBadRequest).JSON(ErrorResponse{Error: "Invalid request payload"})
