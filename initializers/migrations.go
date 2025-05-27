@@ -8,7 +8,6 @@ import (
 	"gorm.io/gorm"
 )
 
-// RunMigrations applies database migrations
 func RunMigrations(db *gorm.DB) {
 	log.Println("Starting database migrations...")
 
@@ -17,7 +16,6 @@ func RunMigrations(db *gorm.DB) {
 		log.Fatalf("Error enabling uuid-ossp extension: %v", err)
 	}
 
-	// Check if the 'users_email_key' constraint exists before attempting to remove it
 	var count int
 	db.Raw(`
 		SELECT COUNT(*) FROM information_schema.constraint_column_usage 
@@ -35,7 +33,6 @@ func RunMigrations(db *gorm.DB) {
 		log.Println("Constraint 'users_email_key' not found. Skipping removal.")
 	}
 
-	// Execute automatic migration for all entities
 	err := db.AutoMigrate(
 		&entities.Organization{},
 		&entities.User{},

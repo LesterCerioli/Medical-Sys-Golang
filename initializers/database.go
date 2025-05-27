@@ -13,17 +13,14 @@ import (
 	"gorm.io/gorm/logger"
 )
 
-// InitialDB initializes the database connection and returns the *gorm.DB instance.
 func InitialDB() *gorm.DB {
-	// Retrieve necessary environment variables
+
 	dbPassword := getEnv("DB_PASSWORD", "salessa")
 
-	// Ensure the password is not empty
 	if dbPassword == "" {
 		log.Fatal("Environment variable DB_PASSWORD is required but not set.")
 	}
 
-	// Build the DSN (Data Source Name) for PostgreSQL
 	dsn := fmt.Sprintf(
 		"host=%s user=%s password=%s dbname=%s port=%s sslmode=disable TimeZone=%s",
 		getEnv("DB_HOST", "localhost"),
@@ -34,13 +31,10 @@ func InitialDB() *gorm.DB {
 		getEnv("DB_TIMEZONE", "UTC"),
 	)
 
-	// Mask the password for logging
 	maskedDsn := maskSensitiveInfo(dsn, dbPassword)
 
-	// Log the masked DSN (for debugging without exposing sensitive information)
 	log.Printf("Connecting to database with DSN: %s", maskedDsn)
 
-	// Configure custom logger for GORM
 	gormLogger := logger.New(
 		log.New(os.Stdout, "\r\n", log.LstdFlags), // Use standard logger
 		logger.Config{
@@ -50,7 +44,6 @@ func InitialDB() *gorm.DB {
 		},
 	)
 
-	// Attempt to connect to the database
 	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{
 		Logger: gormLogger,
 	})
@@ -58,7 +51,6 @@ func InitialDB() *gorm.DB {
 		log.Fatalf("Error connecting to the database: %v", err)
 	}
 
-	// Verify the database connection with a ping
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	sqlDB, err := db.DB()
@@ -74,7 +66,6 @@ func InitialDB() *gorm.DB {
 	return db
 }
 
-// getEnv retrieves an environment variable or returns a fallback value if not set.
 func getEnv(key, fallback string) string {
 	value := os.Getenv(key)
 	if value == "" {
@@ -83,7 +74,6 @@ func getEnv(key, fallback string) string {
 	return value
 }
 
-// maskSensitiveInfo redacts sensitive information like passwords from a string.
 func maskSensitiveInfo(dsn, secret string) string {
 	if secret != "" {
 		return strings.Replace(dsn, secret, "*****", -1)

@@ -15,17 +15,15 @@ import (
 )
 
 const (
-	testJWTSecret          = "averylongandsecuretestjwtsecret!!" // 32+ chars
-	testClientID           = "lts_a7f_5202l"
-	testClientSecret       = "k9Hp4$mQ!2vN6rT1"
-	testClientCredentials  = testClientID + ":" + testClientSecret
-	anotherTestClientID    = "lts_b2n_520222"
-	anotherTestClientSecret= "3#xY8zL@wG5sDf7P"
+	testJWTSecret            = "averylongandsecuretestjwtsecret!!" // 32+ chars
+	testClientID             = "lts_a7f_5202l"
+	testClientSecret         = "k9Hp4$mQ!2vN6rT1"
+	testClientCredentials    = testClientID + ":" + testClientSecret
+	anotherTestClientID      = "lts_b2n_520222"
+	anotherTestClientSecret  = "3#xY8zL@wG5sDf7P"
 	anotherClientCredentials = anotherTestClientID + ":" + anotherTestClientSecret
-
 )
 
-// Helper function to create a new mock DB and AuthTokenService for testing
 func newTestAuthTokenService(t *testing.T, db *sql.DB) *AuthTokenService {
 	if db == nil { // If no db is provided, create a dummy one for tests that don't need db interaction
 		var err error
@@ -45,7 +43,6 @@ func TestNewAuthTokenService(t *testing.T) {
 	require.NoError(t, err)
 	defer db.Close()
 
-	// Helper to clear relevant environment variables for testing NewAuthTokenService
 	clearEnvVars := func(t *testing.T) {
 		t.Setenv("JWT_SECRET", "")
 		for i := 1; i <= 10; i++ { // Clear a few potential test vars
@@ -106,7 +103,7 @@ func TestNewAuthTokenService(t *testing.T) {
 
 	t.Run("Error: Missing client ID for a secret", func(t *testing.T) {
 		clearEnvVars(t)
-		// CLIENT_ID_1 is not set
+
 		t.Setenv("SECRET_1", testClientSecret)
 		t.Setenv("JWT_SECRET", testJWTSecret)
 
@@ -114,12 +111,12 @@ func TestNewAuthTokenService(t *testing.T) {
 		require.Error(t, err)
 		assert.Equal(t, "missing client_id for SECRET_1 (found secret but no client_id)", err.Error())
 	})
-	
+
 	t.Run("Loop termination test", func(t *testing.T) {
 		clearEnvVars(t)
 		t.Setenv("CLIENT_ID_1", testClientID)
 		t.Setenv("SECRET_1", testClientSecret)
-		// CLIENT_ID_2 and SECRET_2 are deliberately NOT set
+
 		t.Setenv("CLIENT_ID_3", "some_other_id_3")
 		t.Setenv("SECRET_3", "some_other_secret_3")
 		t.Setenv("JWT_SECRET", testJWTSecret)
@@ -133,8 +130,6 @@ func TestNewAuthTokenService(t *testing.T) {
 		assert.False(t, found, "CLIENT_ID_3 should not have been loaded due to missing CLIENT_ID_2")
 	})
 
-
-	// JWT_SECRET tests (kept from original)
 	t.Run("missing JWT_SECRET", func(t *testing.T) {
 		clearEnvVars(t)
 		t.Setenv("CLIENT_ID_1", testClientID) // Need at least one credential to pass that check
@@ -165,8 +160,8 @@ func TestAuthTokenService_GenerateToken(t *testing.T) {
 		defer db.Close()
 
 		service := &AuthTokenService{
-			db:        db,
-			jwtSecret: []byte(testJWTSecret),
+			db:                db,
+			jwtSecret:         []byte(testJWTSecret),
 			clientCredentials: map[string]string{testClientID: testClientSecret},
 		}
 
@@ -192,18 +187,18 @@ func TestAuthTokenService_GenerateToken(t *testing.T) {
 		require.True(t, ok)
 		assert.Equal(t, testClientID, claims["client_id"])
 		assert.NotNil(t, claims["exp"])
-		
+
 		require.NoError(t, mock.ExpectationsWereMet())
 	})
 
 	t.Run("invalid clientID", func(t *testing.T) {
 		// No DB interaction expected, so no mock needed, or a dummy one.
-		db, _, err := sqlmock.New() 
+		db, _, err := sqlmock.New()
 		require.NoError(t, err)
 		defer db.Close()
 		service := &AuthTokenService{
-			db:        db, // Can be a dummy DB if no interaction is expected
-			jwtSecret: []byte(testJWTSecret),
+			db:                db, // Can be a dummy DB if no interaction is expected
+			jwtSecret:         []byte(testJWTSecret),
 			clientCredentials: map[string]string{testClientID: testClientSecret},
 		}
 		_, _, _, err = service.GenerateToken("unknownclient", testClientSecret)
@@ -216,8 +211,8 @@ func TestAuthTokenService_GenerateToken(t *testing.T) {
 		require.NoError(t, err)
 		defer db.Close()
 		service := &AuthTokenService{
-			db:        db,
-			jwtSecret: []byte(testJWTSecret),
+			db:                db,
+			jwtSecret:         []byte(testJWTSecret),
 			clientCredentials: map[string]string{testClientID: testClientSecret},
 		}
 		_, _, _, err = service.GenerateToken(testClientID, "wrongsecret")
@@ -231,8 +226,8 @@ func TestAuthTokenService_GenerateToken(t *testing.T) {
 		defer db.Close()
 
 		service := &AuthTokenService{
-			db:        db,
-			jwtSecret: []byte(testJWTSecret),
+			db:                db,
+			jwtSecret:         []byte(testJWTSecret),
 			clientCredentials: map[string]string{testClientID: testClientSecret},
 		}
 
@@ -244,12 +239,11 @@ func TestAuthTokenService_GenerateToken(t *testing.T) {
 		_, _, _, err = service.GenerateToken(testClientID, testClientSecret)
 		require.Error(t, err)
 		assert.Contains(t, err.Error(), "error to save on database")
-		
+
 		require.NoError(t, mock.ExpectationsWereMet())
 	})
 }
 
-// Helper to generate a valid token for testing ValidateToken
 func generateTestTokenForValidation(t *testing.T) string {
 	genMockDB, genMock, genErr := sqlmock.New(sqlmock.QueryMatcherOption(sqlmock.QueryMatcherRegexp))
 	require.NoError(t, genErr)
@@ -260,15 +254,15 @@ func generateTestTokenForValidation(t *testing.T) string {
 		jwtSecret:         []byte(testJWTSecret),
 		clientCredentials: map[string]string{testClientID: testClientSecret},
 	}
-	
+
 	genMock.ExpectExec(`INSERT INTO auth_tokens`). // Regex for safety if table/cols change
-		WithArgs(testClientID, sqlmock.AnyArg(), sqlmock.AnyArg()).
-		WillReturnResult(sqlmock.NewResult(1,1))
+							WithArgs(testClientID, sqlmock.AnyArg(), sqlmock.AnyArg()).
+							WillReturnResult(sqlmock.NewResult(1, 1))
 
 	tokenStr, _, _, genErrToken := genService.GenerateToken(testClientID, testClientSecret)
 	require.NoError(t, genErrToken, "generateTestTokenForValidation: GenerateToken failed")
 	require.NotEmpty(t, tokenStr, "generateTestTokenForValidation: Token string is empty")
-	
+
 	// Temporary parse to check token validity immediately after generation
 	_, tempParseErr := jwt.Parse(tokenStr, func(token *jwt.Token) (interface{}, error) {
 		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
@@ -282,7 +276,6 @@ func generateTestTokenForValidation(t *testing.T) string {
 		t.Logf("generateTestTokenForValidation: Temporary parse successful.")
 	}
 	require.NoError(t, tempParseErr, "generateTestTokenForValidation: Token is not valid immediately after generation")
-
 
 	require.NoError(t, genMock.ExpectationsWereMet(), "generateTestTokenForValidation: SQL mock expectations not met")
 	return tokenStr
@@ -314,7 +307,6 @@ func TestAuthTokenService_ValidateToken(t *testing.T) {
 		)`
 	expectedQuery := regexp.QuoteMeta(expectedQueryString)
 
-
 	t.Run("valid token", func(t *testing.T) {
 		// db, mock, err from parent scope
 		validToken := generateTestTokenForValidation(t)
@@ -340,7 +332,7 @@ func TestAuthTokenService_ValidateToken(t *testing.T) {
 		assert.Equal(t, "invalid token or expired", err.Error())
 		require.NoError(t, mock.ExpectationsWereMet())
 	})
-	
+
 	t.Run("token not in DB or DB error (sql.ErrNoRows)", func(t *testing.T) {
 		// db, mock, err from parent scope
 		dummyToken := "dummy.token.string.no.rows"
@@ -364,7 +356,7 @@ func TestAuthTokenService_ValidateToken(t *testing.T) {
 
 		err := service.ValidateToken(malformedToken)
 		require.Error(t, err)
-		assert.Contains(t, err.Error(), "token contains an invalid number of segments") 
+		assert.Contains(t, err.Error(), "token contains an invalid number of segments")
 		require.NoError(t, mock.ExpectationsWereMet())
 	})
 
@@ -383,7 +375,7 @@ func TestAuthTokenService_ValidateToken(t *testing.T) {
 		mock.ExpectQuery(expectedQuery).
 			WithArgs(tokenSignedWithOtherSecret).
 			WillReturnRows(sqlmock.NewRows([]string{"exists"}).AddRow(true))
-		
+
 		err := service.ValidateToken(tokenSignedWithOtherSecret)
 		require.Error(t, err)
 		assert.Contains(t, err.Error(), "signature is invalid")

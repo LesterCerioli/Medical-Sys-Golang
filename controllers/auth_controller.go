@@ -12,7 +12,6 @@ type AuthController struct {
 	authService *implementations.AuthTokenService
 }
 
-// GenerateTokenRequest defines the structure for the token generation request body
 type GenerateTokenRequest struct {
 	ClientID string `json:"client_id"`
 	Secret   string `json:"secret"`
@@ -38,8 +37,8 @@ func (a *AuthController) GenerateTokenHandler(c *fiber.Ctx) error {
 	var req GenerateTokenRequest
 
 	if err := c.BodyParser(&req); err != nil {
-		return c.Status(http.StatusBadRequest).JSON(fiber.Map{
-			"error": "Invalid request body",
+		return c.Status((http.StatusBadRequest)).JSON(fiber.Map{
+			"errpr": "Invalid request body",
 		})
 	}
 
@@ -49,7 +48,7 @@ func (a *AuthController) GenerateTokenHandler(c *fiber.Ctx) error {
 		})
 	}
 
-	token, clientID, secret, err := a.authService.GenerateToken(req.ClientID, req.Secret)
+	token, clientID, _, err := a.authService.GenerateToken(req.ClientID, req.Secret)
 	if err != nil {
 		if err.Error() == "invalid client_id or secret" {
 			return c.Status(http.StatusUnauthorized).JSON(fiber.Map{
@@ -66,7 +65,6 @@ func (a *AuthController) GenerateTokenHandler(c *fiber.Ctx) error {
 	return c.Status(http.StatusCreated).JSON(fiber.Map{
 		"token":      token,
 		"client_id":  clientID,
-		"secret":     secret, // Note: Returning the secret in the response is generally not recommended for security reasons.
 		"expires_at": time.Now().Add(10 * time.Minute).Format(time.RFC3339),
 	})
 }
@@ -91,16 +89,17 @@ func (a *AuthController) ValidateTokenHandler(c *fiber.Ctx) error {
 		return c.Status(http.StatusBadRequest).JSON(fiber.Map{
 			"error": "Invalid request body",
 		})
-	}
+	} // Faltava este fechamento
 
 	if err := a.authService.ValidateToken(request.Token); err != nil {
 		return c.Status(http.StatusUnauthorized).JSON(fiber.Map{
-			"error":   "Invalid token",
-			"details": err.Error(),
+			"error":  "NOT AUTHORIZED",
+			"reason": err.Error(),
 		})
 	}
 
-	return c.JSON(fiber.Map{
-		"message": "Token is valid",
+	return c.Status(http.StatusOK).JSON(fiber.Map{
+		"message": "SUCCESS",
+		"status":  "AUTHORIZED",
 	})
 }
