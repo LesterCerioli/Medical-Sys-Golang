@@ -1,29 +1,36 @@
-version: '3.8'
 services:
-  api:
-    build: .
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.2
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
     ports:
-      - "3033:3033"
-    environment:
-      DB_HOST: db  # Nome do serviço do PostgreSQL
-      DB_PORT: 5432
-      DB_USER: sandoval
-      DB_PASSWORD: salessa
-      DB_NAME: medical_db
-    depends_on:
-      - db
-
-  db:
-    image: postgres:14  # Ou a versão que você está usando
-    restart: always
-    environment:
-      POSTGRES_USER: sandoval
-      POSTGRES_PASSWORD: salessa
-      POSTGRES_DB: medical_db
+      - "9200:9200"
+      - "9300:9300"
     volumes:
-      - pg_data:/var/lib/postgresql/data
+      - esdata:/usr/share/elasticsearch/data
+
+  postgres:
+    image: postgres:13
+    container_name: postgres-medical
+    environment:
+      - POSTGRES_USER=sandoval
+      - POSTGRES_PASSWORD=salessa
+      - POSTGRES_DB=medical_db
+      - TZ=UTC
     ports:
-      - "5432:5432"  # Opcional - só se precisar acessar de fora do Docker
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sandoval -d medical_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
 volumes:
-  pg_data:
+  esdata:
+    driver: local
+  postgres_data:
+    driver: local

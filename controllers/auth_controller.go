@@ -12,6 +12,11 @@ type AuthController struct {
 	authService *implementations.AuthTokenService
 }
 
+type GenerateTokenRequest struct {
+	ClientID string `json:"client_id"`
+	Secret   string `json:"secret"`
+}
+
 func NewAuthController(authService *implementations.AuthTokenService) *AuthController {
 	return &AuthController{authService: authService}
 }
@@ -22,12 +27,35 @@ func NewAuthController(authService *implementations.AuthTokenService) *AuthContr
 // @Tags Auth
 // @Accept json
 // @Produce json
-// @Success 201 {object} fiber.Map
-// @Failure 500 {object} fiber.Map
+// @Param credentials body GenerateTokenRequest true "Client Credentials"
+// @Success 201 {object} fiber.Map "Token details"
+// @Failure 400 {object} fiber.Map "Invalid request body"
+// @Failure 401 {object} fiber.Map "Invalid credentials"
+// @Failure 500 {object} fiber.Map "Failed to generate token"
 // @Router /auth/token [post]
 func (a *AuthController) GenerateTokenHandler(c *fiber.Ctx) error {
-	token, err := a.authService.GenerateToken()
+	var req GenerateTokenRequest
+
+	if err := c.BodyParser(&req); err != nil {
+		return c.Status((http.StatusBadRequest)).JSON(fiber.Map{
+			"errpr": "Invalid request body",
+		})
+	}
+
+	if req.ClientID == "" || req.Secret == "" {
+		return c.Status(http.StatusBadRequest).JSON(fiber.Map{
+			"error": "client_id and secret are required",
+		})
+	}
+
+	token, clientID, _, err := a.authService.GenerateToken(req.ClientID, req.Secret)
 	if err != nil {
+		if err.Error() == "invalid client_id or secret" {
+			return c.Status(http.StatusUnauthorized).JSON(fiber.Map{
+				"error":   "Invalid credentials",
+				"details": err.Error(),
+			})
+		}
 		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{
 			"error":   "Failed to generate token",
 			"details": err.Error(),
@@ -36,6 +64,7 @@ func (a *AuthController) GenerateTokenHandler(c *fiber.Ctx) error {
 
 	return c.Status(http.StatusCreated).JSON(fiber.Map{
 		"token":      token,
+		"client_id":  clientID,
 		"expires_at": time.Now().Add(10 * time.Minute).Format(time.RFC3339),
 	})
 }
@@ -60,16 +89,17 @@ func (a *AuthController) ValidateTokenHandler(c *fiber.Ctx) error {
 		return c.Status(http.StatusBadRequest).JSON(fiber.Map{
 			"error": "Invalid request body",
 		})
-	}
+	} // Faltava este fechamento
 
 	if err := a.authService.ValidateToken(request.Token); err != nil {
 		return c.Status(http.StatusUnauthorized).JSON(fiber.Map{
-			"error":   "Invalid token",
-			"details": err.Error(),
+			"error":  "NOT AUTHORIZED",
+			"reason": err.Error(),
 		})
 	}
 
-	return c.JSON(fiber.Map{
-		"message": "Token is valid",
+	return c.Status(http.StatusOK).JSON(fiber.Map{
+		"message": "SUCCESS",
+		"status":  "AUTHORIZED",
 	})
 }
