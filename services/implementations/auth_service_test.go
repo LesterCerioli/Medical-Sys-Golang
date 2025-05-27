@@ -45,8 +45,21 @@ func TestNewAuthTokenService(t *testing.T) {
 	require.NoError(t, err)
 	defer db.Close()
 
-	t.Run("successful creation", func(t *testing.T) {
-		t.Setenv("CLIENT_CREDENTIALS", testClientCredentials + "," + anotherClientCredentials)
+	// Helper to clear relevant environment variables for testing NewAuthTokenService
+	clearEnvVars := func(t *testing.T) {
+		t.Setenv("JWT_SECRET", "")
+		for i := 1; i <= 10; i++ { // Clear a few potential test vars
+			t.Setenv(fmt.Sprintf("CLIENT_ID_%d", i), "")
+			t.Setenv(fmt.Sprintf("SECRET_%d", i), "")
+		}
+	}
+
+	t.Run("successful creation (multiple pairs)", func(t *testing.T) {
+		clearEnvVars(t)
+		t.Setenv("CLIENT_ID_1", testClientID)
+		t.Setenv("SECRET_1", testClientSecret)
+		t.Setenv("CLIENT_ID_2", anotherTestClientID)
+		t.Setenv("SECRET_2", anotherTestClientSecret)
 		t.Setenv("JWT_SECRET", testJWTSecret)
 
 		service, err := NewAuthTokenService(db)
@@ -54,68 +67,91 @@ func TestNewAuthTokenService(t *testing.T) {
 		require.NotNil(t, service)
 		assert.Equal(t, testClientSecret, service.clientCredentials[testClientID])
 		assert.Equal(t, anotherTestClientSecret, service.clientCredentials[anotherTestClientID])
+		assert.Len(t, service.clientCredentials, 2)
 		assert.Equal(t, []byte(testJWTSecret), service.jwtSecret)
 	})
 
-	t.Run("missing CLIENT_CREDENTIALS", func(t *testing.T) {
-		t.Setenv("CLIENT_CREDENTIALS", "")
+	t.Run("successful creation (one pair)", func(t *testing.T) {
+		clearEnvVars(t)
+		t.Setenv("CLIENT_ID_1", testClientID)
+		t.Setenv("SECRET_1", testClientSecret)
 		t.Setenv("JWT_SECRET", testJWTSecret)
-		_, err := NewAuthTokenService(db)
-		require.Error(t, err)
-		assert.Contains(t, err.Error(), "CLIENT_CREDENTIALS not configured or empty")
-	})
 
-	t.Run("malformed CLIENT_CREDENTIALS - single entry", func(t *testing.T) {
-		t.Setenv("CLIENT_CREDENTIALS", "clientonly")
-		t.Setenv("JWT_SECRET", testJWTSecret)
-		_, err := NewAuthTokenService(db)
-		require.Error(t, err)
-		assert.Contains(t, err.Error(), "invalid format in CLIENT_CREDENTIALS")
-	})
-	
-	t.Run("malformed CLIENT_CREDENTIALS - one good, one bad", func(t *testing.T) {
-		t.Setenv("CLIENT_CREDENTIALS", testClientCredentials+",clientonly")
-		t.Setenv("JWT_SECRET", testJWTSecret)
-		_, err := NewAuthTokenService(db)
-		require.Error(t, err)
-		assert.Contains(t, err.Error(), "invalid format in CLIENT_CREDENTIALS")
-	})
-	
-	t.Run("empty parsed CLIENT_CREDENTIALS", func(t *testing.T) {
-		t.Setenv("CLIENT_CREDENTIALS", ":") // A single pair of empty client_id and secret
-		t.Setenv("JWT_SECRET", testJWTSecret)
-		service, err := NewAuthTokenService(db)
-		require.NoError(t, err) // Expect no error
-		require.NotNil(t, service)
-		assert.Len(t, service.clientCredentials, 1)
-		assert.Contains(t, service.clientCredentials, "")
-		assert.Equal(t, "", service.clientCredentials[""])
-	})
-
-	t.Run("multiple empty parsed CLIENT_CREDENTIALS", func(t *testing.T) {
-		// This behavior (allowing empty client_id and secret if formatted correctly) might be undesirable in real systems.
-		// However, the current code of NewAuthTokenService allows it.
-		t.Setenv("CLIENT_CREDENTIALS", ":,:,another:empty") // Multiple empty pairs, plus one with a key
-		t.Setenv("JWT_SECRET", testJWTSecret)
 		service, err := NewAuthTokenService(db)
 		require.NoError(t, err)
 		require.NotNil(t, service)
-		assert.Len(t, service.clientCredentials, 2) // "" and "another"
-		assert.Equal(t, "", service.clientCredentials[""])
-		assert.Equal(t, "empty", service.clientCredentials["another"])
+		assert.Equal(t, testClientSecret, service.clientCredentials[testClientID])
+		assert.Len(t, service.clientCredentials, 1)
 	})
 
+	t.Run("Error: No credentials found", func(t *testing.T) {
+		clearEnvVars(t)
+		t.Setenv("JWT_SECRET", testJWTSecret) // JWT_SECRET is valid
+
+		_, err := NewAuthTokenService(db)
+		require.Error(t, err)
+		assert.Equal(t, "no client credentials loaded from environment", err.Error())
+	})
+
+	t.Run("Error: Missing secret for a client ID", func(t *testing.T) {
+		clearEnvVars(t)
+		t.Setenv("CLIENT_ID_1", testClientID)
+		// SECRET_1 is not set
+		t.Setenv("JWT_SECRET", testJWTSecret)
+
+		_, err := NewAuthTokenService(db)
+		require.Error(t, err)
+		assert.Equal(t, fmt.Sprintf("missing secret for CLIENT_ID_1 (value: %s)", testClientID), err.Error())
+	})
+
+	t.Run("Error: Missing client ID for a secret", func(t *testing.T) {
+		clearEnvVars(t)
+		// CLIENT_ID_1 is not set
+		t.Setenv("SECRET_1", testClientSecret)
+		t.Setenv("JWT_SECRET", testJWTSecret)
+
+		_, err := NewAuthTokenService(db)
+		require.Error(t, err)
+		assert.Equal(t, "missing client_id for SECRET_1 (found secret but no client_id)", err.Error())
+	})
+	
+	t.Run("Loop termination test", func(t *testing.T) {
+		clearEnvVars(t)
+		t.Setenv("CLIENT_ID_1", testClientID)
+		t.Setenv("SECRET_1", testClientSecret)
+		// CLIENT_ID_2 and SECRET_2 are deliberately NOT set
+		t.Setenv("CLIENT_ID_3", "some_other_id_3")
+		t.Setenv("SECRET_3", "some_other_secret_3")
+		t.Setenv("JWT_SECRET", testJWTSecret)
+
+		service, err := NewAuthTokenService(db)
+		require.NoError(t, err)
+		require.NotNil(t, service)
+		assert.Len(t, service.clientCredentials, 1) // Only the first pair should be loaded
+		assert.Equal(t, testClientSecret, service.clientCredentials[testClientID])
+		_, found := service.clientCredentials["some_other_id_3"]
+		assert.False(t, found, "CLIENT_ID_3 should not have been loaded due to missing CLIENT_ID_2")
+	})
+
+
+	// JWT_SECRET tests (kept from original)
 	t.Run("missing JWT_SECRET", func(t *testing.T) {
-		t.Setenv("CLIENT_CREDENTIALS", testClientCredentials)
-		t.Setenv("JWT_SECRET", "")
+		clearEnvVars(t)
+		t.Setenv("CLIENT_ID_1", testClientID) // Need at least one credential to pass that check
+		t.Setenv("SECRET_1", testClientSecret)
+		// JWT_SECRET is not set by clearEnvVars by default or explicitly here
+
 		_, err := NewAuthTokenService(db)
 		require.Error(t, err)
 		assert.Contains(t, err.Error(), "JWT_SECRET should have 32+ characters")
 	})
 
 	t.Run("short JWT_SECRET", func(t *testing.T) {
-		t.Setenv("CLIENT_CREDENTIALS", testClientCredentials)
+		clearEnvVars(t)
+		t.Setenv("CLIENT_ID_1", testClientID)
+		t.Setenv("SECRET_1", testClientSecret)
 		t.Setenv("JWT_SECRET", "short")
+
 		_, err := NewAuthTokenService(db)
 		require.Error(t, err)
 		assert.Contains(t, err.Error(), "JWT_SECRET should have 32+ characters")

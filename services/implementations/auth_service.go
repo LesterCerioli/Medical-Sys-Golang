@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"strings" // Added import
 	"time"
 
 	"github.com/golang-jwt/jwt/v4" // Explicitly use v4
@@ -29,24 +28,35 @@ func NewAuthTokenService(db *sql.DB) (*AuthTokenService, error) {
 		return nil, errors.New("JWT_SECRET should have 32+ characters")
 	}
 
-	credsString := os.Getenv("CLIENT_CREDENTIALS")
-	if credsString == "" {
-		return nil, errors.New("CLIENT_CREDENTIALS not configured or empty")
-	}
-
 	clientCredentials := make(map[string]string)
-	pairs := strings.Split(credsString, ",")
-	for _, pair := range pairs {
-		parts := strings.SplitN(strings.TrimSpace(pair), ":", 2)
-		if len(parts) == 2 {
-			clientCredentials[parts[0]] = parts[1]
-		} else {
-			return nil, fmt.Errorf("invalid format in CLIENT_CREDENTIALS for pair: %s", pair)
+	for n := 1; n <= 100; n++ { // Loop with an upper limit of 100 pairs
+		clientIDKey := fmt.Sprintf("CLIENT_ID_%d", n)
+		secretKey := fmt.Sprintf("SECRET_%d", n)
+
+		clientID := os.Getenv(clientIDKey)
+		secret := os.Getenv(secretKey)
+
+		if clientID == "" && secret == "" && n > 1 { // Break if both are empty, but ensure we try at least CLIENT_ID_1
+			break
 		}
+		if clientID == "" && n == 1 && secret == "" { // Specific break for n=1 if nothing is found
+             break
+        }
+
+
+		if clientID != "" && secret != "" {
+			clientCredentials[clientID] = secret
+		} else if clientID != "" && secret == "" {
+			return nil, fmt.Errorf("missing secret for %s (value: %s)", clientIDKey, clientID)
+		} else if clientID == "" && secret != "" {
+			return nil, fmt.Errorf("missing client_id for %s (found secret but no client_id)", secretKey)
+		} else if clientID == "" { // If clientID is empty, and we haven't broken above (e.g. n=1 and secret is also empty)
+            break // Stop if no more client IDs are found sequentially.
+        }
 	}
 
 	if len(clientCredentials) == 0 {
-		return nil, errors.New("no valid client credentials parsed from CLIENT_CREDENTIALS")
+		return nil, errors.New("no client credentials loaded from environment")
 	}
 
 	return &AuthTokenService{
