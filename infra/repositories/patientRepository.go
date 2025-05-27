@@ -33,6 +33,11 @@ func (r *GormPatientRepository) GetByCPF(cpf string) (*entities.Patient, error) 
 	err := r.db.Where("cpf = ?", cpf).First(&patient).Error
 	return &patient, err
 }
+func (r *GormPatientRepository) GetBySSN(ssn string) (*entities.Patient, error) {
+	var patient entities.Patient
+	err := r.db.Where("ssn = ?", ssn).First(&patient).Error
+	return &patient, err
+}
 
 func (r *GormPatientRepository) GetByName(name string) ([]entities.Patient, error) {
 	var patients []entities.Patient

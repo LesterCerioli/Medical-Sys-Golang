@@ -109,6 +109,33 @@ func (controller *UserController) GetByName(c *fiber.Ctx) error {
 	return c.Status(fiber.StatusOK).JSON(users)
 }
 
+// GetUserByRole retrieves users by role
+// @Summary Get User by Role
+// @Description Retrieve users by their role
+// @Tags Users
+// @Accept json
+// @Produce json
+// @Param name path string true "User Role"
+// @Success 200 {array} contracts.UserDTO
+// @Failure 401 {object} fiber.Map
+// @Failure 403 {object} fiber.Map
+// @Failure 404 {object} fiber.Map
+// @Failure 500 {object} fiber.Map
+// @Router /users/role/{role} [get]
+// GET /users/role/:role - Buscar usuário por nome
+func (controller *UserController) GetByRole(c *fiber.Ctx) error {
+	role := c.Params("role")
+	users, err := controller.UserService.GetByRole(role)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
+	}
+	if len(users) == 0 {
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": "No users found with the provided name"})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(users)
+}
+
 // GetUsersByDates retrieves users by created_at and updated_at
 // @Summary Get Users by CreatedAt and UpdatedAt
 // @Description Retrieve users by creation and update dates

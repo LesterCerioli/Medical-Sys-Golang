@@ -17,15 +17,17 @@ const (
 
 type Charge struct {
 	gorm.Model
-	ID            uuid.UUID    `json:"id" gorm:"type:uuid;default:uuid_generate_v4();primaryKey"`
-	Amount        float64      `json:"amount"`
-	Currency      string       `json:"currency"`
-	Description   *string      `json:"description,omitempty"`
-	Customer      *Customer    `json:"customer"`
-	PaymentMethod string       `json:"payment_method"`
-	Status        ChargeStatus `json:"status"`
-	CreatedAt     time.Time    `json:"created_at"`
-	UpdatedAt     time.Time    `json:"updated_at"`
+	ID             uuid.UUID    `json:"id" gorm:"type:uuid;default:uuid_generate_v4();primaryKey"`
+	Amount         float64      `json:"amount"`
+	Currency       string       `json:"currency"`
+	Organization   string       `json:"organization"`
+	OrganizationID uuid.UUID    `json:"organization_id" gorm:"type:uuid"`
+	Description    *string      `json:"description,omitempty"`
+	Customer       *Customer    `json:"customer"`
+	PaymentMethod  string       `json:"payment_method"`
+	Status         ChargeStatus `json:"status"`
+	CreatedAt      time.Time    `json:"created_at"`
+	UpdatedAt      time.Time    `json:"updated_at"`
 }
 
 func (c *Charge) MarkAsSucceeded() {

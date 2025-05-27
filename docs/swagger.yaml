@@ -70,6 +70,39 @@ paths:
           schema:
             type: object
             additionalProperties: true
+  /patients/{ssn}:
+    get:
+      tags:
+        - Patients
+      summary: "Get patient by SSNF"
+      description: "Retrieve a patient's details using their SSN."
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: path
+          name: ssn
+          description: "Patient CPF (without formatting)."
+          required: true
+          type: string
+      responses:
+        "200":
+          description: "Details of the patient."
+          schema:
+            type: object
+            additionalProperties: true
+        "404":
+          description: "Patient not found."
+          schema:
+            type: object
+            additionalProperties: true
+        "500":
+          description: "Internal server error."
+          schema:
+            type: object
+            additionalProperties: true
+        
   /appointments:
     post:
       tags:
@@ -157,6 +190,9 @@ definitions:
       cpf:
         type: string
         description: "The CPF of the patient."
+      ssn:
+        type: string
+        description: "The SSN of the patient."
       dob:
         type: string
         format: date

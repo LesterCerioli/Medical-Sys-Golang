@@ -111,3 +111,19 @@ func (s *OrganizationServiceImpl) GetByCNPJ(cnpj string) ([]contracts.Organizati
 	}
 	return dtos, nil
 }
+func (s *OrganizationServiceImpl) GetByEIN(ein string) ([]contracts.OrganizationDTO, error) {
+	var organizations []entities.Organization
+	if err := s.DB.Where("ein = ?", ein).Find(&organizations).Error; err != nil {
+		return nil, err
+	}
+
+	var dtos []contracts.OrganizationDTO
+	for _, org := range organizations {
+		dtos = append(dtos, contracts.OrganizationDTO{
+			ID:      org.ID,
+			Name:    org.Name,
+			Address: org.Address,
+		})
+	}
+	return dtos, nil
+}
