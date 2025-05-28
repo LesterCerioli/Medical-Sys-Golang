@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"medical-sas-api/services/contracts"
+	"medical-sas-api/services/implementations"
 	"net/http"
 	"time"
 
@@ -10,10 +11,38 @@ import (
 
 type AppointmentController struct {
 	AppointmentService contracts.AppointmentServiceContract
+	AuthService        *implementations.AuthTokenService
 }
 
-func NewAppointmentController(appointmentService contracts.AppointmentServiceContract) *AppointmentController {
-	return &AppointmentController{AppointmentService: appointmentService}
+func NewAppointmentController(
+	appointmentService contracts.AppointmentServiceContract,
+	authService *implementations.AuthTokenService,
+) *AppointmentController {
+	return &AppointmentController{
+		AppointmentService: appointmentService,
+		AuthService:        authService,
+	}
+}
+func (ac *AppointmentController) AuthMiddleware(c *fiber.Ctx) error {
+	authHeader := c.Get("Authorization")
+	if authHeader == "" {
+		return c.Status(http.StatusUnauthorized).JSON(fiber.Map{"error": "Authorization header is required"})
+	}
+
+	
+	token := authHeader
+	if len(authHeader) > 7 && authHeader[:7] == "Bearer " {
+		token = authHeader[7:]
+	}
+
+	if err := ac.AuthService.ValidateToken(token); err != nil {
+		return c.Status(http.StatusUnauthorized).JSON(fiber.Map{
+			"error":  "Invalid token",
+			"reason": err.Error(),
+		})
+	}
+
+	return c.Next()
 }
 
 // CreateAppointment handles the creation of a new appointment
