@@ -198,6 +198,9 @@ func (m *MockSubscriptionService) CancelSubscription(subID, userID string, cance
 		sub.CanceledAt = &now
 		sub.EndedAt = &now // Immediate end
 	}
+	if sub.Metadata == nil {
+		sub.Metadata = make(map[string]string)
+	}
 	sub.Metadata["cancellation_reason"] = "user_request" // Example metadata
 	m.Subscriptions[subID] = sub
 	return sub, nil

@@ -1,6 +1,7 @@
 package implementations
 
 import (
+	"fmt"
 	"testing"
 	"time"
 	// Assuming an Appointment model exists, e.g., in a "models" package
@@ -10,8 +11,9 @@ import (
 // MockAppointmentService is a mock implementation of AppointmentService
 type MockAppointmentService struct {
 	// Add fields to control mock behavior, e.g., force errors
-	Appointments map[string]Appointment // Using a simplified Appointment struct for now
-	ShouldError  bool
+	Appointments   map[string]Appointment // Using a simplified Appointment struct for now
+	ShouldError    bool
+	nextApptTestID int // Counter for unique IDs in tests
 }
 
 // Appointment struct (simplified for mock testing)
@@ -32,7 +34,8 @@ func (m *MockAppointmentService) CreateAppointment(userID string, dateTime time.
 	if description == "" { // Example of a validation error
 		return nil, &Error{Message: "Description cannot be empty"}
 	}
-	newID := "appt_" + time.Now().Format("20060102150405") 
+	m.nextApptTestID++ // Increment counter
+	newID := fmt.Sprintf("appt_%s_%d", time.Now().Format("20060102150405"), m.nextApptTestID)
 	apt := &Appointment{
 		ID:          newID,
 		UserID:      userID,
@@ -79,7 +82,7 @@ func (m *MockAppointmentService) UpdateAppointment(id string, newTime time.Time,
 // DeleteAppointment simulates deleting an appointment
 func (m *MockAppointmentService) DeleteAppointment(id string) error {
 	if m.ShouldError {
-		return nil, &Error{Message: "Failed to delete appointment"}
+		return &Error{Message: "Failed to delete appointment"}
 	}
 	_, exists := m.Appointments[id]
 	if !exists {

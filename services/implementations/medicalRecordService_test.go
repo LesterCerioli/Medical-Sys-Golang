@@ -93,11 +93,12 @@ func (m *MockMedicalRecordService) CreateMedicalRecord(patientID string, initial
 	if m.UnauthorizedAccess && accessingUserID != "authorized_user_for_"+patientID { // Simple auth check
 		return nil, &MedicalRecordError{Message: "User not authorized to create record", StatusCode: 403}
 	}
-	if _, patientExists := m.Patients[patientID]; !patientExists {
-		return nil, &MedicalRecordError{Message: fmt.Sprintf("Patient %s not found", patientID), StatusCode: 404}
-	}
+	// Moved this check up: patientID is a primary identifier for the record itself.
 	if patientID == "" || initialEntry.Description == "" || initialEntry.EntryType == "" {
 		return nil, &MedicalRecordError{Message: "Missing mandatory fields for record creation (patientID, entry description/type)", StatusCode: 400}
+	}
+	if _, patientExists := m.Patients[patientID]; !patientExists {
+		return nil, &MedicalRecordError{Message: fmt.Sprintf("Patient %s not found", patientID), StatusCode: 404}
 	}
 	// Check if record already exists for patient (assuming one primary record per patient for simplicity here)
 	for _, rec := range m.Records {
@@ -107,7 +108,9 @@ func (m *MockMedicalRecordService) CreateMedicalRecord(patientID string, initial
 	}
 
 	initialEntry.EntryID = m.generateEntryID()
-	initialEntry.Timestamp = time.Now()
+	if initialEntry.Timestamp.IsZero() { // Only set if not already provided by test
+		initialEntry.Timestamp = time.Now()
+	}
 
 	newRecord := MedicalRecord{
 		RecordID:   m.generateRecordID(),
@@ -159,7 +162,9 @@ func (m *MockMedicalRecordService) AddRecordEntry(recordID string, newEntry Reco
 
 
 	newEntry.EntryID = m.generateEntryID()
-	newEntry.Timestamp = time.Now()
+	if newEntry.Timestamp.IsZero() { // Only set if not already provided by test
+		newEntry.Timestamp = time.Now()
+	}
 	record.Entries = append(record.Entries, newEntry)
 	record.UpdatedAt = time.Now()
 	record.AccessingUser = accessingUserID // Update context

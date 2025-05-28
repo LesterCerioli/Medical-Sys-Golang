@@ -321,8 +321,11 @@ func TestLog_SimulateLogRotation_Success(t *testing.T) {
     if !strings.Contains(service.LogOutput.String(), "Log entry 6") {
         t.Errorf("Expected LogOutput to contain 'Log entry 6' after rotation, got: %s", service.LogOutput.String())
     }
-    if strings.Contains(service.LogOutput.String(), "Log entry 1") {
-        t.Errorf("Expected LogOutput to not contain 'Log entry 1' after rotation, got: %s", service.LogOutput.String())
+    // Log the content of LogOutput for debugging
+    t.Logf("LogOutput content after rotation and re-population: %s", service.LogOutput.String())
+    // Check for "Log entry 1" followed by " map[]" to distinguish from "Log entry 10"
+    if strings.Contains(service.LogOutput.String(), "Log entry 1 map[]") { 
+        t.Errorf("Expected LogOutput to not contain 'Log entry 1 map[]' after rotation, got: %s", service.LogOutput.String())
     }
 }
 

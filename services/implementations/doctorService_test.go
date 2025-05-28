@@ -356,7 +356,7 @@ func TestListDoctors_Success(t *testing.T) {
 
 	// List all active doctors (no filter)
 	allActive, _ := service.ListDoctors("", "", Availability{})
-	if len(allActive) != 2 { // DocA, DocB, DocC are active. Oops, my previous logic was wrong, DocA, DocB, DocC are active. DocD is inactive.
+	if len(allActive) != 3 { // DocA (Cardio, NY), DocB (Pedia, NY), DocC (CardioAlso, LA) are active. DocD is inactive.
 		// Correcting expectation: DocA (Cardio, NY), DocB (Pedia, NY), DocC (Cardio, LA) are active.
 		t.Errorf("Expected 3 active doctors, got %d", len(allActive))
 	}

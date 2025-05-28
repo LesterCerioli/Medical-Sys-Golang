@@ -315,14 +315,20 @@ func (m *MockStripeChargeService) RefundCharge(params StripeRefundParams) (*Simu
 
 // GetChargeDetails
 func (m *MockStripeChargeService) GetChargeDetails(chargeID string) (*SimulatedStripeCharge, error) {
-	if m.ShouldError { return nil, &StripeServiceError{Message: "Generic service error", StatusCode: 500} }
-	if m.SimulatedAPIError != nil { return nil, &StripeServiceError{Message: "Stripe API error", OriginalError: m.SimulatedAPIError, StatusCode: 500} }
+	if m.ShouldError { 
+        return nil, &StripeServiceError{Message: "Generic service error", StatusCode: 500} 
+    }
+	if m.SimulatedAPIError != nil {
+        // Check if the simulated error is a "not found" type, typically an invalid_request_error for "No such charge"
+		if m.SimulatedAPIError.Type == "invalid_request_error" && strings.Contains(m.SimulatedAPIError.Message, "No such charge") {
+			return nil, &StripeServiceError{Message: "Stripe API error: No such charge", OriginalError: m.SimulatedAPIError, StatusCode: 404}
+		}
+        // For other simulated API errors, return a generic error (or more specific based on error type if needed)
+		return nil, &StripeServiceError{Message: "Stripe API error", OriginalError: m.SimulatedAPIError, StatusCode: 500} 
+	}
 
 	charge, exists := m.Charges[chargeID]
 	if !exists {
-		if m.SimulatedAPIError != nil && m.SimulatedAPIError.Type == "invalid_request_error" { // Simulate specific not found
-             return nil, &StripeServiceError{Message: "Stripe API error: No such charge", OriginalError: m.SimulatedAPIError, StatusCode: 404}
-        }
 		return nil, &StripeServiceError{Message: "Charge not found", StatusCode: 404}
 	}
 	return charge, nil
@@ -387,7 +393,7 @@ func (m *MockStripeChargeService) HandleWebhookEvent(payload []byte, signatureHe
 
 // --- Positive Test Scenarios ---
 
-func TestCreateCharge_Success(t *testing.T) {
+func TestStripeCreateCharge_Success(t *testing.T) {
 	service := NewMockStripeChargeService()
 	params := StripeChargeParams{
 		Amount:        1000, // $10.00
@@ -640,7 +646,7 @@ func TestHandleWebhookEvent_ChargeFailedOrSignatureError(t *testing.T) {
 	failedEventDataJSON, _ := json.Marshal(failedEventData["object"])
 	failedPayload := []byte(fmt.Sprintf(`{"type": "charge.failed", "data": %s}`, string(failedEventDataJSON)))
 	
-	event, err := service.HandleWebhookEvent(failedPayload, "valid_signature_for_"+secret) // Valid signature
+	_, err := service.HandleWebhookEvent(failedPayload, "valid_signature_for_"+secret) // Valid signature
 	if err != nil { // The HandleWebhookEvent itself might not error, but the internal state should reflect failure
 		t.Fatalf("Error handling charge.failed webhook: %v", err)
 	}

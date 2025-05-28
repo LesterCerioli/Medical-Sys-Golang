@@ -1,4 +1,4 @@
-package wfs
+package implementations
 
 import (
 	"fmt"
@@ -160,7 +160,6 @@ func (m *MockDoctorWorkflowService) ProcessDecision(params WorkflowActionParams)
 
 	if m.ForceStateError { return nil, &WorkflowError{Message: "Cannot process decision in current state (forced error)", StatusCode: 400} }
 
-	previousState := wf.CurrentState
 	var nextState WorkflowState
 
 	switch params.Action {

@@ -17,8 +17,8 @@ type UserAddress struct {
 	ZipCode string
 }
 
-// User represents a simplified user model for testing.
-type User struct {
+// UserServiceTestUser represents a simplified user model for testing.
+type UserServiceTestUser struct {
 	ID                string
 	FirstName         string
 	LastName          string
@@ -54,8 +54,8 @@ type PasswordChangeParams struct {
 
 // MockUserService is a mock implementation of UserService.
 type MockUserService struct {
-	UsersByEmail       map[string]*User  // email -> User
-	UsersByID          map[string]*User  // id -> User
+	UsersByEmail       map[string]*UserServiceTestUser  // email -> UserServiceTestUser
+	UsersByID          map[string]*UserServiceTestUser  // id -> UserServiceTestUser
 	ShouldError        bool              // Generic error flag
 	ForceNotFoundError bool              // Flag for "not found" errors
 	ForceConflictError bool            // Flag for "conflict" (e.g., email exists)
@@ -80,8 +80,8 @@ func (e *UserServiceError) Unwrap() error { return e.OriginalError }
 
 func NewMockUserService() *MockUserService {
 	return &MockUserService{
-		UsersByEmail: make(map[string]*User),
-		UsersByID:    make(map[string]*User),
+		UsersByEmail: make(map[string]*UserServiceTestUser),
+		UsersByID:    make(map[string]*UserServiceTestUser),
 		NextUserID:   1,
 	}
 }
@@ -100,7 +100,7 @@ func checkPasswordHash(password, hash string) bool {
 	return err == nil
 }
 
-func (m *MockUserService) CreateUser(firstName, lastName, email, password string, dob time.Time) (*User, error) {
+func (m *MockUserService) CreateUser(firstName, lastName, email, password string, dob time.Time) (*UserServiceTestUser, error) {
 	if m.ShouldError { return nil, &UserServiceError{Message: "Generic service error", StatusCode: 500} }
 	if m.ForceConflictError { return nil, &UserServiceError{Message: "User with this email already exists (forced)", StatusCode: 409}}
 
@@ -124,7 +124,7 @@ func (m *MockUserService) CreateUser(firstName, lastName, email, password string
 	}
 
 	userID := m.generateUserID()
-	newUser := &User{
+	newUser := &UserServiceTestUser{
 		ID:              userID,
 		FirstName:       firstName,
 		LastName:        lastName,
@@ -141,7 +141,7 @@ func (m *MockUserService) CreateUser(firstName, lastName, email, password string
 	return newUser, nil
 }
 
-func (m *MockUserService) GetUserByID(userID string) (*User, error) {
+func (m *MockUserService) GetUserByID(userID string) (*UserServiceTestUser, error) {
 	if m.ShouldError { return nil, &UserServiceError{Message: "Generic service error", StatusCode: 500} }
 	if m.ForceNotFoundError { return nil, &UserServiceError{Message: fmt.Sprintf("User with ID %s not found (forced)", userID), StatusCode: 404}}
 
@@ -152,7 +152,7 @@ func (m *MockUserService) GetUserByID(userID string) (*User, error) {
 	return user, nil
 }
 
-func (m *MockUserService) GetUserByEmail(email string) (*User, error) {
+func (m *MockUserService) GetUserByEmail(email string) (*UserServiceTestUser, error) {
 	if m.ShouldError { return nil, &UserServiceError{Message: "Generic service error", StatusCode: 500} }
 	if m.ForceNotFoundError { return nil, &UserServiceError{Message: fmt.Sprintf("User with email %s not found (forced)", email), StatusCode: 404}}
 
@@ -163,7 +163,7 @@ func (m *MockUserService) GetUserByEmail(email string) (*User, error) {
 	return user, nil
 }
 
-func (m *MockUserService) UpdateUserProfile(userID string, params UserProfileUpdateParams) (*User, error) {
+func (m *MockUserService) UpdateUserProfile(userID string, params UserProfileUpdateParams) (*UserServiceTestUser, error) {
 	if m.ShouldError { return nil, &UserServiceError{Message: "Generic service error", StatusCode: 500} }
 
 	user, exists := m.UsersByID[userID]
