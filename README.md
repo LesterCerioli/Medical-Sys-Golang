@@ -53,6 +53,18 @@
 
 ---
 
+## Running Unit Tests
+
+To run the unit tests for this project, navigate to the root directory of the project in your terminal and execute the following command:
+
+```bash
+go test ./...
+```
+
+This command will discover and run all test files (ending with `_test.go`) in the current directory and its subdirectories. Ensure you have Go installed (version 1.24 or compatible) and all project dependencies are correctly fetched.
+
+---
+
 
 
 ## Accrss test
