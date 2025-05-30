@@ -170,3 +170,60 @@ func main() {
 	log.Println("Connected to:", version)
 }
 ´´go
+
+## Postgres Connection Configuration
+
+This section provides instructions for configuring DBeaver and Azure Data Studio to connect to the Postgres database, along with important notes on SSL and firewall/whitelisting.
+
+### DBeaver
+
+1.  **Open DBeaver** and click on the **New Database Connection** icon (or go to `Database > New Database Connection`).
+2.  Select **PostgreSQL** and click **Next**.
+3.  In the **Main** tab, fill in the connection details:
+    *   **Host**: Your Postgres host (e.g., `your-postgres-host.render.com`)
+    *   **Port**: `5432` (or your specific port)
+    *   **Database**: Your database name
+    *   **Username**: Your username
+    *   **Password**: Your password
+4.  Go to the **SSL** tab:
+    *   Check **Use SSL**.
+    *   Set **SSL Mode** to `require` or `verify-full` depending on your server's SSL configuration.
+    *   If using `verify-full`, you may need to provide the CA Certificate.
+5.  Click **Test Connection ...** to verify.
+6.  Click **Finish**.
+
+### Azure Data Studio
+
+1.  **Open Azure Data Studio**.
+2.  In the **SERVERS** sidebar, click on the **New Connection** icon.
+3.  In the **Connection** dialog:
+    *   **Connection type**: Select `PostgreSQL`.
+    *   **Server name**: Your Postgres host (e.g., `your-postgres-host.render.com`)
+    *   **Authentication type**: Select `Password`.
+    *   **User name**: Your username.
+    *   **Password**: Your password.
+    *   **Database name**: Your database name.
+    *   **SSL mode**: Select `Require` or `Verify-full` from the dropdown. This is crucial for secure connections.
+    *   **Port**: `5432` (or your specific port).
+4.  Click **Connect**.
+
+### Important Notes
+
+*   **SSL**: Always use SSL for connections to your Postgres database, especially over the internet. Most cloud providers (like Render, AWS RDS, Azure Database for PostgreSQL) enforce or strongly recommend SSL.
+    *   `require`: Encrypts data in transit, but doesn't verify the server's certificate.
+    *   `verify-ca` / `verify-full`: Encrypts data and verifies the server's certificate against a trusted CA. This is more secure. You might need to download the CA certificate from your database provider and configure your client to use it.
+*   **Firewall/Whitelisting**:
+    *   Ensure your IP address is whitelisted in your database provider's firewall settings. If you are connecting from a dynamic IP, you might need to update this frequently or use a VPN/proxy with a static IP.
+    *   For services like Render, you might need to add your local machine's IP address to the "Trusted IPs" list in your PostgreSQL instance settings.
+
+### Example Connection String (psql or programming languages)
+
+This is a general format. Your actual connection string might vary slightly based on the client library or tool.
+
+`postgresql://USERNAME:PASSWORD@HOST:PORT/DATABASE_NAME?sslmode=require`
+
+**Example for Render (Internal Connection String):**
+If your application and database are on the same Render account, you can often use the internal connection string for better performance and security.
+`postgresql://USERNAME:PASSWORD@INTERNAL_HOST:PORT/DATABASE_NAME`
+
+Replace `USERNAME`, `PASSWORD`, `HOST`, `INTERNAL_HOST`, `PORT`, and `DATABASE_NAME` with your actual credentials and connection details.
