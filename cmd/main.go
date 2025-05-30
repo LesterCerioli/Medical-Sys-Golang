@@ -22,6 +22,8 @@ func initializeRoutes(app *fiber.App, services *initializers.Services) {
 	appointmentController := controllers.NewAppointmentController(services.AppointmentService)
 	authController := controllers.NewAuthController(services.AuthTokenService)
 	doctorController := controllers.NewDoctorController(services.DoctorService)
+	// Initialize MedicalRecordController
+	medicalRecordController := controllers.NewMedicalRecordController(services.MedicalRecordService)
 
 	api := app.Group("/api/v1")
 
@@ -59,6 +61,10 @@ func initializeRoutes(app *fiber.App, services *initializers.Services) {
 	doctors.Get("/crm/:crm", doctorController.GetDoctorsByCRM)                   // GET /api/v1/doctors/crm/:crm
 	doctors.Get("/cpf/:cpf", doctorController.GetDoctorByCPF)                    // GET /api/v1/doctors/cpf/:cpf
 	doctors.Get("/specialty/:specialty", doctorController.GetDoctorsBySpecialty) // GET /api/v1/doctors/specialty/:specialty
+
+	// Medical Record routes
+	medicalRecords := api.Group("/medical-records")
+	medicalRecords.Post("/:id/consultations", medicalRecordController.AddConsultationEntry) // POST /api/v1/medical-records/:id/consultations
 
 	app.Get("/swagger/*", swagger.HandlerDefault) // /swagger/index.html
 	app.Get("/docs", func(c *fiber.Ctx) error {   // Redirect to Swagger UI

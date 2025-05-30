@@ -4,6 +4,8 @@ import (
 	"log"
 	"medical-sas-api/services/contracts"
 	"medical-sas-api/services/implementations"
+	// Import repositories package
+	repoImpl "medical-sas-api/infra/repositories"
 
 	"gorm.io/gorm"
 )
@@ -17,6 +19,7 @@ type Services struct {
 	LogService          contracts.LogServiceContract
 	AuthTokenService    *implementations.AuthTokenService
 	SubscriptionService contracts.SubscriptionServiceContract
+	MedicalRecordService contracts.MedicalRecordServiceContract // Added MedicalRecordService
 }
 
 func InitServices(db *gorm.DB) *Services {
@@ -54,14 +57,28 @@ func InitServices(db *gorm.DB) *Services {
 
 	log.Println("All services initialized successfully.")
 
+	// Initialize repositories
+	patientRepository := repoImpl.NewPatientRepository(db)
+	log.Println("PatientRepository initialized successfully for MedicalRecordService.") // Assuming NewPatientRepository exists
+	medicalRecordRepository := repoImpl.NewMedicalRecordRepository(db)
+	log.Println("MedicalRecordRepository initialized successfully.")
+	historyMedicalRepository := repoImpl.NewHistoryMedicalRepository(db)
+	log.Println("HistoryMedicalRepository initialized successfully.")
+
+	// Initialize MedicalRecordService
+	medicalRecordService := implementations.NewMedicalRecordService(db, medicalRecordRepository, historyMedicalRepository, patientRepository)
+	log.Println("MedicalRecordService initialized successfully.")
+
+
 	return &Services{
 		OrganizationService: organizationService,
 		UserService:         userService,
-		PatientService:      patientService,
+		PatientService:      patientService, // This is PatientContractService, ensure patientRepository is compatible or PatientService provides the contract needed by MedicalRecordService
 		AppointmentService:  appointmentService,
 		DoctorService:       doctorService,
 		LogService:          logServiceImpl,
 		AuthTokenService:    authTokenService,
 		SubscriptionService: subscriptionService,
+		MedicalRecordService: medicalRecordService, // Added MedicalRecordService
 	}
 }

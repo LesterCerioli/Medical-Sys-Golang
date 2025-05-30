@@ -13,4 +13,6 @@ type MedicalRecordServiceContract interface {
 	GetByCreatedAt(createdAt time.Time) ([]domain.MedicalRecordResponseDTO, error)
 	GetByUpdatedAt(updatedAt time.Time) ([]domain.MedicalRecordResponseDTO, error)
 	GetMedicalRecordList() ([]domain.MedicalRecordResponseDTO, error)
+	GetMedicalRecordByID(id uuid.UUID) (*domain.MedicalRecordResponseDTO, error)
+	AddConsultationToMedicalRecord(recordID uuid.UUID, request domain.AddHistoryRecordRequestDTO) (*domain.HistoryRecordDTO, error)
 }
