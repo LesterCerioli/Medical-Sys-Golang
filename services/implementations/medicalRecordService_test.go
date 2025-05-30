@@ -161,7 +161,9 @@ func setupServiceWithMocks() (serviceContracts.MedicalRecordServiceContract, *Mo
 	mockHistoryRepo := new(MockHistoryMedicalRepository)
 	mockPatientRepo := new(MockPatientRepository)
 
+	// service is of type serviceContracts.MedicalRecordServiceContract because NewMedicalRecordService returns the interface
 	service := implementations.NewMedicalRecordService(nil, mockMedicalRepo, mockHistoryRepo, mockPatientRepo)
+	// The return statement correctly returns 'service' which matches the function signature's first return type.
 	return service, mockMedicalRepo, mockHistoryRepo, mockPatientRepo
 }
 
