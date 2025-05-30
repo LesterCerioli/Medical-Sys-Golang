@@ -12,9 +12,10 @@ type GormPatientRepository struct {
 	db *gorm.DB
 }
 
-//func NewGormPatientRepository(db *gorm.DB) PatientRepository {
-//return &GormPatientRepository{db: db}
-//}
+// NewPatientRepository creates a new patient repository instance
+func NewPatientRepository(db *gorm.DB) *GormPatientRepository {
+	return &GormPatientRepository{db: db}
+}
 
 func (r *GormPatientRepository) Create(patient *entities.Patient) error {
 	return r.db.Create(patient).Error
@@ -28,11 +29,18 @@ func (r *GormPatientRepository) Delete(patientID uuid.UUID) error {
 	return r.db.Delete(&entities.Patient{}, "id = ?", patientID).Error
 }
 
+func (r *GormPatientRepository) GetByID(id uuid.UUID) (*entities.Patient, error) {
+	var patient entities.Patient
+	err := r.db.Where("id = ?", id).First(&patient).Error
+	return &patient, err
+}
+
 func (r *GormPatientRepository) GetByCPF(cpf string) (*entities.Patient, error) {
 	var patient entities.Patient
 	err := r.db.Where("cpf = ?", cpf).First(&patient).Error
 	return &patient, err
 }
+
 func (r *GormPatientRepository) GetBySSN(ssn string) (*entities.Patient, error) {
 	var patient entities.Patient
 	err := r.db.Where("ssn = ?", ssn).First(&patient).Error

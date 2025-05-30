@@ -279,38 +279,33 @@ func (s *MedicalRecordService) GetMedicalRecordList() ([]domain.MedicalRecordRes
 var _ contracts.MedicalRecordServiceContract = &MedicalRecordService{} // Verify interface implementation
 
 func (s *MedicalRecordService) Create(medicalRecord domain.MedicalRecordRequestDTO) (uuid.UUID, error) {
-	// TODO: Refactor to use s.medicalRecordRepo
-	// This method will be broken until refactored.
-	fmt.Println("Create needs refactoring to use repositories")
-	newRecordID := uuid.New()
-	// Create Medical Record Entity
-	recordEntity := &entities.MedicalRecord{
-		// Assuming MedicalRecord entity has these fields. Adjust as necessary.
-		ID:        newRecordID,
-		PatientID: medicalRecord.PatientID,
-		DoctorID:  medicalRecord.DoctorID,
-		Diagnosis: medicalRecord.Diagnosis,
-		Treatment: medicalRecord.Treatment,
-		Notes:     medicalRecord.Notes,
-		// CreatedAt and UpdatedAt are usually handled by GORM or DB
-	}
-	// err := s.medicalRecordRepo.Create(recordEntity) // This is the target
-	// For now, using old DB logic to avoid breaking too much, though this is not ideal
-	query := `
-       INSERT INTO medical_records
-       (id, patient_id, doctor_id, diagnosis, treatment, notes, created_at, updated_at)
-       VALUES ($1, $2, $3, $4, $5, $6, NOW(), NOW())
-   `
-	err := s.DB.Exec(query, newRecordID, medicalRecord.PatientID, medicalRecord.DoctorID,
-		medicalRecord.Diagnosis, medicalRecord.Treatment, medicalRecord.Notes).Error
+    newRecordID := uuid.New()
+    
+    recordEntity := &entities.MedicalRecord{
+        ID:        newRecordID,
+        PatientID: medicalRecord.PatientID,
+        DoctorID:  medicalRecord.DoctorID,
+        Diagnosis: medicalRecord.Diagnosis,
+        Treatment: medicalRecord.Treatment,
+        Notes:     medicalRecord.Notes,
+        CreatedAt: time.Now(),
+        UpdatedAt: time.Now(),
+    }
 
-	userID := medicalRecord.PatientID
-	if err != nil {
-		logErr := s.LogAction(userID, "CreateMedicalRecordFailed", err.Error())
-		if logErr != nil { return uuid.Nil, logErr }
-		return uuid.Nil, err
-	}
-	logErr := s.LogAction(userID, "CreateMedicalRecordSuccess", "Record created successfully.")
-	if logErr != nil { return uuid.Nil, logErr }
-	return newRecordID, nil
+    // Use the repository instead of raw SQL
+    err := s.medicalRecordRepo.Create(recordEntity)
+    if err != nil {
+        logErr := s.LogAction(medicalRecord.PatientID, "CreateMedicalRecordFailed", err.Error())
+        if logErr != nil {
+            return uuid.Nil, fmt.Errorf("failed to log error: %w", logErr)
+        }
+        return uuid.Nil, fmt.Errorf("failed to create medical record: %w", err)
+    }
+
+    logErr := s.LogAction(medicalRecord.PatientID, "CreateMedicalRecordSuccess", "Record created successfully")
+    if logErr != nil {
+        return uuid.Nil, fmt.Errorf("record created but failed to log success: %w", logErr)
+    }
+
+    return newRecordID, nil
 }

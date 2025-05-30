@@ -2,11 +2,9 @@ package initializers
 
 import (
 	"log"
+	"medical-sas-api/infra/repositories"
 	"medical-sas-api/services/contracts"
 	"medical-sas-api/services/implementations"
-	// Import repositories package
-	repoImpl "medical-sas-api/infra/repositories"
-
 	"gorm.io/gorm"
 )
 
@@ -19,7 +17,7 @@ type Services struct {
 	LogService          contracts.LogServiceContract
 	AuthTokenService    *implementations.AuthTokenService
 	SubscriptionService contracts.SubscriptionServiceContract
-	MedicalRecordService contracts.MedicalRecordServiceContract // Added MedicalRecordService
+	MedicalRecordService contracts.MedicalRecordServiceContract
 }
 
 func InitServices(db *gorm.DB) *Services {
@@ -29,56 +27,49 @@ func InitServices(db *gorm.DB) *Services {
 	}
 	log.Println("Initializing services...")
 
-	organizationService := implementations.NewOrganizationService(db)
-	log.Println("OrganizationService initialized successfully.")
+	// Initialize all repositories first
+	organizationRepo := repositories.NewOrganizationRepository(db)
+	userRepo := repositories.NewUserRepository(db)
+	patientRepo := repositories.NewPatientRepository(db)
+	appointmentRepo := repositories.NewAppointmentRepository(db)
+	doctorRepo := repositories.NewDoctorRepository(db)
+	logRepo := repositories.NewLogRepository(db) 
+	subscriptionRepo := repositories.NewSubscriptionRepository(db)
+	medicalRecordRepo := repositories.NewMedicalRecordRepository(db)
+	historyMedicalRepo := repositories.NewHistoryMedicalRepository(db)
 
-	userService := implementations.NewUserService(db)
-	log.Println("UserService initialized successfully.")
+	log.Println("All repositories initialized successfully")
 
-	patientService := implementations.NewPatientService(db)
-	log.Println("PatientService initialized successfully.")
-
-	appointmentService := implementations.NewAppointmentService(db)
-	log.Println("AppointmentService initialized successfully.")
-
-	doctorService := implementations.NewDoctorService(db)
-	log.Println("DoctorService initialized successfully.")
-
-	logServiceImpl := implementations.NewLogServiceImpl(db)
-	log.Println("LogService initialized successfully.")
-
-	subscriptionService := implementations.NewSubscriptionService(db)
-	log.Println("SubscriptionService initialized successfully.")
-
+	// Initialize services with their dependencies
+	organizationService := implementations.NewOrganizationService(organizationRepo, db)
+	userService := implementations.NewUserService(userRepo)
+	patientService := implementations.NewPatientService(patientRepo)
+	appointmentService := implementations.NewAppointmentService(appointmentRepo)
+	doctorService := implementations.NewDoctorService(doctorRepo)
+	logService := implementations.NewLogService(logRepo) 
+	subscriptionService := implementations.NewSubscriptionService(subscriptionRepo)
 	authTokenService, err := implementations.NewAuthTokenService(sqlDB)
 	if err != nil {
 		log.Fatalf("Failed to initialize AuthTokenService: %v", err)
 	}
+	medicalRecordService := implementations.NewMedicalRecordService(
+		db,
+		medicalRecordRepo,
+		historyMedicalRepo,
+		patientRepo,
+	)
 
-	log.Println("All services initialized successfully.")
-
-	// Initialize repositories
-	patientRepository := repoImpl.NewPatientRepository(db)
-	log.Println("PatientRepository initialized successfully for MedicalRecordService.") // Assuming NewPatientRepository exists
-	medicalRecordRepository := repoImpl.NewMedicalRecordRepository(db)
-	log.Println("MedicalRecordRepository initialized successfully.")
-	historyMedicalRepository := repoImpl.NewHistoryMedicalRepository(db)
-	log.Println("HistoryMedicalRepository initialized successfully.")
-
-	// Initialize MedicalRecordService
-	medicalRecordService := implementations.NewMedicalRecordService(db, medicalRecordRepository, historyMedicalRepository, patientRepository)
-	log.Println("MedicalRecordService initialized successfully.")
-
+	log.Println("All services initialized successfully")
 
 	return &Services{
 		OrganizationService: organizationService,
 		UserService:         userService,
-		PatientService:      patientService, // This is PatientContractService, ensure patientRepository is compatible or PatientService provides the contract needed by MedicalRecordService
+		PatientService:      patientService,
 		AppointmentService:  appointmentService,
 		DoctorService:       doctorService,
-		LogService:          logServiceImpl,
+		LogService:          logService, 
 		AuthTokenService:    authTokenService,
 		SubscriptionService: subscriptionService,
-		MedicalRecordService: medicalRecordService, // Added MedicalRecordService
+		MedicalRecordService: medicalRecordService,
 	}
 }

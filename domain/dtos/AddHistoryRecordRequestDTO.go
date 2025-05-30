@@ -1,6 +1,6 @@
 package domain
 
-import "github.com/google/uuid"
+
 
 // AddHistoryRecordRequestDTO represents the request body for adding a history record.
 type AddHistoryRecordRequestDTO struct {
