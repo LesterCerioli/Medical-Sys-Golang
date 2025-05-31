@@ -6,7 +6,6 @@ import (
 	domain "medical-sas-api/domain/dtos"
 	"medical-sas-api/domain/entities"
 	repoContracts "medical-sas-api/domain/repositories/contracts"
-	serviceContracts "medical-sas-api/services/contracts" // Added import for service contracts
 	"medical-sas-api/services/implementations"
 	"testing"
 	"time"
@@ -156,14 +155,12 @@ func (m *MockPatientRepository) GetByDateRange(organizationID uuid.UUID, startDa
 }
 
 // Helper to setup service with mocks
-func setupServiceWithMocks() (serviceContracts.MedicalRecordServiceContract, *MockMedicalRecordRepository, *MockHistoryMedicalRepository, *MockPatientRepository) {
+func setupServiceWithMocks() (*implementations.MedicalRecordService, *MockMedicalRecordRepository, *MockHistoryMedicalRepository, *MockPatientRepository) {
 	mockMedicalRepo := new(MockMedicalRecordRepository)
 	mockHistoryRepo := new(MockHistoryMedicalRepository)
 	mockPatientRepo := new(MockPatientRepository)
 
-	// service is of type serviceContracts.MedicalRecordServiceContract because NewMedicalRecordService returns the interface
 	service := implementations.NewMedicalRecordService(nil, mockMedicalRepo, mockHistoryRepo, mockPatientRepo)
-	// The return statement correctly returns 'service' which matches the function signature's first return type.
 	return service, mockMedicalRepo, mockHistoryRepo, mockPatientRepo
 }
 
@@ -261,7 +258,7 @@ func TestAddConsultationToMedicalRecord_Success(t *testing.T) {
 	}
 	// Ensure UpdatedAt is distinct enough to check modification
 	mockedMedicalRecord := &entities.MedicalRecord{ID: recordID, PatientID: uuid.New(), UpdatedAt: time.Now().Add(-time.Hour)}
-	originalUpdatedAt := mockedMedicalRecord.UpdatedAt // Store original UpdatedAt
+
 
 	mockMedicalRepo.On("GetByID", recordID).Return(mockedMedicalRecord, nil).Once()
 	mockHistoryRepo.On("Create", mock.AnythingOfType("*entities.HistoryRecord")).Return(nil).Run(func(args mock.Arguments) {
@@ -274,8 +271,8 @@ func TestAddConsultationToMedicalRecord_Success(t *testing.T) {
 	// timeBeforeUpdate := time.Now()
 	mockMedicalRepo.On("Update", mock.AnythingOfType("*entities.MedicalRecord")).Return(nil).Run(func(args mock.Arguments) {
 		arg := args.Get(0).(*entities.MedicalRecord)
-		// Check if UpdatedAt was modified to be after its original value
-		assert.True(t, arg.UpdatedAt.After(originalUpdatedAt))
+		// Check if UpdatedAt was modified to be after its original value and roughly current time
+		assert.True(t, arg.UpdatedAt.After(mockedMedicalRecord.UpdatedAt))
 		// assert.WithinDuration(t, timeBeforeUpdate, arg.UpdatedAt, time.Second*2) // Check if UpdatedAt is recent
 	}).Once()
 

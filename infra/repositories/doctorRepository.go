@@ -9,8 +9,6 @@ import (
 	"gorm.io/gorm"
 )
 
-//var _ contracts.DoctorRepositoryContract = &DoctorRepository{}
-
 type DoctorRepository struct {
 	DB *gorm.DB
 }

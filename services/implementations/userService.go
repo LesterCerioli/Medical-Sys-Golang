@@ -9,18 +9,16 @@ import (
 	"gorm.io/gorm"
 )
 
-type userServiceImpl struct {
+var _ contracts.UserServiceContract = (*UserService)(nil)
+
+type UserService struct {
 	DB *gorm.DB
 }
 
-var _ contracts.UserServiceContract = &userServiceImpl{}
-
 func NewUserService(db *gorm.DB) contracts.UserServiceContract {
-	return &userServiceImpl{
-		DB: db,
-	}
+	return &UserService{DB: db}
 }
-func (s *userServiceImpl) Create(user contracts.UserDTO) (uuid.UUID, error) {
+func (s *UserService) Create(user contracts.UserDTO) (uuid.UUID, error) {
 	if user.Name == "" || user.Email == "" || user.Role == "" {
 		return uuid.Nil, errors.New("missing required fields: name, email, or role")
 	}
@@ -39,7 +37,7 @@ func (s *userServiceImpl) Create(user contracts.UserDTO) (uuid.UUID, error) {
 	}
 	return user.ID, nil
 }
-func (s *userServiceImpl) GetByEmail(email string) ([]contracts.UserDTO, error) {
+func (s *UserService) GetByEmail(email string) ([]contracts.UserDTO, error) {
 	var users []contracts.UserDTO
 	err := s.DB.Where("email = ?", email).Find(&users).Error
 	if err != nil {
@@ -47,7 +45,7 @@ func (s *userServiceImpl) GetByEmail(email string) ([]contracts.UserDTO, error) 
 	}
 	return users, nil
 }
-func (s *userServiceImpl) GetByName(name string) ([]contracts.UserDTO, error) {
+func (s *UserService) GetByName(name string) ([]contracts.UserDTO, error) {
 	var users []contracts.UserDTO
 	err := s.DB.Where("name = ?", name).Find(&users).Error
 	if err != nil {
@@ -55,7 +53,7 @@ func (s *userServiceImpl) GetByName(name string) ([]contracts.UserDTO, error) {
 	}
 	return users, nil
 }
-func (s *userServiceImpl) GetByRole(role string) ([]contracts.UserDTO, error) {
+func (s *UserService) GetByRole(role string) ([]contracts.UserDTO, error) {
 	var users []contracts.UserDTO
 	err := s.DB.Where("role = ?", role).Find(&users).Error
 	if err != nil {
@@ -63,7 +61,7 @@ func (s *userServiceImpl) GetByRole(role string) ([]contracts.UserDTO, error) {
 	}
 	return users, nil
 }
-func (s *userServiceImpl) GetByCreatedAt(createdAt time.Time) ([]contracts.UserDTO, error) {
+func (s *UserService) GetByCreatedAt(createdAt time.Time) ([]contracts.UserDTO, error) {
 	var users []contracts.UserDTO
 	err := s.DB.Where("DATE(created_at) = ?", createdAt.Format("2006-01-02")).Find(&users).Error
 	if err != nil {
@@ -71,7 +69,7 @@ func (s *userServiceImpl) GetByCreatedAt(createdAt time.Time) ([]contracts.UserD
 	}
 	return users, nil
 }
-func (s *userServiceImpl) GetByUpdatedAt(updatedAt time.Time) ([]contracts.UserDTO, error) {
+func (s *UserService) GetByUpdatedAt(updatedAt time.Time) ([]contracts.UserDTO, error) {
 	var users []contracts.UserDTO
 	err := s.DB.Where("DATE(updated_at) = ?", updatedAt.Format("2006-01-02")).Find(&users).Error
 	if err != nil {

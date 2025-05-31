@@ -1,5 +1,7 @@
 package domain
 
+
+
 // AddHistoryRecordRequestDTO represents the request body for adding a history record.
 type AddHistoryRecordRequestDTO struct {
 	Action  string `json:"action" validate:"required"`

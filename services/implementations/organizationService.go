@@ -9,16 +9,17 @@ import (
 	"gorm.io/gorm"
 )
 
-type OrganizationServiceImpl struct {
+var _ contracts.OrganizationServiceContract = (*OrganizationService)(nil)
+
+type OrganizationService struct {
 	DB *gorm.DB
 }
 
-var _ contracts.OrganizationServiceContract = &OrganizationServiceImpl{}
-
 func NewOrganizationService(db *gorm.DB) contracts.OrganizationServiceContract {
-	return &OrganizationServiceImpl{DB: db}
+	return &OrganizationService{DB: db}
 }
-func (s *OrganizationServiceImpl) Create(dto contracts.OrganizationDTO) (uuid.UUID, error) {
+
+func (s *OrganizationService) Create(dto contracts.OrganizationDTO) (uuid.UUID, error) {
 	organization := entities.Organization{
 		ID:        uuid.New(),
 		Name:      dto.Name,
@@ -34,7 +35,8 @@ func (s *OrganizationServiceImpl) Create(dto contracts.OrganizationDTO) (uuid.UU
 
 	return organization.ID, nil
 }
-func (s *OrganizationServiceImpl) GetAll() ([]contracts.OrganizationDTO, error) {
+
+func (s *OrganizationService) GetAll() ([]contracts.OrganizationDTO, error) {
 	var organizations []entities.Organization
 	if err := s.DB.Find(&organizations).Error; err != nil {
 		return nil, err
@@ -50,7 +52,8 @@ func (s *OrganizationServiceImpl) GetAll() ([]contracts.OrganizationDTO, error) 
 	}
 	return dtos, nil
 }
-func (s *OrganizationServiceImpl) GetByName(name string) ([]contracts.OrganizationDTO, error) {
+
+func (s *OrganizationService) GetByName(name string) ([]contracts.OrganizationDTO, error) {
 	var organizations []entities.Organization
 	if err := s.DB.Where("name = ?", name).Find(&organizations).Error; err != nil {
 		return nil, err
@@ -66,7 +69,8 @@ func (s *OrganizationServiceImpl) GetByName(name string) ([]contracts.Organizati
 	}
 	return dtos, nil
 }
-func (s *OrganizationServiceImpl) GetBySubscription(subscriptionID uuid.UUID) ([]contracts.OrganizationDTO, error) {
+
+func (s *OrganizationService) GetBySubscription(subscriptionID uuid.UUID) ([]contracts.OrganizationDTO, error) {
 	var organizations []entities.Organization
 	if err := s.DB.Joins("JOIN subscriptions ON subscriptions.organization_id = organizations.id").
 		Where("subscriptions.id = ?", subscriptionID).Find(&organizations).Error; err != nil {
@@ -83,7 +87,8 @@ func (s *OrganizationServiceImpl) GetBySubscription(subscriptionID uuid.UUID) ([
 	}
 	return dtos, nil
 }
-func (s *OrganizationServiceImpl) Update(dto contracts.OrganizationDTO) error {
+
+func (s *OrganizationService) Update(dto contracts.OrganizationDTO) error {
 	organization := entities.Organization{
 		ID:        dto.ID,
 		Name:      dto.Name,
@@ -92,10 +97,12 @@ func (s *OrganizationServiceImpl) Update(dto contracts.OrganizationDTO) error {
 	}
 	return s.DB.Save(&organization).Error
 }
-func (s *OrganizationServiceImpl) Delete(id uuid.UUID) error {
+
+func (s *OrganizationService) Delete(id uuid.UUID) error {
 	return s.DB.Delete(&entities.Organization{}, id).Error
 }
-func (s *OrganizationServiceImpl) GetByCNPJ(cnpj string) ([]contracts.OrganizationDTO, error) {
+
+func (s *OrganizationService) GetByCNPJ(cnpj string) ([]contracts.OrganizationDTO, error) {
 	var organizations []entities.Organization
 	if err := s.DB.Where("cnpj = ?", cnpj).Find(&organizations).Error; err != nil {
 		return nil, err
@@ -111,7 +118,8 @@ func (s *OrganizationServiceImpl) GetByCNPJ(cnpj string) ([]contracts.Organizati
 	}
 	return dtos, nil
 }
-func (s *OrganizationServiceImpl) GetByEIN(ein string) ([]contracts.OrganizationDTO, error) {
+
+func (s *OrganizationService) GetByEIN(ein string) ([]contracts.OrganizationDTO, error) {
 	var organizations []entities.Organization
 	if err := s.DB.Where("ein = ?", ein).Find(&organizations).Error; err != nil {
 		return nil, err
