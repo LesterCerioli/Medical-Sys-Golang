@@ -63,7 +63,7 @@ func (sc *StripeController) CreateCharge(c *fiber.Ctx) error {
 		return c.Status(http.StatusBadRequest).JSON(fiber.Map{"error": "Source (payment method) is required"})
 	}
 
-	charge, err := sc.stripeService.CreateCharge(req.Amount, req.Currency, req.Source, req.Description)
+	charge, err := sc.stripeService.CreateCharge(c.Context(), req.Amount, req.Currency, req.Source, req.Description)
 	if err != nil {
 		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to create charge: " + err.Error()})
 	}
@@ -79,7 +79,7 @@ func (sc *StripeController) RetrieveCharge(c *fiber.Ctx) error {
 		return c.Status(http.StatusBadRequest).JSON(fiber.Map{"error": "Charge ID is required"})
 	}
 
-	charge, err := sc.stripeService.RetrieveCharge(chargeID)
+	charge, err := sc.stripeService.RetrieveCharge(c.Context(), chargeID)
 	if err != nil {
 		// Consider more specific error handling based on Stripe errors
 		// e.g., if strings.Contains(err.Error(), "No such charge") { return c.Status(http.StatusNotFound).JSON(...) }
@@ -106,7 +106,7 @@ func (sc *StripeController) UpdateCharge(c *fiber.Ctx) error {
 		return c.Status(http.StatusBadRequest).JSON(fiber.Map{"error": "Update data cannot be empty"})
 	}
 
-	charge, err := sc.stripeService.UpdateCharge(chargeID, updateData)
+	charge, err := sc.stripeService.UpdateCharge(c.Context(), chargeID, updateData)
 	if err != nil {
 		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to update charge: " + err.Error()})
 	}
@@ -133,7 +133,7 @@ func (sc *StripeController) ListAllCharges(c *fiber.Ctx) error {
 		params["ending_before"] = endingBefore
 	}
 
-	charges, err := sc.stripeService.ListAllCharges(params)
+	charges, err := sc.stripeService.ListAllCharges(c.Context(), params)
 	if err != nil {
 		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to list charges: " + err.Error()})
 	}
@@ -174,7 +174,7 @@ func (sc *StripeController) CaptureCharge(c *fiber.Ctx) error {
 		captureParams["application_fee_amount"] = *req.ApplicationFeeAmount
 	}
 
-	charge, err := sc.stripeService.CaptureCharge(chargeID, captureParams)
+	charge, err := sc.stripeService.CaptureCharge(c.Context(), chargeID, captureParams)
 	if err != nil {
 		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to capture charge: " + err.Error()})
 	}
@@ -202,7 +202,7 @@ func (sc *StripeController) SearchCharges(c *fiber.Ctx) error {
 		paginationParams["page"] = page
 	}
 
-	results, err := sc.stripeService.SearchCharges(searchQuery, paginationParams)
+	results, err := sc.stripeService.SearchCharges(c.Context(), searchQuery, paginationParams)
 	if err != nil {
 		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to search charges: " + err.Error()})
 	}

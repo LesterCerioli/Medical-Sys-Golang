@@ -2,6 +2,7 @@ package initializers
 
 import (
 	"log"
+	infra_repositories "medical-sas-api/infra/repositories" // Added ChargeRepository import
 	"medical-sas-api/services/contracts"
 	"medical-sas-api/services/implementations"
 
@@ -45,9 +46,13 @@ func InitServices(db *gorm.DB) *Services {
 	logServiceImpl := implementations.NewLogServiceImpl(db)
 	log.Println("LogService initialized successfully.")
 
-	// Initialize StripeService
-	stripeService := implementations.NewStripeService(logServiceImpl)
-	log.Println("StripeService initialized successfully.")
+	// Initialize ChargeRepository
+	chargeRepository := infra_repositories.NewGormChargeRepository(db)
+	log.Println("ChargeRepository initialized successfully.")
+
+	// Initialize StripeChargeService
+	stripeService := implementations.NewStripeChargeService(logServiceImpl, chargeRepository)
+	log.Println("StripeChargeService initialized successfully.")
 
 	subscriptionService := implementations.NewSubscriptionService(db)
 	log.Println("SubscriptionService initialized successfully.")
