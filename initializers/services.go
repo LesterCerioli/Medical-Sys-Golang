@@ -17,6 +17,7 @@ type Services struct {
 	LogService          contracts.LogServiceContract
 	AuthTokenService    *implementations.AuthTokenService
 	SubscriptionService contracts.SubscriptionServiceContract
+	StripeService       contracts.StripeServiceContract // Added StripeService
 }
 
 func InitServices(db *gorm.DB) *Services {
@@ -44,6 +45,10 @@ func InitServices(db *gorm.DB) *Services {
 	logServiceImpl := implementations.NewLogServiceImpl(db)
 	log.Println("LogService initialized successfully.")
 
+	// Initialize StripeService
+	stripeService := implementations.NewStripeService(logServiceImpl)
+	log.Println("StripeService initialized successfully.")
+
 	subscriptionService := implementations.NewSubscriptionService(db)
 	log.Println("SubscriptionService initialized successfully.")
 
@@ -63,5 +68,6 @@ func InitServices(db *gorm.DB) *Services {
 		LogService:          logServiceImpl,
 		AuthTokenService:    authTokenService,
 		SubscriptionService: subscriptionService,
+		StripeService:       stripeService, // Added StripeService
 	}
 }

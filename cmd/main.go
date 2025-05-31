@@ -60,6 +60,16 @@ func initializeRoutes(app *fiber.App, services *initializers.Services) {
 	doctors.Get("/cpf/:cpf", doctorController.GetDoctorByCPF)                    // GET /api/v1/doctors/cpf/:cpf
 	doctors.Get("/specialty/:specialty", doctorController.GetDoctorsBySpecialty) // GET /api/v1/doctors/specialty/:specialty
 
+	// Stripe Routes
+	stripeController := controllers.NewStripeController(services.StripeService)
+	chargesRoutes := api.Group("/charges") // /api/v1/charges
+	chargesRoutes.Post("/", stripeController.CreateCharge)
+	chargesRoutes.Get("/:id", stripeController.RetrieveCharge)
+	chargesRoutes.Post("/:id", stripeController.UpdateCharge) // Matches controller; specific update path not used
+	chargesRoutes.Get("/", stripeController.ListAllCharges)
+	chargesRoutes.Post("/:id/capture", stripeController.CaptureCharge)
+	chargesRoutes.Get("/search", stripeController.SearchCharges)
+
 	app.Get("/swagger/*", swagger.HandlerDefault) // /swagger/index.html
 	app.Get("/docs", func(c *fiber.Ctx) error {   // Redirect to Swagger UI
 		return c.Redirect("/swagger/index.html")
