@@ -55,6 +55,252 @@
                 }
             }
         },
+        "/charges": {
+            "post": {
+                "description": "Creates a new charge. This corresponds to the Stripe Create Charge API.",
+                "consumes": ["application/json"],
+                "produces": ["application/json"],
+                "tags": ["Stripe Charges"],
+                "summary": "Create a Stripe Charge",
+                "parameters": [
+                    {
+                        "description": "Charge creation request",
+                        "name": "chargeRequest",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/controllers.CreateChargeRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Successfully created charge object.",
+                        "schema": {
+                            "$ref": "#/definitions/StripeChargeResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request payload or parameters.",
+                        "schema": { "$ref": "#/definitions/ErrorResponse" }
+                    },
+                    "500": {
+                        "description": "Internal server error or error from Stripe.",
+                        "schema": { "$ref": "#/definitions/ErrorResponse" }
+                    }
+                }
+            },
+            "get": {
+                "description": "Returns a list of charges you’ve previously created. The charges are returned in sorted order, with the most recent charges appearing first. This corresponds to the Stripe List All Charges API.",
+                "produces": ["application/json"],
+                "tags": ["Stripe Charges"],
+                "summary": "List All Stripe Charges",
+                "parameters": [
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+                        "type": "integer"
+                    },
+                    {
+                        "name": "starting_after",
+                        "in": "query",
+                        "description": "A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of objects.",
+                        "type": "string"
+                    },
+                    {
+                        "name": "ending_before",
+                        "in": "query",
+                        "description": "A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of objects.",
+                        "type": "string"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A list of charge objects.",
+                        "schema": {
+                            "$ref": "#/definitions/StripeListChargesResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error or error from Stripe.",
+                        "schema": { "$ref": "#/definitions/ErrorResponse" }
+                    }
+                }
+            }
+        },
+        "/charges/{id}": {
+            "get": {
+                "description": "Retrieves the details of a charge that has previously been created. Supply the unique charge ID that was returned from your previous request, and Stripe will return the corresponding charge information. This corresponds to the Stripe Retrieve Charge API.",
+                "produces": ["application/json"],
+                "tags": ["Stripe Charges"],
+                "summary": "Retrieve a Stripe Charge",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The ID of the charge to retrieve.",
+                        "type": "string"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successfully retrieved charge object.",
+                        "schema": {
+                            "$ref": "#/definitions/StripeChargeResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Charge not found.",
+                        "schema": { "$ref": "#/definitions/ErrorResponse" }
+                    },
+                    "500": {
+                        "description": "Internal server error or error from Stripe.",
+                        "schema": { "$ref": "#/definitions/ErrorResponse" }
+                    }
+                }
+            },
+            "post": {
+                "description": "Updates the specified charge by setting the values of the parameters passed. Any parameters not provided will be left unchanged. This request accepts only the `description`, `metadata`, `fraud_details`, and `shipping` arguments. This corresponds to the Stripe Update Charge API.",
+                "consumes": ["application/json"],
+                "produces": ["application/json"],
+                "tags": ["Stripe Charges"],
+                "summary": "Update a Stripe Charge",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The ID of the charge to update.",
+                        "type": "string"
+                    },
+                    {
+                        "description": "Data to update the charge with. Only description, metadata, fraud_details, and shipping can be updated.",
+                        "name": "updateData",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {"type": "string"},
+                            "example": {"description": "New charge description"}
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successfully updated charge object.",
+                        "schema": {
+                            "$ref": "#/definitions/StripeChargeResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request payload or parameters.",
+                        "schema": { "$ref": "#/definitions/ErrorResponse" }
+                    },
+                    "404": {
+                        "description": "Charge not found.",
+                        "schema": { "$ref": "#/definitions/ErrorResponse" }
+                    },
+                    "500": {
+                        "description": "Internal server error or error from Stripe.",
+                        "schema": { "$ref": "#/definitions/ErrorResponse" }
+                    }
+                }
+            }
+        },
+        "/charges/{id}/capture": {
+            "post": {
+                "description": "Capture the payment of an existing, uncaptured charge. This is the second half of the two-step payment flow, where first you created a charge with the `capture` parameter set to `false`. Uncaptured payments expire exactly seven days after they are created. This corresponds to the Stripe Capture Charge API.",
+                "consumes": ["application/json"],
+                "produces": ["application/json"],
+                "tags": ["Stripe Charges"],
+                "summary": "Capture a Stripe Charge",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The ID of the charge to capture.",
+                        "type": "string"
+                    },
+                    {
+                        "description": "Optional parameters for capturing the charge.",
+                        "name": "captureRequest",
+                        "in": "body",
+                        "required": false,
+                        "schema": {
+                            "$ref": "#/definitions/controllers.CaptureChargeRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successfully captured charge object.",
+                        "schema": {
+                            "$ref": "#/definitions/StripeChargeResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request or charge cannot be captured (e.g., already captured, invalid state).",
+                        "schema": { "$ref": "#/definitions/ErrorResponse" }
+                    },
+                    "404": {
+                        "description": "Charge not found.",
+                        "schema": { "$ref": "#/definitions/ErrorResponse" }
+                    },
+                    "500": {
+                        "description": "Internal server error or error from Stripe.",
+                        "schema": { "$ref": "#/definitions/ErrorResponse" }
+                    }
+                }
+            }
+        },
+        "/charges/search": {
+            "get": {
+                "description": "Returns a list of charges matching your search criteria. The charges are returned in sorted order, with the most recent charges appearing first. This corresponds to the Stripe Search Charges API. Requires a `query` parameter. Refer to Stripe documentation for search query syntax.",
+                "produces": ["application/json"],
+                "tags": ["Stripe Charges"],
+                "summary": "Search Stripe Charges",
+                "parameters": [
+                    {
+                        "name": "query",
+                        "in": "query",
+                        "required": true,
+                        "description": "The search query string. See Stripe documentation for syntax (e.g., `amount>999 AND currency:usd`). Needs to be URL-encoded.",
+                        "type": "string"
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.",
+                        "type": "integer"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "A cursor for pagination across multiple pages of results. Don’t use with `starting_after` or `ending_before`.",
+                        "type": "string"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A list of charge objects matching the search query.",
+                        "schema": {
+                            "$ref": "#/definitions/StripeSearchChargesResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid search query or parameters.",
+                        "schema": { "$ref": "#/definitions/ErrorResponse" }
+                    },
+                    "500": {
+                        "description": "Internal server error or error from Stripe.",
+                        "schema": { "$ref": "#/definitions/ErrorResponse" }
+                    }
+                }
+            }
+        },
         "/patients/{cpf}": {
             "get": {
                 "description": "Retrieves the details of a patient using their CPF",
@@ -290,6 +536,108 @@
                     "type": "string"
                 },
                 "expires": {
+                    "type": "string"
+                }
+            }
+        },
+        "controllers.CreateChargeRequest": {
+            "type": "object",
+            "properties": {
+                "amount": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "Amount intended to be collected by this payment. A positive integer representing how much to charge in the smallest currency unit (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency)."
+                },
+                "currency": {
+                    "type": "string",
+                    "description": "Three-letter ISO currency code, in lowercase. Must be a supported currency."
+                },
+                "source": {
+                    "type": "string",
+                    "description": "The ID of a Card PaymentMethod (or other PaymentMethod type) to charge. Alternatively, you can use a token, like the ones returned by Stripe.js."
+                },
+                "description": {
+                    "type": "string",
+                    "description": "An arbitrary string which you can attach to a Charge object. It is displayed when in the web interface alongside the charge. Note that if you use Stripe to send automatic email receipts to your customers, your receipt emails will include the description of the charge(s) that they are describing."
+                }
+            },
+            "required": ["amount", "currency", "source"]
+        },
+        "controllers.CaptureChargeRequest": {
+            "type": "object",
+            "properties": {
+                "amount": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "The amount to capture, which must be less than or equal to the original amount. Any additional amount will be automatically refunded. Defaults to the full original amount."
+                },
+                "application_fee_amount": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "An application fee to add on to this charge. Can only be used with Stripe Connect."
+                }
+            }
+        },
+        "StripeChargeResponse": {
+            "type": "object",
+            "description": "Represents a Stripe charge object. Structure may vary based on the specific charge details. Refer to official Stripe API documentation for all possible fields.",
+            "additionalProperties": true
+        },
+        "StripeListChargesResponse": {
+            "type": "object",
+            "properties": {
+                "object": {
+                    "type": "string",
+                    "example": "list"
+                },
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/StripeChargeResponse"
+                    }
+                },
+                "has_more": {
+                    "type": "boolean"
+                },
+                "url": {
+                    "type": "string"
+                }
+            },
+            "description": "Represents a list of Stripe charges. Structure may vary. Refer to official Stripe API documentation."
+        },
+        "StripeSearchChargesResponse": {
+            "type": "object",
+            "properties": {
+                "object": {
+                    "type": "string",
+                    "example": "search_result"
+                },
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/StripeChargeResponse"
+                    }
+                },
+                "has_more": {
+                    "type": "boolean"
+                },
+                "next_page": {
+                    "type": "string",
+                    "nullable": true
+                },
+                "total_count": {
+                    "type": "integer"
+                },
+                "url": {
+                    "type": "string"
+                }
+            },
+            "description": "Represents the result of a search for Stripe charges. Structure may vary. Refer to official Stripe API documentation."
+        },
+        "ErrorResponse": {
+            "type": "object",
+            "properties": {
+                "error": {
                     "type": "string"
                 }
             }
