@@ -2,7 +2,7 @@ package initializers
 
 import (
 	"log"
-	infra_repositories "medical-sas-api/infra/repositories" // Added ChargeRepository import
+	infra_repositories "medical-sas-api/infra/repositories"
 	"medical-sas-api/services/contracts"
 	"medical-sas-api/services/implementations"
 
@@ -17,8 +17,8 @@ type Services struct {
 	DoctorService       contracts.DoctorServiceContract
 	LogService          contracts.LogServiceContract
 	AuthTokenService    *implementations.AuthTokenService
-	SubscriptionService contracts.SubscriptionServiceContract
-	StripeService       contracts.StripeServiceContract // Added StripeService
+	SubscriptionService contracts.SubscriptionServiceContract // "Subscription" singular
+	StripeChargeService contracts.StripeChargeServiceContract //
 }
 
 func InitServices(db *gorm.DB) *Services {
@@ -46,12 +46,11 @@ func InitServices(db *gorm.DB) *Services {
 	logServiceImpl := implementations.NewLogServiceImpl(db)
 	log.Println("LogService initialized successfully.")
 
-	// Initialize ChargeRepository
 	chargeRepository := infra_repositories.NewGormChargeRepository(db)
-	log.Println("ChargeRepository initialized successfully.")
+	chargeService := implementations.NewChargeService(chargeRepository)
+	log.Println("ChargeService initialized successfully.")
 
-	// Initialize StripeChargeService
-	stripeService := implementations.NewStripeChargeService(logServiceImpl, chargeRepository)
+	stripeChargeService := implementations.NewStripeChargeService(chargeService)
 	log.Println("StripeChargeService initialized successfully.")
 
 	subscriptionService := implementations.NewSubscriptionService(db)
@@ -73,6 +72,6 @@ func InitServices(db *gorm.DB) *Services {
 		LogService:          logServiceImpl,
 		AuthTokenService:    authTokenService,
 		SubscriptionService: subscriptionService,
-		StripeService:       stripeService, // Added StripeService
+		StripeChargeService: stripeChargeService,
 	}
 }

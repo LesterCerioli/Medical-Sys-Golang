@@ -13,6 +13,8 @@ const (
 	Pending   ChargeStatus = "PENDING"
 	Succeeded ChargeStatus = "SUCCEEDED"
 	Failed    ChargeStatus = "FAILED"
+	Refunded  ChargeStatus = "REFUNDED"
+	Unknown   ChargeStatus = "UNKNOWN"
 )
 
 type Charge struct {
@@ -26,6 +28,7 @@ type Charge struct {
 	Customer       *Customer    `json:"customer"`
 	PaymentMethod  string       `json:"payment_method"`
 	Status         ChargeStatus `json:"status"`
+	StripeChargeID string       `json:"stripe_charge_id"`
 	CreatedAt      time.Time    `json:"created_at"`
 	UpdatedAt      time.Time    `json:"updated_at"`
 }
@@ -38,4 +41,18 @@ func (c *Charge) MarkAsSucceeded() {
 func (c *Charge) MarkAsFailed() {
 	c.Status = Failed
 	c.UpdatedAt = time.Now()
+}
+func MapStripeStatus(stripeStatus string) ChargeStatus {
+	switch stripeStatus {
+	case "succeeded":
+		return Succeeded
+	case "pending":
+		return Pending
+	case "failed":
+		return Failed
+	case "refunded":
+		return Refunded
+	default:
+		return Unknown
+	}
 }
