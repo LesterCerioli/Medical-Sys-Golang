@@ -17,6 +17,8 @@ type Services struct {
 	LogService          contracts.LogServiceContract
 	AuthTokenService    *implementations.AuthTokenService
 	SubscriptionService contracts.SubscriptionServiceContract
+	ChargeService       contracts.ChargeServiceContract
+	CustomerService     contracts.CustomerServiceContract
 }
 
 func InitServices(db *gorm.DB) *Services {

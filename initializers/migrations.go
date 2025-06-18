@@ -16,11 +16,14 @@ func RunMigrations(db *gorm.DB) {
 		log.Fatalf("Error enabling uuid-ossp extension: %v", err)
 	}
 
+	// Check if the constraint exists
 	var count int
-	db.Raw(`
+	if err := db.Raw(`
 		SELECT COUNT(*) FROM information_schema.constraint_column_usage 
 		WHERE constraint_name = 'users_email_key'
-	`).Scan(&count)
+	`).Scan(&count).Error; err != nil {
+		log.Printf("Error checking for constraint 'users_email_key': %v", err)
+	}
 
 	if count > 0 {
 		log.Println("Constraint 'users_email_key' found. Removing...")
@@ -32,12 +35,19 @@ func RunMigrations(db *gorm.DB) {
 	} else {
 		log.Println("Constraint 'users_email_key' not found. Skipping removal.")
 	}
-
 	err := db.AutoMigrate(
 		&entities.Organization{},
 		&entities.User{},
 		&entities.Patient{},
 		&entities.Appointment{},
+		&entities.Charge{},
+		&entities.Customer{},
+		&entities.Doctor{},
+		&entities.MedicalRecord{}, // Moved before HistoryRecord
+		&entities.HistoryRecord{},
+		&entities.Log{},
+		&entities.PaymentIntent{},
+		&entities.Subscription{},
 	)
 
 	if err != nil {
