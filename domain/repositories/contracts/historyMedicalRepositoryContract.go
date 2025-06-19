@@ -1,22 +1,17 @@
 package contracts
 
 import (
-	"medical-sas-api/domain/entities"
+	domain "medical-sas-api/domain/dtos"
 
 	"time"
 )
 
-// HistoryMedicalRepositoryContract defines the repository interface for managing medical record histories.
 type HistoryMedicalRepositoryContract interface {
-	// Create inserts a new history record for a medical record.
-	Create(historyRecord *entities.HistoryRecord) error
+	Create(historyRecord *domain.HistoryRecordDTO) error
 
-	// GetByMedicalRecordID retrieves all history records for a given medical record ID.
-	GetByMedicalRecordID(medicalRecordID string) ([]entities.HistoryRecord, error)
+	GetByMedicalRecordID(medicalRecordID string) ([]domain.HistoryRecordDTO, error)
 
-	// GetByTimestamp retrieves history records created within a specific timestamp range.
-	GetByTimestamp(start time.Time, end time.Time) ([]entities.HistoryRecord, error)
+	GetByTimestamp(start time.Time, end time.Time) ([]domain.HistoryRecordDTO, error)
 
-	// DeleteByMedicalRecordID deletes all history records for a specific medical record ID.
-	DeleteByMedicalRecordID(medicalRecordID string) error
+	GetHistoryMedicalList(historymedical *domain.HistoryRecordDTO) ([]domain.HistoryRecordDTO, error)
 }

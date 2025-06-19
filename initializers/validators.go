@@ -22,7 +22,6 @@ func RegisterCustomValidations(v *validator.Validate) {
 func validateNPI(fl validator.FieldLevel) bool {
 	npi := fl.Field().String()
 
-	// Check out basic format
 	if len(npi) != 10 {
 		return false
 	}
@@ -43,22 +42,18 @@ func validateNPI(fl validator.FieldLevel) bool {
 	return (sum+checkDigit)%10 == 0
 }
 
-// DEA Number validation
 func validateDEA(fl validator.FieldLevel) bool {
 	dea := strings.ToUpper(fl.Field().String())
 
-	// Formato: 2 letras + 7 dígitos
 	if !regexp.MustCompile(`^[A-Z]{2}\d{7}$`).MatchString(dea) {
 		return false
 	}
 
-	// First letter must be A, B, F, or M
 	validFirstChar := map[byte]bool{'A': true, 'B': true, 'F': true, 'M': true}
 	if !validFirstChar[dea[0]] {
 		return false
 	}
 
-	// Check digit
 	weights := []int{1, 2, 1, 2, 1, 2, 1}
 	sum := 0
 	for i := 2; i < 8; i++ {
@@ -70,18 +65,15 @@ func validateDEA(fl validator.FieldLevel) bool {
 	return sum%10 == checkDigit
 }
 
-// SSN Validation
 func validateSSN(fl validator.FieldLevel) bool {
 	ssn := fl.Field().String()
 
-	// Basic format
 	if !regexp.MustCompile(`^\d{3}-\d{2}-\d{4}$`).MatchString(ssn) {
 		return false
 	}
 
 	parts := strings.Split(ssn, "-")
 
-	// Specific rule
 	if parts[0] == "000" || parts[0] == "666" || (parts[0] >= "900" && parts[0] <= "999") {
 		return false
 	}
@@ -95,16 +87,13 @@ func validateSSN(fl validator.FieldLevel) bool {
 	return true
 }
 
-// EIN Validation
 func validateEIN(fl validator.FieldLevel) bool {
 	ein := fl.Field().String()
 
-	// Basic format
 	if !regexp.MustCompile(`^\d{2}-\d{7}$`).MatchString(ein) {
 		return false
 	}
 
-	// Valid prefixes
 	validPrefixes := []string{"01", "02", "03", "04", "05", "06", "10", "12", "20", "21"}
 	prefix := ein[:2]
 	for _, p := range validPrefixes {
@@ -116,7 +105,6 @@ func validateEIN(fl validator.FieldLevel) bool {
 	return false
 }
 
-// DEA dates validation
 func validateDEADates(fl validator.FieldLevel) bool {
 	parent := fl.Parent()
 	if parent.Kind() != reflect.Struct {

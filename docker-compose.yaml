@@ -1,5 +1,3 @@
-version: '3.7'
-
 services:
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:7.17.2
@@ -12,6 +10,27 @@ services:
     volumes:
       - esdata:/usr/share/elasticsearch/data
 
+  postgres:
+    image: postgres:13
+    container_name: postgres-medical
+    environment:
+      - POSTGRES_USER=sandoval
+      - POSTGRES_PASSWORD=salessa
+      - POSTGRES_DB=medical_db
+      - TZ=UTC
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sandoval -d medical_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
 volumes:
   esdata:
+    driver: local
+  postgres_data:
     driver: local

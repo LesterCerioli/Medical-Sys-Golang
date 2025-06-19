@@ -11,7 +11,7 @@ CREATE TABLE charges (
     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
     
-    -- Índices para melhor performance
+    
     INDEX idx_charges_status (status),
     INDEX idx_charges_created_at (created_at),
     INDEX idx_charges_stripe_id (stripe_id)

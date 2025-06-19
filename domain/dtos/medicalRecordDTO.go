@@ -15,7 +15,6 @@ type MedicalRecordRequestDTO struct {
 	Notes     string    `json:"notes,omitempty"`
 }
 
-// MedicalRecordResponseDTO is used for sending a medical record to the client.
 type MedicalRecordResponseDTO struct {
 	ID          uuid.UUID          `json:"id"`
 	PatientID   uuid.UUID          `json:"patient_id"`

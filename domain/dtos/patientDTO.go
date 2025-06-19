@@ -10,6 +10,7 @@ type PatientDTO struct {
 	ID             uuid.UUID `json:"id"`
 	OrganizationID uuid.UUID `json:"organization_id"`
 	CPF            string    `json:"cpf"`
+	SSN            string    `json:"ssn"`
 	Name           string    `json:"name"`
 	DOB            time.Time `json:"dob"`
 	Gender         string    `json:"gender"`

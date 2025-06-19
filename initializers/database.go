@@ -13,68 +13,74 @@ import (
 	"gorm.io/gorm/logger"
 )
 
-// InitialDB initializes the database connection and returns the *gorm.DB instance.
 func InitialDB() *gorm.DB {
-	// Retrieve necessary environment variables
-	dbPassword := getEnv("DB_PASSWORD", "salessa")
 
-	// Ensure the password is not empty
-	if dbPassword == "" {
-		log.Fatal("Environment variable DB_PASSWORD is required but not set.")
+	dbHost := getEnv("DB_HOST", "")
+	dbUser := getEnv("DB_USER", "")
+	dbPassword := getEnv("DB_PASSWORD", "")
+	dbName := getEnv("DB_NAME", "")
+	dbPort := getEnv("DB_PORT", "5432")
+	dbTimezone := getEnv("DB_TIMEZONE", "UTC")
+	sslMode := getEnv("DB_SSL_MODE", "require")
+
+	if dbHost == "" || dbUser == "" || dbPassword == "" || dbName == "" {
+		log.Fatal("Missing required database configuration in environment variables")
 	}
 
-	// Build the DSN (Data Source Name) for PostgreSQL
 	dsn := fmt.Sprintf(
-		"host=%s user=%s password=%s dbname=%s port=%s sslmode=disable TimeZone=%s",
-		getEnv("DB_HOST", "localhost"),
-		getEnv("DB_USER", "sandoval"),
+		"host=%s user=%s password=%s dbname=%s port=%s sslmode=%s TimeZone=%s",
+		dbHost,
+		dbUser,
 		dbPassword,
-		getEnv("DB_NAME", "medical_db"),
-		getEnv("DB_PORT", "5432"),
-		getEnv("DB_TIMEZONE", "UTC"),
+		dbName,
+		dbPort,
+		sslMode,
+		dbTimezone,
 	)
 
-	// Mask the password for logging
 	maskedDsn := maskSensitiveInfo(dsn, dbPassword)
+	log.Printf("Connecting to production database with DSN: %s", maskedDsn)
 
-	// Log the masked DSN (for debugging without exposing sensitive information)
-	log.Printf("Connecting to database with DSN: %s", maskedDsn)
-
-	// Configure custom logger for GORM
 	gormLogger := logger.New(
-		log.New(os.Stdout, "\r\n", log.LstdFlags), // Use standard logger
+		log.New(os.Stdout, "\r\n", log.LstdFlags),
 		logger.Config{
-			SlowThreshold: time.Second, // Slow SQL query threshold
-			LogLevel:      logger.Info, // Log level
-			Colorful:      true,        // Enable color
+			SlowThreshold: time.Second,
+			LogLevel:      logger.Warn,
+			Colorful:      false,
 		},
 	)
 
-	// Attempt to connect to the database
 	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{
 		Logger: gormLogger,
+
+		DisableAutomaticPing: false,
+
+		PrepareStmt: true, // Habilitar prepared statements para melhor performance
 	})
 	if err != nil {
-		log.Fatalf("Error connecting to the database: %v", err)
+		log.Fatalf("Error connecting to the production database: %v", err)
 	}
 
-	// Verify the database connection with a ping
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second) // Timeout maior para produção
 	defer cancel()
+
 	sqlDB, err := db.DB()
 	if err != nil {
 		log.Fatalf("Error getting DB instance: %v", err)
 	}
 
+	sqlDB.SetMaxIdleConns(5)
+	sqlDB.SetMaxOpenConns(25)
+	sqlDB.SetConnMaxLifetime(30 * time.Minute)
+
 	if err := sqlDB.PingContext(ctx); err != nil {
-		log.Fatalf("Error pinging the database: %v", err)
+		log.Fatalf("Error pinging the production database: %v", err)
 	}
 
-	log.Println("Connection to the database successfully initialized.")
+	log.Println("Successfully connected to production database")
 	return db
 }
 
-// getEnv retrieves an environment variable or returns a fallback value if not set.
 func getEnv(key, fallback string) string {
 	value := os.Getenv(key)
 	if value == "" {
@@ -83,7 +89,6 @@ func getEnv(key, fallback string) string {
 	return value
 }
 
-// maskSensitiveInfo redacts sensitive information like passwords from a string.
 func maskSensitiveInfo(dsn, secret string) string {
 	if secret != "" {
 		return strings.Replace(dsn, secret, "*****", -1)

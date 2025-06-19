@@ -7,52 +7,77 @@ import (
 	"os"
 	"time"
 
-	"github.com/golang-jwt/jwt"
+	"github.com/golang-jwt/jwt/v4" // Explicitly use v4
 	"github.com/joho/godotenv"
 )
 
 type AuthTokenService struct {
-	db            *sql.DB
-	jwtSecret     []byte
-	fixedClientID string
-	fixedSecret   string
+	db                *sql.DB
+	jwtSecret         []byte
+	clientCredentials map[string]string // Updated field
 }
 
 func NewAuthTokenService(db *sql.DB) (*AuthTokenService, error) {
 
-	if err := godotenv.Load(); err != nil {
-		return nil, fmt.Errorf("erro ao carregar .env: %w", err)
-	}
+	_ = godotenv.Load() // We ignore the error, os.Getenv will be used next.
 
 	jwtSecret := os.Getenv("JWT_SECRET")
 	if len(jwtSecret) < 32 {
 		return nil, errors.New("JWT_SECRET should have 32+ characters")
 	}
 
-	clientID := os.Getenv("AUTH_CLIENT_ID")
-	clientSecret := os.Getenv("AUTH_CLIENT_SECRET")
-	if clientID == "" || clientSecret == "" {
-		return nil, errors.New("credentials no configured")
+	clientCredentials := make(map[string]string)
+	for n := 1; n <= 100; n++ {
+		clientIDKey := fmt.Sprintf("CLIENT_ID_%d", n)
+		secretKey := fmt.Sprintf("SECRET_%d", n)
+
+		clientID := os.Getenv(clientIDKey)
+		secret := os.Getenv(secretKey)
+
+		if clientID == "" && secret == "" && n > 1 { // Break if both are empty, but ensure we try at least CLIENT_ID_1
+			break
+		}
+		if clientID == "" && n == 1 && secret == "" { // Specific break for n=1 if nothing is found
+			break
+		}
+
+		if clientID != "" && secret != "" {
+			clientCredentials[clientID] = secret
+		} else if clientID != "" && secret == "" {
+			return nil, fmt.Errorf("missing secret for %s (value: %s)", clientIDKey, clientID)
+		} else if clientID == "" && secret != "" {
+			return nil, fmt.Errorf("missing client_id for %s (found secret but no client_id)", secretKey)
+		} else if clientID == "" {
+			break
+		}
+	}
+
+	if len(clientCredentials) == 0 {
+		return nil, errors.New("no client credentials loaded from environment")
 	}
 
 	return &AuthTokenService{
-		db:            db,
-		jwtSecret:     []byte(jwtSecret),
-		fixedClientID: clientID,
-		fixedSecret:   clientSecret,
+		db:                db,
+		jwtSecret:         []byte(jwtSecret),
+		clientCredentials: clientCredentials, // Updated initialization
 	}, nil
 }
 
-func (s *AuthTokenService) GenerateToken() (string, error) {
+func (s *AuthTokenService) GenerateToken(clientID string, clientSecret string) (string, string, string, error) {
+
+	storedSecret, ok := s.clientCredentials[clientID]
+	if !ok || storedSecret != clientSecret {
+		return "", "", "", errors.New("invalid client_id or secret")
+	}
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
-		"client_id": s.fixedClientID,
+		"client_id": clientID, // Use provided clientID
 		"exp":       time.Now().Add(10 * time.Minute).Unix(),
 	})
 
 	tokenString, err := token.SignedString(s.jwtSecret)
 	if err != nil {
-		return "", fmt.Errorf("erro ao gerar token: %w", err)
+		return "", "", "", fmt.Errorf("erro ao gerar token: %w", err)
 	}
 
 	_, err = s.db.Exec(
@@ -61,16 +86,16 @@ func (s *AuthTokenService) GenerateToken() (string, error) {
 		ON CONFLICT (client_id) DO UPDATE SET
 			jwt_token = EXCLUDED.jwt_token,
 			expires_at = EXCLUDED.expires_at`,
-		s.fixedClientID,
+		clientID,
 		tokenString,
 		time.Now().Add(10*time.Minute),
 	)
 
 	if err != nil {
-		return "", fmt.Errorf("error to save on databasen: %w", err)
+		return "", "", "", fmt.Errorf("error to save on database: %w", err)
 	}
 
-	return tokenString, nil
+	return tokenString, clientID, clientSecret, nil
 }
 
 func (s *AuthTokenService) ValidateToken(tokenString string) error {
