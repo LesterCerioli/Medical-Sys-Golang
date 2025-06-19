@@ -23,6 +23,7 @@ type Charge struct {
 	Organization   string       `json:"organization"`
 	OrganizationID uuid.UUID    `json:"organization_id" gorm:"type:uuid"`
 	Description    *string      `json:"description,omitempty"`
+	CustomerID     uuid.UUID    `json:"cusotmer_id"`
 	Customer       *Customer    `json:"customer"`
 	PaymentMethod  string       `json:"payment_method"`
 	Status         ChargeStatus `json:"status"`
