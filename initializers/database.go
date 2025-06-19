@@ -15,54 +15,69 @@ import (
 
 func InitialDB() *gorm.DB {
 
-	dbPassword := getEnv("DB_PASSWORD", "salessa")
+	dbHost := getEnv("DB_HOST", "")
+	dbUser := getEnv("DB_USER", "")
+	dbPassword := getEnv("DB_PASSWORD", "")
+	dbName := getEnv("DB_NAME", "")
+	dbPort := getEnv("DB_PORT", "5432")
+	dbTimezone := getEnv("DB_TIMEZONE", "UTC")
+	sslMode := getEnv("DB_SSL_MODE", "require")
 
-	if dbPassword == "" {
-		log.Fatal("Environment variable DB_PASSWORD is required but not set.")
+	if dbHost == "" || dbUser == "" || dbPassword == "" || dbName == "" {
+		log.Fatal("Missing required database configuration in environment variables")
 	}
 
 	dsn := fmt.Sprintf(
-		"host=%s user=%s password=%s dbname=%s port=%s sslmode=disable TimeZone=%s",
-		getEnv("DB_HOST", "localhost"),
-		getEnv("DB_USER", "sandoval"),
+		"host=%s user=%s password=%s dbname=%s port=%s sslmode=%s TimeZone=%s",
+		dbHost,
+		dbUser,
 		dbPassword,
-		getEnv("DB_NAME", "medical_db"),
-		getEnv("DB_PORT", "5432"),
-		getEnv("DB_TIMEZONE", "UTC"),
+		dbName,
+		dbPort,
+		sslMode,
+		dbTimezone,
 	)
 
 	maskedDsn := maskSensitiveInfo(dsn, dbPassword)
-
-	log.Printf("Connecting to database with DSN: %s", maskedDsn)
+	log.Printf("Connecting to production database with DSN: %s", maskedDsn)
 
 	gormLogger := logger.New(
-		log.New(os.Stdout, "\r\n", log.LstdFlags), // Use standard logger
+		log.New(os.Stdout, "\r\n", log.LstdFlags),
 		logger.Config{
-			SlowThreshold: time.Second, // Slow SQL query threshold
-			LogLevel:      logger.Info, // Log level
-			Colorful:      true,        // Enable color
+			SlowThreshold: time.Second,
+			LogLevel:      logger.Warn,
+			Colorful:      false,
 		},
 	)
 
 	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{
 		Logger: gormLogger,
+
+		DisableAutomaticPing: false,
+
+		PrepareStmt: true, // Habilitar prepared statements para melhor performance
 	})
 	if err != nil {
-		log.Fatalf("Error connecting to the database: %v", err)
+		log.Fatalf("Error connecting to the production database: %v", err)
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second) // Timeout maior para produção
 	defer cancel()
+
 	sqlDB, err := db.DB()
 	if err != nil {
 		log.Fatalf("Error getting DB instance: %v", err)
 	}
 
+	sqlDB.SetMaxIdleConns(5)
+	sqlDB.SetMaxOpenConns(25)
+	sqlDB.SetConnMaxLifetime(30 * time.Minute)
+
 	if err := sqlDB.PingContext(ctx); err != nil {
-		log.Fatalf("Error pinging the database: %v", err)
+		log.Fatalf("Error pinging the production database: %v", err)
 	}
 
-	log.Println("Connection to the database successfully initialized.")
+	log.Println("Successfully connected to production database")
 	return db
 }
 
