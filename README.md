@@ -227,3 +227,73 @@ If your application and database are on the same Render account, you can often u
 `postgresql://USERNAME:PASSWORD@INTERNAL_HOST:PORT/DATABASE_NAME`
 
 Replace `USERNAME`, `PASSWORD`, `HOST`, `INTERNAL_HOST`, `PORT`, and `DATABASE_NAME` with your actual credentials and connection details.
+
+
+
+### 🔒 Current Security Design
+### 1.Swagger UI Protection
+
+Basic Authentication enforced via middleware
+
+Requires valid client_id and secret (environment variables)
+
+Returns 401 Unauthorized with WWW-Authenticate header for invalid attempts
+
+### 2. Production API Safeguards
+
+Additional middleware layers block unauthorized clients
+
+Whitelist approach for known hospital/clinic developers
+
+Manual credential distribution process
+
+### 3. Inherent Protections
+
+Attackers would need to:
+
+Discover documentation URL
+
+Obtain valid credentials
+
+Bypass IP restrictions (if implemented)
+
+## 🚀 Future Expansion Design (SaaS Model)
+
+
+
+
+![Image](https://github.com/user-attachments/assets/f76707bd-bb76-4d1c-b04f-3dfdb09769d9) 
+
+![Image](https://github.com/user-attachments/assets/e079a030-67bb-4fb1-a9db-b52cbcc73f76)
+
+## 🔑 Multi-Tier Access Control
+
+#### 1. Tier 1: Basic Documentation Access
+
+        *   Hospital-specific credentials
+        *   View-only mode for API specs
+
+###  2.  Tier 2: Testing Environment Access
+
+      *   API key + OAuth2
+      *   Mock endpoints
+      *   Request throttling
+
+###  3. Tier 3: Production Access
+     *   JWT with partner identification
+     *   Audit logging
+     *   Dynamic rate limiting
+
+![Image](https://github.com/user-attachments/assets/9672fd66-cbb0-4c73-af17-796d5bdc99cd)
+
+
+![Image](https://github.com/user-attachments/assets/61dc6170-dc36-407a-9392-72e40ac5b373)
+
+
+![Image](https://github.com/user-attachments/assets/9dcfbae0-dee4-47ae-bc83-99801b7fe8f1)
+
+
+
+
+
+
