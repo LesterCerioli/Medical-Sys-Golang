@@ -49,6 +49,9 @@ func InitServices(db *gorm.DB) *Services {
 	subscriptionService := implementations.NewSubscriptionService(db)
 	log.Println("SubscriptionService initialized successfully.")
 
+	chargeService := implementations.NewChargeService(db)
+	log.Println("Charge Service initialized successfully.")
+
 	authTokenService, err := implementations.NewAuthTokenService(sqlDB)
 	if err != nil {
 		log.Fatalf("Failed to initialize AuthTokenService: %v", err)
@@ -65,5 +68,6 @@ func InitServices(db *gorm.DB) *Services {
 		LogService:          logServiceImpl,
 		AuthTokenService:    authTokenService,
 		SubscriptionService: subscriptionService,
+		ChargeService:       chargeService,
 	}
 }
