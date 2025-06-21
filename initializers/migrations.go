@@ -16,7 +16,6 @@ func RunMigrations(db *gorm.DB) {
 		log.Fatalf("Error enabling uuid-ossp extension: %v", err)
 	}
 
-	// Check if the constraint exists
 	var count int
 	if err := db.Raw(`
 		SELECT COUNT(*) FROM information_schema.constraint_column_usage 
@@ -48,6 +47,7 @@ func RunMigrations(db *gorm.DB) {
 		&entities.Log{},
 		&entities.PaymentIntent{},
 		&entities.Subscription{},
+		&entities.AuthToken{},
 	)
 
 	if err != nil {
