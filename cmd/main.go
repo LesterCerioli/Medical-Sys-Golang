@@ -54,19 +54,16 @@ func initializeRoutes(app *fiber.App, services *initializers.Services) {
 
 	// Doctor routes
 	doctors := api.Group("/doctors")
-	doctors.Post("/", doctorController.CreateDoctor)                             // POST /api/v1/doctors
-	doctors.Get("/", doctorController.GetDoctorList)                             // GET /api/v1/doctors (lista todos)
-	doctors.Get("/name/:name", doctorController.GetDoctorsByName)                // GET /api/v1/doctors/name/:name
-	doctors.Get("/crm/:crm", doctorController.GetDoctorsByCRM)                   // GET /api/v1/doctors/crm/:crm
-	doctors.Get("/cpf/:cpf", doctorController.GetDoctorByCPF)                    // GET /api/v1/doctors/cpf/:cpf
-	doctors.Get("/specialty/:specialty", doctorController.GetDoctorsBySpecialty) // GET /api/v1/doctors/specialty/:specialty
+	doctors.Post("/", doctorController.CreateDoctor)
+	doctors.Get("/", doctorController.GetDoctorList)
+	doctors.Get("/crm/:crm", doctorController.GetDoctorsByCRM)
+	doctors.Get("/cpf/:cpf", doctorController.GetDoctorByCPF)
+	doctors.Get("/specialty/:specialty", doctorController.GetDoctorsBySpecialty)
 
 	// Charge routes
 	charges := api.Group("/charges")
 	charges.Post("/", chargeController.CreateCharge)
-	charges.Get("/", chargeController.GetChargesByStatus)
-	charges.Post("/:id/process", chargeController.ProcessPayment)
-	charges.Post("/:id/cancel", chargeController.CancelCharge)
+	charges.Get("/status/:status", chargeController.GetChargesByStatus)
 
 	app.Get("/swagger/*", swagger.HandlerDefault)
 	app.Get("/docs", func(c *fiber.Ctx) error {
