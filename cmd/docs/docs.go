@@ -1560,6 +1560,164 @@ const docTemplate = `{
 
             }
         },
+        "/medical-records/list": {
+            "get": {
+                "description": "Retrieve a list of all medical records",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "MedicalRecords"
+                ],
+                "summary": "Get all medical records",
+                "parameters": [
+                    {
+                        "type": "array",
+                        "description": "Medical Records list",
+                        "name": "list",
+                        "in": "path",
+                        "required": true
+
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/contracts.MedicalRecordDTO"
+                        }
+                    },
+                     "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+                    
+                
+
+            } 
+        },
+        "/medical-records/patient/{name}": {
+            "get": {
+                "description": "Get medical records by patient name (case insensitive)",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                 "tags": [
+                    "MedicalRecords"
+                ],
+                "summary": "Get medical records by patien name",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Medical Record by patient name",
+                        "name": "patient_name",
+                        "in": "path",
+                        "required": true
+                    }
+
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/contracts.MedicalRecordDTO"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/medical-records/created/{date}": {
+            "get": {
+                "description": "Get medical records by creation date",
+                "consumes": [
+                    "application/json"
+
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "medicalRecords"
+                ],
+                "summary": "Get medical records by creation date",
+                "parameters": [
+                    {
+                        "type": "date",
+                        "description": "Medical Record by creation date",
+                        "name": "date",
+                        "in": "path",
+                        "required": true
+                    }
+
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/contracts.MedicalRecordDTO"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+
+                }
+            }
+        },                                              
         "/charges": {
             "post": {
                 "description": "Create a new charge in the system",
@@ -1750,7 +1908,6 @@ const docTemplate = `{
             }
         },
         "entities.Charge": {
-        "entities.Charge": {
             "type": "object",
             "properties": {
                 "id": {
@@ -1762,7 +1919,6 @@ const docTemplate = `{
                     "format": "float",
                     "example": 199.99,
                     "description": "Valor da cobrança"
-
                 },
                 "currency": {
                     "type": "string",
@@ -1782,7 +1938,6 @@ const docTemplate = `{
                     "type": "string",
                     "nullable": true,
                     "description": "Optional description"
-                    
                 },
                 "customer_id": {
                     "type": "string",
@@ -1794,7 +1949,7 @@ const docTemplate = `{
                     "description": "Customer data (optional)"
                 },
                 "payment_method": {
-                     "type": "string",
+                    "type": "string",
                     "example": "credit_card",
                     "description": "Payment Method"
                 },
@@ -1812,36 +1967,6 @@ const docTemplate = `{
                     "type": "string",
                     "format": "date-time",
                     "description": "Updating Date"
-                }
-                
-
-            }
-        },
-            "type": "object",
-            "properties": {
-                "address": {
-                    "type": "string"
-                },
-                "contact": {
-                    "type": "string"
-                },
-                "cpf": {
-                    "type": "string"
-                },
-                "ssn": {
-                    "type": "string"
-                },
-                "dob": {
-                    "type": "string"
-                },
-                "gender": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "organization_id": {
-                    "type": "string"
                 }
             }
         },
@@ -1920,7 +2045,7 @@ const docTemplate = `{
                 },
                 "payment_method": {
                     "type": "string",
-                    "example": "credit_card",
+                    "example": "credit_card"
                 },
                 "status": {
                     "type": "string",
@@ -1930,7 +2055,7 @@ const docTemplate = `{
                 "created_at": {
                     "type": "string",
                     "format": "date-time",
-                     "description": "When the charge was created"
+                    "description": "When the charge was created"
                 },
                 "updated_at": {
                     "type": "string",
@@ -1942,9 +2067,111 @@ const docTemplate = `{
                     "description": "Stripe payment identifier",
                     "example": "ch_1JABCDEFGHIJKLMNOPQRSTUV"
                 }
+            }
+        },
+        "contracts.MedicalRecordDTO": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "format": "uuid"   
+                },
+                "patient_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "example": "123e4567-e89b-12d3-a456-426614174000"
+                },
+                "patient_name": {
+                    "type": "string",
+                    "example": "John Doe"
+                },
+                "doctor_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "example": "123e4567-e89b-12d3-a456-426614174000"
+                },
+                "diagnosis": {
+                    "type": "string",
+                    "example": "Common cold"
+                 
+                },
+                "treatment": {
+                    "type": "string",
+                    "example": "Rest and fluids",
+                    "nullable": true
+                },
+                "notes": {
+                    "type": "string",
+                    "example": "Patient should follow up in 1 week",
+                    "nullable": true
+                },
+                "created_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "example": "2023-05-20T15:04:05Z" 
+                },
+                "updated_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "example": "2023-05-20T15:04:05Z"
+                
+                },
+                "history": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/contracts.HistoryRecordDTO"
+                    },
+                    "nullable": true
+                }
+
 
             }
+        },
+        "contracts.MedicalRecordRequestDTO": {
+            "type": "object",
+            "required": ["patient_id", "doctor_id", "diagnosis"],
+            "properties": {
+                "patient_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "example": "123e4567-e89b-12d3-a456-426614174000"
+                },
+                "doctor_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "example": "123e4567-e89b-12d3-a456-426614174000"
+                },
+                "diagnosis": {
+                    "type": "string",
+                    "example": "Common cold"
+                },
+                "treatment": {
+                    "type": "string",
+                    "example": "Rest and fluids",
+                    "nullable": true
+                },
+                "notes": {
+                    "type": "string",
+                    "example": "Patient should follow up in 1 week",
+                    "nullable": true
+                }
         
+            
+            }
+        },
+        "contracts.HistoryRecordDTO": {
+            "type": "object",
+            "properties": {
+                "timestamp": {
+                    "type": "string",
+                    "format": "date-time",
+                    "example": "2023-05-20T15:04:05Z"
+                },
+                "changed_by": {
+                    "type": "string",
+                    "example": "Updated diagnosis"
+                }
+            }
         },
         "contracts.AppointmentDTO": {
             "type": "object",
@@ -2017,7 +2244,6 @@ const docTemplate = `{
                 }
             }
         },
-        
         "AuthRequest": {
             "type": "object",
             "properties": {

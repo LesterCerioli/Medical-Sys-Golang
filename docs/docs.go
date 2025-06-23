@@ -1665,7 +1665,59 @@ const docTemplate = `{
                 }
             }
         },
+        "/medical-records/created/{date}": {
+            "get": {
+                "description": "Get medical records by creation date",
+                "consumes": [
+                    "application/json"
 
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "medicalRecords"
+                ],
+                "summary": "Get medical records by creation date",
+                "parameters": [
+                    {
+                        "type": "date",
+                        "description": "Medical Record by creation date",
+                        "name": "date",
+                        "in": "path",
+                        "required": true
+                    }
+
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/contracts.MedicalRecordDTO"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+
+                }
+            }
+        },                                              
         "/charges": {
             "post": {
                 "description": "Create a new charge in the system",
