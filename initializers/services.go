@@ -9,16 +9,17 @@ import (
 )
 
 type Services struct {
-	OrganizationService contracts.OrganizationServiceContract
-	UserService         contracts.UserServiceContract
-	PatientService      contracts.PatientContractService
-	AppointmentService  contracts.AppointmentServiceContract
-	DoctorService       contracts.DoctorServiceContract
-	LogService          contracts.LogServiceContract
-	AuthTokenService    *implementations.AuthTokenService
-	SubscriptionService contracts.SubscriptionServiceContract
-	ChargeService       contracts.ChargeServiceContract
-	CustomerService     contracts.CustomerServiceContract
+	OrganizationService  contracts.OrganizationServiceContract
+	UserService          contracts.UserServiceContract
+	PatientService       contracts.PatientContractService
+	AppointmentService   contracts.AppointmentServiceContract
+	DoctorService        contracts.DoctorServiceContract
+	LogService           contracts.LogServiceContract
+	AuthTokenService     *implementations.AuthTokenService
+	SubscriptionService  contracts.SubscriptionServiceContract
+	ChargeService        contracts.ChargeServiceContract
+	CustomerService      contracts.CustomerServiceContract
+	MedicalRecordService contracts.MedicalRecordServiceContract
 }
 
 func InitServices(db *gorm.DB) *Services {
@@ -49,6 +50,12 @@ func InitServices(db *gorm.DB) *Services {
 	subscriptionService := implementations.NewSubscriptionService(db)
 	log.Println("SubscriptionService initialized successfully.")
 
+	chargeService := implementations.NewChargeService(db)
+	log.Println("Charge Service initialized successfully.")
+
+	medicalRecordService := implementations.NewMedicalRecordService(db)
+	log.Println("MedicalRecordService initialized successfully.")
+
 	authTokenService, err := implementations.NewAuthTokenService(sqlDB)
 	if err != nil {
 		log.Fatalf("Failed to initialize AuthTokenService: %v", err)
@@ -57,13 +64,15 @@ func InitServices(db *gorm.DB) *Services {
 	log.Println("All services initialized successfully.")
 
 	return &Services{
-		OrganizationService: organizationService,
-		UserService:         userService,
-		PatientService:      patientService,
-		AppointmentService:  appointmentService,
-		DoctorService:       doctorService,
-		LogService:          logServiceImpl,
-		AuthTokenService:    authTokenService,
-		SubscriptionService: subscriptionService,
+		OrganizationService:  organizationService,
+		UserService:          userService,
+		PatientService:       patientService,
+		AppointmentService:   appointmentService,
+		DoctorService:        doctorService,
+		LogService:           logServiceImpl,
+		AuthTokenService:     authTokenService,
+		SubscriptionService:  subscriptionService,
+		ChargeService:        chargeService,
+		MedicalRecordService: medicalRecordService,
 	}
 }

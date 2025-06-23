@@ -917,6 +917,207 @@
                     }
                 }
             }
+        },
+        "/medical-records": {
+             "post": {
+                "description": "Create a new medical record in the system",
+                "consumes": [
+                    "application/json"
+
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "MedicalRecords"
+                ],
+                "summary": "Create medical record",
+                "parameters": [
+                    {
+                        "description": "Medical Record Data",
+                        "name": "medical-record",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/contracts.MedicalRecordDTO"
+                        }
+                    }
+
+                ],
+                "responses": {
+                    "201": {
+                        "description": "User created successfully",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string"
+                                },
+                                "id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request body or missing required fields",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "error": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "error": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+             }
+        },
+        "/charges": {
+            "post": {
+                "description": "Create a new charge in the system",
+                "consumes": [
+                    "application/json"
+
+                ],
+                "produces": [
+                    "application/json"
+
+                ],
+                "tags": [
+                    "Charges"
+
+                ], 
+                "summary": "Create charge",
+                "parameters": [
+                    {
+                        "description": "Charges Data",
+                        "name": "charges",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/contracts.ChargeDTO"
+                        }
+                    }
+
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Charge created successfully",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string"
+                                },
+                                "id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request body or missing required fields",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "error": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "error": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+
+            }
+
+        },
+        "/charges/status/{status}": {
+            "get": {
+                "description": "Get charge by status",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Status"
+                ],
+                "summary": "Get charge by status",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Status ",
+                        "name": "status",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/contracts.ChargeDTO"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+
+            }
         }
 
     },
@@ -965,6 +1166,73 @@
                     "format": "date-time",
                     "example": "2023-01-01T12:00:00Z"
                 }
+            }
+        },
+        "entities.Charge": {
+            "type": "object",
+            "propertoes": {
+                "id": {
+                    "type": "string",
+                    "format": "uuid"
+                },
+                "amount": {
+                    "type": "number",
+                    "format": "float",
+                    "example": 199.99,
+                    "description": "Valor da cobrança"
+
+                },
+                "currency": {
+                    "type": "string",
+                    "example": "BRL",
+                    "description": "Currency (ex: BRL, USD)"
+                },
+                "organization": {
+                    "type": "string",
+                    "description": "Assigned organization name"
+                },
+                "organization_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "UUID organization"
+                },
+                "description": {
+                    "type": "string",
+                    "nullable": true,
+                    "description": "Optional description"
+                    
+                },
+                "customer_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Customer UUID"
+                },
+                "customer": {
+                    "$ref": "#/definitions/entities.Customer",
+                    "description": "Customer data (optional)"
+                },
+                "payment_method": {
+                     "type": "string",
+                    "example": "credit_card",
+                    "description": "Payment Method"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": ["PENDING", "SUCCEEDED", "FAILED"],
+                    "description": "Charge Status"
+                },
+                "created_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Creation data"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Updating Date"
+                }
+                
+
             }
         },
         "controllers.CreatePatientRequest": {

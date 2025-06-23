@@ -22,6 +22,8 @@ func initializeRoutes(app *fiber.App, services *initializers.Services) {
 	appointmentController := controllers.NewAppointmentController(services.AppointmentService)
 	authController := controllers.NewAuthController(services.AuthTokenService)
 	doctorController := controllers.NewDoctorController(services.DoctorService)
+	chargeController := controllers.NewChargeController(services.ChargeService)
+	medicalRecordController := controllers.NewMedicalRecordController(services.MedicalRecordService)
 
 	api := app.Group("/api/v1")
 
@@ -53,15 +55,26 @@ func initializeRoutes(app *fiber.App, services *initializers.Services) {
 
 	// Doctor routes
 	doctors := api.Group("/doctors")
-	doctors.Post("/", doctorController.CreateDoctor)                             // POST /api/v1/doctors
-	doctors.Get("/", doctorController.GetDoctorList)                             // GET /api/v1/doctors (lista todos)
-	doctors.Get("/name/:name", doctorController.GetDoctorsByName)                // GET /api/v1/doctors/name/:name
-	doctors.Get("/crm/:crm", doctorController.GetDoctorsByCRM)                   // GET /api/v1/doctors/crm/:crm
-	doctors.Get("/cpf/:cpf", doctorController.GetDoctorByCPF)                    // GET /api/v1/doctors/cpf/:cpf
-	doctors.Get("/specialty/:specialty", doctorController.GetDoctorsBySpecialty) // GET /api/v1/doctors/specialty/:specialty
+	doctors.Post("/", doctorController.CreateDoctor)
+	doctors.Get("/", doctorController.GetDoctorList)
+	doctors.Get("/crm/:crm", doctorController.GetDoctorsByCRM)
+	doctors.Get("/cpf/:cpf", doctorController.GetDoctorByCPF)
+	doctors.Get("/specialty/:specialty", doctorController.GetDoctorsBySpecialty)
 
-	app.Get("/swagger/*", swagger.HandlerDefault) // /swagger/index.html
-	app.Get("/docs", func(c *fiber.Ctx) error {   // Redirect to Swagger UI
+	// Charge routes
+	charges := api.Group("/charges")
+	charges.Post("/", chargeController.CreateCharge)
+	charges.Get("/status/:status", chargeController.GetChargesByStatus)
+
+	medicalRecords := api.Group("/medical-records")
+	medicalRecords.Post("/", medicalRecordController.CreateMedicalRecord)
+	medicalRecords.Get("/list", medicalRecordController.GetMedicalRecords)
+	medicalRecords.Get("/patient/{name}", medicalRecordController.GetMedicalRecordsByPatientName)
+	medicalRecords.Get("/created/{date}", medicalRecordController.GetMedicalRecordsByCreatedDate)
+	medicalRecords.Get("/updated/{date}", medicalRecordController.GetMedicalRecordsByUpdatedDate)
+
+	app.Get("/swagger/*", swagger.HandlerDefault)
+	app.Get("/docs", func(c *fiber.Ctx) error {
 		return c.Redirect("/swagger/index.html")
 	})
 }
