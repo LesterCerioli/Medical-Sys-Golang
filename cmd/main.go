@@ -23,6 +23,7 @@ func initializeRoutes(app *fiber.App, services *initializers.Services) {
 	authController := controllers.NewAuthController(services.AuthTokenService)
 	doctorController := controllers.NewDoctorController(services.DoctorService)
 	chargeController := controllers.NewChargeController(services.ChargeService)
+	medicalRecordController := controllers.NewMedicalRecordController(services.MedicalRecordService)
 
 	api := app.Group("/api/v1")
 
@@ -64,6 +65,13 @@ func initializeRoutes(app *fiber.App, services *initializers.Services) {
 	charges := api.Group("/charges")
 	charges.Post("/", chargeController.CreateCharge)
 	charges.Get("/status/:status", chargeController.GetChargesByStatus)
+
+	medicalRecords := api.Group("/medical-records")
+	medicalRecords.Post("/", medicalRecordController.CreateMedicalRecord)
+	medicalRecords.Get("/list", medicalRecordController.GetMedicalRecords)
+	medicalRecords.Get("/patient/{name}", medicalRecordController.GetMedicalRecordsByPatientName)
+	medicalRecords.Get("/created/{date}", medicalRecordController.GetMedicalRecordsByCreatedDate)
+	medicalRecords.Get("/updated/{date}", medicalRecordController.GetMedicalRecordsByUpdatedDate)
 
 	app.Get("/swagger/*", swagger.HandlerDefault)
 	app.Get("/docs", func(c *fiber.Ctx) error {

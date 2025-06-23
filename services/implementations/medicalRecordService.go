@@ -13,6 +13,12 @@ type MedicalRecordService struct {
 	DB *gorm.DB
 }
 
+func NewMedicalRecordService(db *gorm.DB) *MedicalRecordService {
+	return &MedicalRecordService{
+		DB: db,
+	}
+}
+
 func (s *MedicalRecordService) LogAction(userID uuid.UUID, action, details string) error {
 	query := `
         INSERT INTO logs (id, user_id, action, details, timestamp)

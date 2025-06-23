@@ -1638,21 +1638,21 @@ const docTemplate = `{
         },
         "/charges/status/{status}": {
             "get": {
-                "description": "Get charge by status",
+                "description": "Get charges filtered by status",
                 "consumes": [
-                    "application/json"
+                     "application/json"
                 ],
                 "produces": [
                     "application/json"
                 ],
-                "tags": [
-                    "Status"
+                 "tags": [
+                    "Charges"
                 ],
-                "summary": "Get charge by status",
+                "summary": "Get charges by status",
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "Status ",
+                        "description": "Charge status (PENDING, SUCCEEDED, FAILED)",
                         "name": "status",
                         "in": "path",
                         "required": true
@@ -1661,16 +1661,32 @@ const docTemplate = `{
                 "responses": {
                     "200": {
                         "description": "OK",
+                         "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/contracts.ChargeDTO"
+                            }
+                         }
+                    },
+                    "400": {
+                        "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/contracts.ChargeDTO"
+                            "type": "object",
+                            "properties": {
+                                "error": {
+                                    "type": "string"
+                                }
+                            } 
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
                             "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
+                            "properties": {
+                                "error": {
+                                    "type": "string"
+                                }
                             }
                         }
                     },
@@ -1678,14 +1694,22 @@ const docTemplate = `{
                         "description": "Internal Server Error",
                         "schema": {
                             "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
+                            "properties": {
+                                "error": {
+                                    "type": "string"
+                                }
                             }
                         }
                     }
-                }
-
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
             }
+            
+
         }
     },
     "definitions": {
@@ -1726,8 +1750,9 @@ const docTemplate = `{
             }
         },
         "entities.Charge": {
+        "entities.Charge": {
             "type": "object",
-            "propertoes": {
+            "properties": {
                 "id": {
                     "type": "string",
                     "format": "uuid"
@@ -1792,7 +1817,6 @@ const docTemplate = `{
 
             }
         },
-        "controllers.CreatePatientRequest": {
             "type": "object",
             "properties": {
                 "address": {
